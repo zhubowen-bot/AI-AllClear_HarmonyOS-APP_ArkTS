@@ -5,6 +5,7 @@ import { abilityAccessCtrl, common, ConfigurationConstant } from '@kit.AbilityKi
 import { BusinessError } from '@kit.BasicServicesKit';
 import { DEFAULT_AI_TOOLS, DEFAULT_SEARCH_TOOLS, CustomToolData } from '../model/ToolData';
 import { ThemeHelper } from '../common/ThemeHelper';
+import { Constants } from '../common/Constants';
 
 interface DropdownTool {
   id: string;
@@ -28,6 +29,9 @@ struct WebPage {
   @State showDropdown: boolean = false;
   @State bottomSafeArea: number = 0;
   @StorageLink('appTheme') @Watch('onThemeChanged') appTheme: string = 'system';
+  @StorageLink('pendingShortcutUrl') @Watch('onPendingShortcut') pendingShortcutUrl: string = '';
+  @StorageLink('pendingShortcutTitle') pendingShortcutTitle: string = '';
+  @StorageProp('darkScope') @Watch('onThemeChanged') darkScope: string = Constants.DARK_SCOPE_GLOBAL;
   @StorageProp('currentColorMode') @Watch('onThemeChanged') currentColorMode: ConfigurationConstant.ColorMode =
     ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
   @State webDarkMode: WebDarkMode = WebDarkMode.Off;
@@ -110,10 +114,37 @@ struct WebPage {
       effectiveMode = ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
     }
     let isDark: boolean = ThemeHelper.isEffectiveDarkMode(this.appTheme, effectiveMode);
-    this.webDarkMode = isDark ? WebDarkMode.On : WebDarkMode.Off;
-    this.webBgColor = isDark ? Color.Black : Color.White;
+    // 仅应用深色：不再强制反转网页配色，网页保持自身原色
+    let forceDarkWeb: boolean = isDark && this.darkScope === Constants.DARK_SCOPE_GLOBAL;
+    this.webDarkMode = forceDarkWeb ? WebDarkMode.On : WebDarkMode.Off;
+    this.webBgColor = forceDarkWeb ? Color.Black : Color.White;
     this.navBarColor = isDark ? Color.Black : $r('app.color.bg_primary');
     ThemeHelper.setStatusBarColor(getContext(this) as common.UIAbilityContext, isDark ? '#FF000000' : '#FFF8FAFC');
+  }
+
+  /**
+   * 应用已在前台且当前停留在网页页时，从桌面快捷方式再次唤起，
+   * 直接切换到快捷方式对应的网页。
+   */
+  onPendingShortcut(): void {
+    const url: string = this.pendingShortcutUrl;
+    if (url === '') {
+      return;
+    }
+    const title: string = this.pendingShortcutTitle;
+    AppStorage.setOrCreate<string>('pendingShortcutUrl', '');
+    AppStorage.setOrCreate<string>('pendingShortcutTitle', '');
+    this.showDropdown = false;
+    if (title !== '') {
+      this.pageTitle = title;
+    }
+    this.currentUrl = url;
+    this.isLoading = true;
+    try {
+      this.controller.loadUrl(url);
+    } catch (e) {
+      console.error('onPendingShortcut loadUrl error', JSON.stringify(e));
+    }
   }
 
   loadDropdownTools(): void {

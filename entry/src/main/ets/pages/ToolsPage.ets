@@ -4,6 +4,7 @@ import { preferences } from '@kit.ArkData';
 import { ToolItem, DEFAULT_AI_TOOLS, DEFAULT_SEARCH_TOOLS, CustomToolData } from '../model/ToolData';
 import { ThemeHelper } from '../common/ThemeHelper';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
+import { DesktopShortcutManager, PinnedShortcut, ShortcutResult } from '../common/DesktopShortcutManager';
 
 interface CategoryInfo {
   key: string;
@@ -23,6 +24,8 @@ struct ToolsPage {
   @State scrollOffset: number = 0;
   @State toolsOrder: Record<string, string[]> = {};
   @State dragPreviewToolName: string = '';
+  @State pinnedShortcuts: PinnedShortcut[] = [];
+  @State pinningToolId: string = '';
   @StorageLink('appTheme') appTheme: string = 'system';
   @StorageLink('currentColorMode') currentColorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
 
@@ -44,6 +47,80 @@ struct ToolsPage {
     this.loadHiddenTools();
     this.loadToolsOrder();
     this.updateStatusBarColor();
+    this.refreshPinnedShortcuts();
+  }
+
+  private getHostContext(): common.UIAbilityContext {
+    return this.getUIContext().getHostContext() as common.UIAbilityContext;
+  }
+
+  private async refreshPinnedShortcuts(): Promise<void> {
+    try {
+      this.pinnedShortcuts = await DesktopShortcutManager.queryPinned(this.getHostContext());
+    } catch (e) {
+      console.error('refreshPinnedShortcuts error', JSON.stringify(e));
+    }
+  }
+
+  private showToast(message: string): void {
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message, duration: 2000 });
+    } catch (e) {
+      console.error('showToast error', JSON.stringify(e));
+    }
+  }
+
+  isToolPinned(toolId: string): boolean {
+    for (let i = 0; i < this.pinnedShortcuts.length; i++) {
+      if (this.pinnedShortcuts[i].toolId === toolId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  getPinnedShortcut(toolId: string): PinnedShortcut | undefined {
+    for (let i = 0; i < this.pinnedShortcuts.length; i++) {
+      if (this.pinnedShortcuts[i].toolId === toolId) {
+        return this.pinnedShortcuts[i];
+      }
+    }
+    return undefined;
+  }
+
+  canAddShortcut(): boolean {
+    return this.pinnedShortcuts.length < DesktopShortcutManager.MAX_COUNT;
+  }
+
+  async onShortcutBadgeClick(tool: ToolItem): Promise<void> {
+    if (this.pinningToolId !== '') {
+      return;
+    }
+    const pinned: PinnedShortcut | undefined = this.getPinnedShortcut(tool.id);
+    if (pinned !== undefined) {
+      // 已加桌 → 点击可移除（由系统弹出删除确认框）
+      this.pinningToolId = tool.id;
+      try {
+        const result: ShortcutResult = await DesktopShortcutManager.remove(this.getHostContext(), pinned.shortcutId);
+        this.showToast(result.message);
+        await this.refreshPinnedShortcuts();
+      } finally {
+        this.pinningToolId = '';
+      }
+      return;
+    }
+    if (!this.canAddShortcut()) {
+      this.showToast('最多只能添加 ' + DesktopShortcutManager.MAX_COUNT + ' 个桌面快捷方式');
+      return;
+    }
+    this.pinningToolId = tool.id;
+    try {
+      const result: ShortcutResult = await DesktopShortcutManager.add(this.getHostContext(), tool);
+      this.showToast(result.message);
+      await this.refreshPinnedShortcuts();
+    } finally {
+      this.pinningToolId = '';
+    }
   }
 
   private updateStatusBarColor(): void {
@@ -290,6 +367,9 @@ struct ToolsPage {
 
   toggleEditMode(): void {
     this.isEditMode = !this.isEditMode;
+    if (this.isEditMode) {
+      this.refreshPinnedShortcuts();
+    }
   }
 
   openUrl(url: string, name?: string): void {
@@ -578,6 +658,33 @@ struct ToolsPage {
                       this.deleteTool(tool.id);
                     }
                   })
+
+                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                Stack() {
+                  if (this.pinningToolId === tool.id) {
+                    LoadingProgress()
+                      .width(12)
+                      .height(12)
+                      .color(Color.White)
+                  } else {
+                    Text(this.isToolPinned(tool.id) ? '✓' : '+')
+                      .fontSize(this.isToolPinned(tool.id) ? 11 : 13)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(Color.White)
+                      .textAlign(TextAlign.Center)
+                  }
+                }
+                .width(18)
+                .height(18)
+                .borderRadius(9)
+                .backgroundColor(this.isToolPinned(tool.id) ? '#059669' : '#2563EB')
+                .shadow({ radius: 2, color: 'rgba(0,0,0,0.25)', offsetY: 1 })
+                // 与右上角红叉对称：18x18 徽标中心落在右下角顶点上（与叉叉同为角内 3px）
+                .position({ x: 44, y: 44 })
+                .zIndex(2)
+                .onClick(() => {
+                  this.onShortcutBadgeClick(tool);
+                })
               }
             }
             .width(56)
@@ -642,6 +749,50 @@ struct ToolsPage {
       }
       .width('100%')
       .padding({ left: 12, right: 12 })
+
+      // Shortcut hint (edit mode only)
+      if (this.isEditMode) {
+        Column() {
+          Row() {
+            Text('+')
+              .fontSize(13)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(Color.White)
+              .width(16)
+              .height(16)
+              .borderRadius(8)
+              .backgroundColor('#2563EB')
+              .textAlign(TextAlign.Center)
+
+            Text('桌面快捷方式')
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .margin({ left: 6 })
+
+            Blank()
+
+            Text(this.pinnedShortcuts.length.toString() + '/' + DesktopShortcutManager.MAX_COUNT.toString())
+              .fontSize(12)
+              .fontColor(this.canAddShortcut() ? $r('app.color.text_secondary') : '#DC2626')
+          }
+          .width('100%')
+
+          Text('点击图标右下角的蓝色「+」即可添加到桌面，图标与名称取自应用本身；点击绿色「✓」可移除。受系统限制，单个应用最多添加 ' +
+            DesktopShortcutManager.MAX_COUNT.toString() + ' 个快捷方式。')
+            .fontSize(11)
+            .fontColor($r('app.color.text_secondary'))
+            .lineHeight(18)
+            .margin({ top: 6 })
+            .width('100%')
+        }
+        .width('88%')
+        .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+        .margin({ bottom: 12 })
+        .backgroundColor($r('app.color.bg_card'))
+        .borderRadius(12)
+        .border({ width: 1, color: $r('app.color.border_color') })
+      }
 
       // Edit Button
       Button(this.isEditMode ? '完成' : '编辑')

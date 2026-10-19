@@ -7,6 +7,7 @@ interface Index_Params {
     appColorTheme?: string;
     tabsController?: HdsTabsController;
     updateDialogController?: CustomDialogController | null;
+    updateDialogChecked?: boolean;
 }
 import ToolsPage from "@bundle:com.aitransformer.bowenapp/entry/ets/pages/ToolsPage";
 import ConvertPage from "@bundle:com.aitransformer.bowenapp/entry/ets/pages/ConvertPage";
@@ -22,6 +23,7 @@ import type ConfigurationConstant from "@ohos:app.ability.ConfigurationConstant"
 import preferences from "@ohos:data.preferences";
 import { SymbolGlyphModifier } from "@ohos:arkui.modifier";
 import curves from "@native:ohos.curves";
+import router from "@ohos:router";
 import { ThemeHelper } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/ThemeHelper";
 import { UpdateDialog } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/UpdateDialog";
 class Index extends ViewPU {
@@ -35,6 +37,7 @@ class Index extends ViewPU {
         this.__appColorTheme = this.createStorageLink('appColorTheme', 'blue', "appColorTheme");
         this.tabsController = new HdsTabsController();
         this.updateDialogController = null;
+        this.updateDialogChecked = false;
         this.setInitiallyProvidedValue(params);
         this.finalizeConstruction();
     }
@@ -50,6 +53,9 @@ class Index extends ViewPU {
         }
         if (params.updateDialogController !== undefined) {
             this.updateDialogController = params.updateDialogController;
+        }
+        if (params.updateDialogChecked !== undefined) {
+            this.updateDialogChecked = params.updateDialogChecked;
         }
     }
     updateStateVars(params: Index_Params) {
@@ -89,18 +95,31 @@ class Index extends ViewPU {
     }
     private tabsController: HdsTabsController;
     private updateDialogController: CustomDialogController | null;
-    aboutToAppear(): void {
+    private updateDialogChecked: boolean;
+    onPageShow(): void {
+        this.updateStatusBarForCurrentTab();
+        // 放在 onPageShow 中弹出，确保页面已完成挂载，弹窗一定可见
+        this.checkUpdateDialogOnce();
+        this.consumePendingShortcut();
+    }
+    /** 每次启动只检查一次，避免返回本页时重复弹出 */
+    private checkUpdateDialogOnce(): void {
+        if (this.updateDialogChecked) {
+            return;
+        }
+        this.updateDialogChecked = true;
         this.checkUpdateDialog();
     }
     private checkUpdateDialog(): void {
         let ctx: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
         try {
             let prefs: preferences.Preferences = preferences.getPreferencesSync(ctx, { name: 'updateDialogPrefs' });
-            let dismissed: boolean = prefs.getSync('update_dialog_dismissed_11.0.0', false) as boolean;
+            // 按版本号隔离：升级到 12.0.0 后该键不存在，因此会重新弹出一次
+            let dismissed: boolean = prefs.getSync('update_dialog_dismissed_12.0.0', false) as boolean;
             if (!dismissed) {
                 this.updateDialogController = new CustomDialogController({
                     builder: () => {
-                        let jsDialog = new UpdateDialog(this, {}, undefined, -1, () => { }, { page: "entry/src/main/ets/pages/Index.ets", line: 36, col: 20 });
+                        let jsDialog = new UpdateDialog(this, {}, undefined, -1, () => { }, { page: "entry/src/main/ets/pages/Index.ets", line: 50, col: 20 });
                         jsDialog.setController(this.updateDialogController);
                         ViewPU.create(jsDialog);
                         let paramsLambda = () => {
@@ -128,8 +147,26 @@ class Index extends ViewPU {
         };
         return colorMap[this.appColorTheme] || '#3B82F6';
     }
-    onPageShow(): void {
-        this.updateStatusBarForCurrentTab();
+    /**
+     * 桌面快捷方式冷/热启动后，跳转到对应的网页。
+     */
+    private consumePendingShortcut(): void {
+        const url: string | undefined = AppStorage.get<string>('pendingShortcutUrl');
+        if (!url || url === '') {
+            return;
+        }
+        const title: string | undefined = AppStorage.get<string>('pendingShortcutTitle');
+        AppStorage.setOrCreate<string>('pendingShortcutUrl', '');
+        AppStorage.setOrCreate<string>('pendingShortcutTitle', '');
+        router.pushUrl({
+            url: 'pages/WebPage',
+            params: {
+                url: url,
+                title: title ? title : ''
+            }
+        }).catch((e: Error) => {
+            console.error('consumePendingShortcut error', JSON.stringify(e));
+        });
     }
     private updateStatusBarForCurrentTab(): void {
         let appTheme: string = AppStorage.get<string>('appTheme') || 'system';
@@ -197,7 +234,7 @@ class Index extends ViewPU {
                             {
                                 this.observeComponentCreation2((elmtId, isInitialRender) => {
                                     if (isInitialRender) {
-                                        let componentCall = new ToolsPage(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/pages/Index.ets", line: 92, col: 15 });
+                                        let componentCall = new ToolsPage(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/pages/Index.ets", line: 124, col: 15 });
                                         ViewPU.create(componentCall);
                                         let paramsLambda = () => {
                                             return {};
@@ -247,7 +284,7 @@ class Index extends ViewPU {
                             {
                                 this.observeComponentCreation2((elmtId, isInitialRender) => {
                                     if (isInitialRender) {
-                                        let componentCall = new ConvertPage(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/pages/Index.ets", line: 110, col: 15 });
+                                        let componentCall = new ConvertPage(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/pages/Index.ets", line: 142, col: 15 });
                                         ViewPU.create(componentCall);
                                         let paramsLambda = () => {
                                             return {};
@@ -297,7 +334,7 @@ class Index extends ViewPU {
                             {
                                 this.observeComponentCreation2((elmtId, isInitialRender) => {
                                     if (isInitialRender) {
-                                        let componentCall = new SettingsPage(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/pages/Index.ets", line: 128, col: 15 });
+                                        let componentCall = new SettingsPage(this, {}, undefined, elmtId, () => { }, { page: "entry/src/main/ets/pages/Index.ets", line: 160, col: 15 });
                                         ViewPU.create(componentCall);
                                         let paramsLambda = () => {
                                             return {};

@@ -10,6 +10,9 @@ interface WebPage_Params {
     showDropdown?: boolean;
     bottomSafeArea?: number;
     appTheme?: string;
+    pendingShortcutUrl?: string;
+    pendingShortcutTitle?: string;
+    darkScope?: string;
     currentColorMode?: ConfigurationConstant.ColorMode;
     webDarkMode?: WebDarkMode;
     webBgColor?: ResourceColor;
@@ -29,6 +32,7 @@ import type { BusinessError } from "@ohos:base";
 import { DEFAULT_AI_TOOLS, DEFAULT_SEARCH_TOOLS } from "@bundle:com.aitransformer.bowenapp/entry/ets/model/ToolData";
 import type { CustomToolData } from "@bundle:com.aitransformer.bowenapp/entry/ets/model/ToolData";
 import { ThemeHelper } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/ThemeHelper";
+import { Constants } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/Constants";
 interface DropdownTool {
     id: string;
     name: string;
@@ -52,6 +56,9 @@ class WebPage extends ViewPU {
         this.__showDropdown = new ObservedPropertySimplePU(false, this, "showDropdown");
         this.__bottomSafeArea = new ObservedPropertySimplePU(0, this, "bottomSafeArea");
         this.__appTheme = this.createStorageLink('appTheme', 'system', "appTheme");
+        this.__pendingShortcutUrl = this.createStorageLink('pendingShortcutUrl', '', "pendingShortcutUrl");
+        this.__pendingShortcutTitle = this.createStorageLink('pendingShortcutTitle', '', "pendingShortcutTitle");
+        this.__darkScope = this.createStorageProp('darkScope', Constants.DARK_SCOPE_GLOBAL, "darkScope");
         this.__currentColorMode = this.createStorageProp('currentColorMode', ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT, "currentColorMode");
         this.__webDarkMode = new ObservedPropertySimplePU(WebDarkMode.Off, this, "webDarkMode");
         this.__webBgColor = new ObservedPropertyObjectPU(Color.White, this, "webBgColor");
@@ -61,6 +68,8 @@ class WebPage extends ViewPU {
         this.dropdownCategories = [];
         this.setInitiallyProvidedValue(params);
         this.declareWatch("appTheme", this.onThemeChanged);
+        this.declareWatch("pendingShortcutUrl", this.onPendingShortcut);
+        this.declareWatch("darkScope", this.onThemeChanged);
         this.declareWatch("currentColorMode", this.onThemeChanged);
         this.finalizeConstruction();
     }
@@ -116,6 +125,9 @@ class WebPage extends ViewPU {
         this.__showDropdown.purgeDependencyOnElmtId(rmElmtId);
         this.__bottomSafeArea.purgeDependencyOnElmtId(rmElmtId);
         this.__appTheme.purgeDependencyOnElmtId(rmElmtId);
+        this.__pendingShortcutUrl.purgeDependencyOnElmtId(rmElmtId);
+        this.__pendingShortcutTitle.purgeDependencyOnElmtId(rmElmtId);
+        this.__darkScope.purgeDependencyOnElmtId(rmElmtId);
         this.__currentColorMode.purgeDependencyOnElmtId(rmElmtId);
         this.__webDarkMode.purgeDependencyOnElmtId(rmElmtId);
         this.__webBgColor.purgeDependencyOnElmtId(rmElmtId);
@@ -130,6 +142,9 @@ class WebPage extends ViewPU {
         this.__showDropdown.aboutToBeDeleted();
         this.__bottomSafeArea.aboutToBeDeleted();
         this.__appTheme.aboutToBeDeleted();
+        this.__pendingShortcutUrl.aboutToBeDeleted();
+        this.__pendingShortcutTitle.aboutToBeDeleted();
+        this.__darkScope.aboutToBeDeleted();
         this.__currentColorMode.aboutToBeDeleted();
         this.__webDarkMode.aboutToBeDeleted();
         this.__webBgColor.aboutToBeDeleted();
@@ -192,6 +207,27 @@ class WebPage extends ViewPU {
     }
     set appTheme(newValue: string) {
         this.__appTheme.set(newValue);
+    }
+    private __pendingShortcutUrl: ObservedPropertyAbstractPU<string>;
+    get pendingShortcutUrl() {
+        return this.__pendingShortcutUrl.get();
+    }
+    set pendingShortcutUrl(newValue: string) {
+        this.__pendingShortcutUrl.set(newValue);
+    }
+    private __pendingShortcutTitle: ObservedPropertyAbstractPU<string>;
+    get pendingShortcutTitle() {
+        return this.__pendingShortcutTitle.get();
+    }
+    set pendingShortcutTitle(newValue: string) {
+        this.__pendingShortcutTitle.set(newValue);
+    }
+    private __darkScope: ObservedPropertyAbstractPU<string>;
+    get darkScope() {
+        return this.__darkScope.get();
+    }
+    set darkScope(newValue: string) {
+        this.__darkScope.set(newValue);
     }
     private __currentColorMode: ObservedPropertyAbstractPU<ConfigurationConstant.ColorMode>;
     get currentColorMode() {
@@ -292,10 +328,37 @@ class WebPage extends ViewPU {
             effectiveMode = ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
         }
         let isDark: boolean = ThemeHelper.isEffectiveDarkMode(this.appTheme, effectiveMode);
-        this.webDarkMode = isDark ? WebDarkMode.On : WebDarkMode.Off;
-        this.webBgColor = isDark ? Color.Black : Color.White;
+        // 仅应用深色：不再强制反转网页配色，网页保持自身原色
+        let forceDarkWeb: boolean = isDark && this.darkScope === Constants.DARK_SCOPE_GLOBAL;
+        this.webDarkMode = forceDarkWeb ? WebDarkMode.On : WebDarkMode.Off;
+        this.webBgColor = forceDarkWeb ? Color.Black : Color.White;
         this.navBarColor = isDark ? Color.Black : { "id": 16777246, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" };
         ThemeHelper.setStatusBarColor(getContext(this) as common.UIAbilityContext, isDark ? '#FF000000' : '#FFF8FAFC');
+    }
+    /**
+     * 应用已在前台且当前停留在网页页时，从桌面快捷方式再次唤起，
+     * 直接切换到快捷方式对应的网页。
+     */
+    onPendingShortcut(): void {
+        const url: string = this.pendingShortcutUrl;
+        if (url === '') {
+            return;
+        }
+        const title: string = this.pendingShortcutTitle;
+        AppStorage.setOrCreate<string>('pendingShortcutUrl', '');
+        AppStorage.setOrCreate<string>('pendingShortcutTitle', '');
+        this.showDropdown = false;
+        if (title !== '') {
+            this.pageTitle = title;
+        }
+        this.currentUrl = url;
+        this.isLoading = true;
+        try {
+            this.controller.loadUrl(url);
+        }
+        catch (e) {
+            console.error('onPendingShortcut loadUrl error', JSON.stringify(e));
+        }
     }
     loadDropdownTools(): void {
         // Read current state from AppStorage

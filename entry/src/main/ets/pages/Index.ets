@@ -9,7 +9,7 @@ import {
 } from '@kit.UIDesignKit';
 import { common, ConfigurationConstant } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
-import { SymbolGlyphModifier, curves } from '@kit.ArkUI';
+import { SymbolGlyphModifier, curves, router } from '@kit.ArkUI';
 import { ThemeHelper } from '../common/ThemeHelper';
 import { UpdateDialog } from '../common/UpdateDialog';
 
@@ -21,8 +21,21 @@ struct Index {
   @StorageLink('appColorTheme') appColorTheme: string = 'blue';
   private tabsController: HdsTabsController = new HdsTabsController();
   private updateDialogController: CustomDialogController | null = null;
+  private updateDialogChecked: boolean = false;
 
-  aboutToAppear(): void {
+  onPageShow(): void {
+    this.updateStatusBarForCurrentTab();
+    // 放在 onPageShow 中弹出，确保页面已完成挂载，弹窗一定可见
+    this.checkUpdateDialogOnce();
+    this.consumePendingShortcut();
+  }
+
+  /** 每次启动只检查一次，避免返回本页时重复弹出 */
+  private checkUpdateDialogOnce(): void {
+    if (this.updateDialogChecked) {
+      return;
+    }
+    this.updateDialogChecked = true;
     this.checkUpdateDialog();
   }
 
@@ -30,7 +43,8 @@ struct Index {
     let ctx: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
     try {
       let prefs: preferences.Preferences = preferences.getPreferencesSync(ctx, { name: 'updateDialogPrefs' });
-      let dismissed: boolean = prefs.getSync('update_dialog_dismissed_11.0.0', false) as boolean;
+      // 按版本号隔离：升级到 12.0.0 后该键不存在，因此会重新弹出一次
+      let dismissed: boolean = prefs.getSync('update_dialog_dismissed_12.0.0', false) as boolean;
       if (!dismissed) {
         this.updateDialogController = new CustomDialogController({
           builder: UpdateDialog(),
@@ -55,8 +69,26 @@ struct Index {
     return colorMap[this.appColorTheme] || '#3B82F6';
   }
 
-  onPageShow(): void {
-    this.updateStatusBarForCurrentTab();
+  /**
+   * 桌面快捷方式冷/热启动后，跳转到对应的网页。
+   */
+  private consumePendingShortcut(): void {
+    const url: string | undefined = AppStorage.get<string>('pendingShortcutUrl');
+    if (!url || url === '') {
+      return;
+    }
+    const title: string | undefined = AppStorage.get<string>('pendingShortcutTitle');
+    AppStorage.setOrCreate<string>('pendingShortcutUrl', '');
+    AppStorage.setOrCreate<string>('pendingShortcutTitle', '');
+    router.pushUrl({
+      url: 'pages/WebPage',
+      params: {
+        url: url,
+        title: title ? title : ''
+      }
+    }).catch((e: Error) => {
+      console.error('consumePendingShortcut error', JSON.stringify(e));
+    });
   }
 
   private updateStatusBarForCurrentTab(): void {

@@ -2,8 +2,8 @@
 	"app": {
 		"bundleName": "com.aitransformer.bowenapp",
 		"vendor": "AI一站清",
-		"versionCode": 11000000,
-		"versionName": "11.0.0",
+		"versionCode": 12000000,
+		"versionName": "12.0.0",
 		"icon": "$media:app_layered_image",
 		"label": "$string:label",
 		"minAPIVersion": 60100023,
@@ -18,7 +18,6 @@
 		"targetPatchAPIVersion": 0,
 		"appEnvironments": [],
 		"bundleType": "app",
-		"buildVersion": "1",
 		"buildMode": "release",
 		"debug": false
 	},

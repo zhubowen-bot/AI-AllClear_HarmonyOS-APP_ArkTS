@@ -1,0 +1,1150 @@
+Ôr@Ÿªassertions¤code´customTransformCache¬dependencies¢id¤meta±moduleSideEffects¬originalCode±originalSourcemap«resolvedIds®sourcemapChainµsyntheticNamedExportsµtransformDependencies®transformFiles¨cacheAstÔrAÚJ/import deviceInfo from "@ohos.deviceInfo";
+import productViewManager from "@hms.core.appgalleryservice.productViewManager";
+import image from "@ohos.multimedia.image";
+import fs from "@ohos.file.fs";
+import preferences from "@ohos.data.preferences";
+const PARAM_TOOL_ID = 'shortcut_tool_id';
+const PARAM_TOOL_URL = 'shortcut_url';
+const PARAM_TOOL_TITLE = 'shortcut_title';
+/**
+ * æ¡Œé¢å¿«æ·æ–¹å¼ç®¡ç†ï¼šåŸºäº AppGallery Kit çš„ã€Œåº”ç”¨å†…å¿«æ·æ–¹å¼ã€èƒ½åŠ›ã€‚
+ *
+ * è¯´æ˜ï¼š
+ * 1. ä½¿ç”¨ã€Œè‡ªå®šä¹‰èµ„æºæ–¹å¼ã€æ ¡éªŒå¹¶åŠ æ¡Œï¼ˆlabel æ–‡æœ¬ + æ²™ç®± PNG å›¾æ ‡ï¼‰ï¼Œ
+ *    å› æ­¤è‡ªå¸¦åº”ç”¨å’Œç”¨æˆ·è‡ªè¡Œæ·»åŠ çš„åº”ç”¨éƒ½å¯ä»¥åŠ æ¡Œã€‚
+ * 2. ç³»ç»Ÿé™åˆ¶å•ä¸ªåº”ç”¨æœ€å¤š 2 ä¸ªå¿«æ·æ–¹å¼ã€‚
+ * 3. å›¾æ ‡å¿…é¡»æ˜¯æ²™ç®±å†…çš„ PNG/WebP æ–‡ä»¶ï¼Œä¸”ä¸è¶…è¿‡ 100KBã€‚
+ */
+export class DesktopShortcutManager {
+    /** å½“å‰ç³»ç»Ÿæ˜¯å¦æ”¯æŒæŸ¥è¯¢æ¡Œé¢å¿«æ·æ–¹å¼ï¼ˆ6.1.1 / API 24 èµ·ï¼‰ */
+    static supportsQuery() {
+        return deviceInfo.sdkApiVersion >= 24;
+    }
+    /** å½“å‰ç³»ç»Ÿæ˜¯å¦æ”¯æŒåœ¨åº”ç”¨å†…åˆ é™¤æ¡Œé¢å¿«æ·æ–¹å¼ï¼ˆ6.1.1 / API 24 èµ·ï¼‰ */
+    static supportsRemove() {
+        return deviceInfo.sdkApiVersion >= 24;
+    }
+    /**
+     * æŸ¥è¯¢å·²åŠ æ¡Œçš„å¿«æ·æ–¹å¼ã€‚
+     * ä¼˜å…ˆä½¿ç”¨ç³»ç»Ÿæ¥å£ï¼Œå¤±è´¥ï¼ˆä½ç‰ˆæœ¬ã€æ¨¡æ‹Ÿå™¨ã€æœåŠ¡å¼‚å¸¸ï¼‰æ—¶å›é€€åˆ°æœ¬åœ°ç¼“å­˜ã€‚
+     */
+    static async queryPinned(ctx) {
+        if (!DesktopShortcutManager.supportsQuery()) {
+            return DesktopShortcutManager.readCache(ctx);
+        }
+        try {
+            const infos = await productViewManager.getPinShortcutInfos();
+            const list = [];
+            for (let i = 0; i < infos.length; i++) {
+                const info = infos[i];
+                let toolId = '';
+                let url = '';
+                const params = info.want?.parameters;
+                if (params) {
+                    const rawId = params[PARAM_TOOL_ID];
+                    if (rawId !== undefined) {
+                        toolId = String(rawId);
+                    }
+                    const rawUrl = params[PARAM_TOOL_URL];
+                    if (rawUrl !== undefined) {
+                        url = String(rawUrl);
+                    }
+                }
+                if (toolId === '') {
+                    // ä¸æ˜¯æœ¬åº”ç”¨é€šè¿‡æœ¬åŠŸèƒ½åˆ›å»ºçš„å¿«æ·æ–¹å¼
+                    continue;
+                }
+                list.push({
+                    shortcutId: info.shortcutId,
+                    toolId: toolId,
+                    label: info.label !== undefined ? info.label : '',
+                    url: url
+                });
+            }
+            DesktopShortcutManager.writeCache(ctx, list);
+            return list;
+        }
+        catch (e) {
+            console.error('getPinShortcutInfos error', JSON.stringify(e));
+            return DesktopShortcutManager.readCache(ctx);
+        }
+    }
+    /** å°†æŸä¸ªåº”ç”¨æ·»åŠ åˆ°æ¡Œé¢å¿«æ·æ–¹å¼ */
+    static async add(ctx, tool) {
+        const pinned = await DesktopShortcutManager.queryPinned(ctx);
+        for (let i = 0; i < pinned.length; i++) {
+            if (pinned[i].toolId === tool.id) {
+                return { ok: false, code: 1006620003, message: 'è¯¥åº”ç”¨å·²ç»æ·»åŠ è¿‡æ¡Œé¢å¿«æ·æ–¹å¼' };
+            }
+        }
+        if (pinned.length >= DesktopShortcutManager.MAX_COUNT) {
+            return {
+                ok: false,
+                code: 1006620004,
+                message: 'æœ€å¤šåªèƒ½æ·»åŠ  ' + DesktopShortcutManager.MAX_COUNT + ' ä¸ªæ¡Œé¢å¿«æ·æ–¹å¼'
+            };
+        }
+        let iconPath = '';
+        try {
+            iconPath = await DesktopShortcutManager.prepareIcon(ctx, tool);
+        }
+        catch (e) {
+            console.error('prepareIcon error', JSON.stringify(e));
+            return { ok: false, code: -1, message: 'å¿«æ·æ–¹å¼å›¾æ ‡ç”Ÿæˆå¤±è´¥ï¼Œè¯·é‡è¯•' };
+        }
+        const shortcutId = 'ai_tool_' + Date.now().toString();
+        const want = DesktopShortcutManager.buildWant(tool);
+        try {
+            // 1. æ ¡éªŒæ˜¯å¦å…è®¸åŠ æ¡Œï¼Œæ‹¿åˆ°ä¸€æ¬¡æ€§ tid
+            const check = await productViewManager.checkPinShortcutPermitted(ctx, shortcutId, want, tool.name, iconPath, '');
+            const tid = check.tid !== undefined ? check.tid : '';
+            if (tid === '') {
+                return { ok: false, code: -2, message: 'å¿«æ·æ–¹å¼æ ¡éªŒå¤±è´¥ï¼Œè¯·ç¨åé‡è¯•' };
+            }
+            // 2. å¼¹å‡ºç³»ç»Ÿç¡®è®¤æ¡†å¹¶åŠ æ¡Œ
+            await productViewManager.requestNewPinShortcut(ctx, tid);
+            const updated = [];
+            for (let i = 0; i < pinned.length; i++) {
+                updated.push(pinned[i]);
+            }
+            updated.push({
+                shortcutId: shortcutId,
+                toolId: tool.id,
+                label: tool.name,
+                url: tool.url
+            });
+            DesktopShortcutManager.writeCache(ctx, updated);
+            return { ok: true, code: 0, message: 'å·²æ·»åŠ åˆ°æ¡Œé¢' };
+        }
+        catch (e) {
+            const error = e;
+            console.error('add shortcut error', JSON.stringify(error));
+            return {
+                ok: false,
+                code: error.code,
+                message: DesktopShortcutManager.describeAddError(error.code)
+            };
+        }
+    }
+    /** ç§»é™¤æŸä¸ªå·²åŠ æ¡Œçš„å¿«æ·æ–¹å¼ï¼ˆç³»ç»Ÿä¼šå¼¹å‡ºåˆ é™¤ç¡®è®¤æ¡†ï¼‰ */
+    static async remove(ctx, shortcutId) {
+        if (!DesktopShortcutManager.supportsRemove()) {
+            return {
+                ok: false,
+                code: 801,
+                message: 'å½“å‰ç³»ç»Ÿç‰ˆæœ¬ä¸æ”¯æŒåº”ç”¨å†…ç§»é™¤ï¼Œè¯·åœ¨æ¡Œé¢é•¿æŒ‰å›¾æ ‡åˆ é™¤'
+            };
+        }
+        try {
+            await productViewManager.removePinShortcut(ctx, shortcutId);
+            const pinned = await DesktopShortcutManager.queryPinned(ctx);
+            const left = [];
+            for (let i = 0; i < pinned.length; i++) {
+                if (pinned[i].shortcutId !== shortcutId) {
+                    left.push(pinned[i]);
+                }
+            }
+            DesktopShortcutManager.writeCache(ctx, left);
+            return { ok: true, code: 0, message: 'å·²ç§»é™¤æ¡Œé¢å¿«æ·æ–¹å¼' };
+        }
+        catch (e) {
+            const error = e;
+            console.error('remove shortcut error', JSON.stringify(error));
+            if (error.code === 1006620010) {
+                // å¿«æ·æ–¹å¼å·²ä¸å­˜åœ¨ï¼Œè§†ä¸ºç§»é™¤æˆåŠŸ
+                const pinned = await DesktopShortcutManager.queryPinned(ctx);
+                const left = [];
+                for (let i = 0; i < pinned.length; i++) {
+                    if (pinned[i].shortcutId !== shortcutId) {
+                        left.push(pinned[i]);
+                    }
+                }
+                DesktopShortcutManager.writeCache(ctx, left);
+                return { ok: true, code: 0, message: 'è¯¥å¿«æ·æ–¹å¼å·²ä¸åœ¨æ¡Œé¢' };
+            }
+            return { ok: false, code: error.code, message: DesktopShortcutManager.describeRemoveError(error.code) };
+        }
+    }
+    static buildWant(tool) {
+        const params = {};
+        params[PARAM_TOOL_ID] = tool.id;
+        params[PARAM_TOOL_URL] = tool.url;
+        params[PARAM_TOOL_TITLE] = tool.name;
+        const want = {
+            bundleName: DesktopShortcutManager.BUNDLE_NAME,
+            moduleName: DesktopShortcutManager.MODULE_NAME,
+            abilityName: DesktopShortcutManager.ABILITY_NAME,
+            parameters: params
+        };
+        return want;
+    }
+    static describeAddError(code) {
+        if (code === 1006620003) {
+            return 'è¯¥åº”ç”¨å·²ç»æ·»åŠ è¿‡æ¡Œé¢å¿«æ·æ–¹å¼';
+        }
+        if (code === 1006620004) {
+            return 'æœ€å¤šåªèƒ½æ·»åŠ  ' + DesktopShortcutManager.MAX_COUNT + ' ä¸ªæ¡Œé¢å¿«æ·æ–¹å¼';
+        }
+        if (code === 1006620005) {
+            return 'å¿«æ·æ–¹å¼æ ¡éªŒæœªé€šè¿‡ï¼Œè¯·ç¨åé‡è¯•';
+        }
+        if (code === 1006620006) {
+            return 'æ ¡éªŒå·²è¿‡æœŸï¼Œè¯·é‡æ–°ç‚¹å‡»æ·»åŠ ';
+        }
+        if (code === 1006620007) {
+            return 'å·²å–æ¶ˆæ·»åŠ ';
+        }
+        if (code === 801) {
+            return 'å½“å‰è®¾å¤‡ä¸æ”¯æŒæ¡Œé¢å¿«æ·æ–¹å¼ï¼ˆæ¨¡æ‹Ÿå™¨è¯·ä½¿ç”¨çœŸæœºï¼‰';
+        }
+        if (code === 1006620002) {
+            return 'å¿«æ·æ–¹å¼æœåŠ¡å¼‚å¸¸ï¼Œè¯·ç¨åé‡è¯•';
+        }
+        return 'æ·»åŠ å¤±è´¥ï¼ˆé”™è¯¯ç  ' + code + 'ï¼‰';
+    }
+    static describeRemoveError(code) {
+        if (code === 1006620013) {
+            return 'å·²å–æ¶ˆåˆ é™¤';
+        }
+        if (code === 1006620011) {
+            return 'é¡µé¢ä¸Šä¸‹æ–‡å¼‚å¸¸ï¼Œè¯·é‡è¯•';
+        }
+        if (code === 1006620012) {
+            return 'å¿«æ·æ–¹å¼ ID æ— æ•ˆ';
+        }
+        if (code === 801) {
+            return 'å½“å‰è®¾å¤‡ä¸æ”¯æŒåº”ç”¨å†…ç§»é™¤ï¼Œè¯·åœ¨æ¡Œé¢é•¿æŒ‰å›¾æ ‡åˆ é™¤';
+        }
+        return 'ç§»é™¤å¤±è´¥ï¼ˆé”™è¯¯ç  ' + code + 'ï¼‰';
+    }
+    // ==================== å›¾æ ‡ç”Ÿæˆ ====================
+    /**
+     * å‡†å¤‡å¿«æ·æ–¹å¼å›¾æ ‡ï¼šç»Ÿä¸€è½¬æˆæ²™ç®±å†…çš„ PNGï¼Œå¹¶ä¿è¯ä¸è¶…è¿‡ 100KBã€‚
+     */
+    static async prepareIcon(ctx, tool) {
+        const dir = ctx.filesDir + '/' + DesktopShortcutManager.ICON_DIR_NAME;
+        if (!DesktopShortcutManager.ensureDir(dir)) {
+            throw new Error('create shortcut icon dir failed');
+        }
+        const fileName = DesktopShortcutManager.safeFileName(tool.id) + '.png';
+        const path = dir + '/' + fileName;
+        if (DesktopShortcutManager.fileExists(path)) {
+            return path;
+        }
+        let source = undefined;
+        try {
+            source = await DesktopShortcutManager.resolvePixelMap(ctx, tool);
+        }
+        catch (e) {
+            console.error('resolvePixelMap error', JSON.stringify(e));
+        }
+        // ç»Ÿä¸€ç»˜åˆ¶æˆ 192x192 çš„æ–¹å½¢å›¾æ ‡
+        let icon = DesktopShortcutManager.drawSquareIcon(source, tool);
+        if (icon === undefined) {
+            icon = source;
+        }
+        if (icon === undefined) {
+            icon = await DesktopShortcutManager.loadAppIcon(ctx);
+        }
+        if (icon === undefined) {
+            throw new Error('create icon pixel map failed');
+        }
+        const bytes = await DesktopShortcutManager.encodePng(icon);
+        DesktopShortcutManager.writeFile(path, bytes);
+        return path;
+    }
+    /** è§£æåº”ç”¨è‡ªèº«å›¾æ ‡ï¼šç”¨æˆ·ä¸Šä¼ çš„å›¾ç‰‡ â†’ å†…ç½®åª’ä½“èµ„æº */
+    static async resolvePixelMap(ctx, tool) {
+        if (tool.icon !== '') {
+            if (tool.icon.startsWith('file://') || tool.icon.startsWith('content://') || tool.icon.startsWith('/')) {
+                const file = fs.openSync(tool.icon, fs.OpenMode.READ_ONLY);
+                try {
+                    const decoder = image.createImageSource(file.fd);
+                    try {
+                        return await decoder.createPixelMap();
+                    }
+                    finally {
+                        decoder.release();
+                    }
+                }
+                finally {
+                    fs.closeSync(file);
+                }
+            }
+            const media = await ctx.resourceManager.getMediaContent({ get id() {
+                    return typeof __getResourceId__ === "function" ? __getResourceId__(this) : -1;
+                }, "type": -1, params: ['app.media.' + tool.icon], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+            return await DesktopShortcutManager.decode(media);
+        }
+        return undefined;
+    }
+    static async decode(media) {
+        const buffer = media.buffer;
+        const decoder = image.createImageSource(buffer);
+        try {
+            return await decoder.createPixelMap();
+        }
+        finally {
+            decoder.release();
+        }
+    }
+    static async loadAppIcon(ctx) {
+        try {
+            const media = await ctx.resourceManager.getMediaContent({ "id": 16777257, "type": 20000, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+            return await DesktopShortcutManager.decode(media);
+        }
+        catch (e) {
+            console.error('loadAppIcon error', JSON.stringify(e));
+            return undefined;
+        }
+    }
+    /**
+     * æŠŠæºå›¾ï¼ˆå¯ä¸ºç©ºï¼‰ç»˜åˆ¶æˆ 192x192 æ–¹å½¢å›¾æ ‡ã€‚
+     * æºå›¾ä¸ºç©ºæ—¶ç”¨ä¸»é¢˜è‰² + åç§°å‰ä¸¤ä¸ªå­—ç”Ÿæˆå ä½å›¾æ ‡ã€‚
+     */
+    static drawSquareIcon(source, tool) {
+        try {
+            const size = DesktopShortcutManager.ICON_START_SIZE;
+            const canvas = new OffscreenCanvas(size, size);
+            const c2d = canvas.getContext('2d', new RenderingContextSettings(true));
+            if (source !== undefined) {
+                const info = source.getImageInfoSync();
+                const width = info.size.width;
+                const height = info.size.height;
+                if (width > 0 && height > 0 && width !== height) {
+                    // éæ­£æ–¹å½¢æ—¶æŒ‰çŸ­è¾¹å±…ä¸­è£å‰ªï¼Œé¿å…å›¾æ ‡è¢«æ‹‰ä¼¸å˜å½¢
+                    const side = Math.min(width, height);
+                    c2d.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, size, size);
+                }
+                else {
+                    c2d.drawImage(source, 0, 0, size, size);
+                }
+            }
+            else {
+                c2d.fillStyle = DesktopShortcutManager.iconColor(tool.name);
+                c2d.fillRect(0, 0, size, size);
+                c2d.fillStyle = '#FFFFFF';
+                c2d.font = 'bold ' + Math.floor(size * 0.42).toString() + 'px sans-serif';
+                c2d.textAlign = 'center';
+                c2d.textBaseline = 'middle';
+                const initials = tool.name.length <= 2 ? tool.name : tool.name.substring(0, 2);
+                c2d.fillText(initials, size / 2, size / 2);
+            }
+            return c2d.getPixelMap(0, 0, size, size);
+        }
+        catch (e) {
+            console.error('drawSquareIcon error', JSON.stringify(e));
+            return undefined;
+        }
+    }
+    /** ç¼–ç ä¸º PNGï¼Œå¿…è¦æ—¶ç¼©å°ä»¥æ»¡è¶³ 100KB é™åˆ¶ */
+    static async encodePng(pixelMap) {
+        const packer = image.createImagePacker();
+        try {
+            const option = { format: 'image/png', quality: 100 };
+            let buffer = await packer.packToData(pixelMap, option);
+            let currentSize = DesktopShortcutManager.ICON_START_SIZE;
+            while (buffer.byteLength > DesktopShortcutManager.ICON_MAX_BYTES &&
+                currentSize > DesktopShortcutManager.ICON_MIN_SIZE) {
+                try {
+                    const ratio = 0.75;
+                    await pixelMap.scale(ratio, ratio);
+                    currentSize = Math.floor(currentSize * ratio);
+                }
+                catch (e) {
+                    console.error('encodePng scale error', JSON.stringify(e));
+                    break;
+                }
+                buffer = await packer.packToData(pixelMap, option);
+            }
+            return buffer;
+        }
+        finally {
+            packer.release();
+        }
+    }
+    static iconColor(name) {
+        const colors = ['#3B82F6', '#059669', '#EA580C', '#7C3AED', '#0891B2', '#E11D48', '#6366F1', '#EC4899'];
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+            hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return colors[Math.abs(hash) % colors.length];
+    }
+    static safeFileName(id) {
+        let result = '';
+        for (let i = 0; i < id.length && result.length < 40; i++) {
+            const code = id.charCodeAt(i);
+            const isNumber = code >= 48 && code <= 57;
+            const isUpper = code >= 65 && code <= 90;
+            const isLower = code >= 97 && code <= 122;
+            result += (isNumber || isUpper || isLower) ? id.charAt(i) : '_';
+        }
+        return result === '' ? 'shortcut' : result;
+    }
+    static ensureDir(dir) {
+        try {
+            if (DesktopShortcutManager.fileExists(dir)) {
+                return true;
+            }
+            fs.mkdirSync(dir, true);
+            return true;
+        }
+        catch (e) {
+            console.error('ensureDir error', JSON.stringify(e));
+            return false;
+        }
+    }
+    static fileExists(path) {
+        try {
+            return fs.accessSync(path);
+        }
+        catch (e) {
+            return false;
+        }
+    }
+    static writeFile(path, data) {
+        if (DesktopShortcutManager.fileExists(path)) {
+            fs.unlinkSync(path);
+        }
+        const file = fs.openSync(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+        try {
+            fs.writeSync(file.fd, data);
+        }
+        finally {
+            fs.closeSync(file);
+        }
+    }
+    // ==================== æœ¬åœ°ç¼“å­˜ ====================
+    static readCache(ctx) {
+        try {
+            const prefs = preferences.getPreferencesSync(ctx, { name: DesktopShortcutManager.PREF_NAME });
+            const stored = prefs.getSync(DesktopShortcutManager.PINNED_KEY, '[]');
+            if (stored === '' || stored === '[]') {
+                return [];
+            }
+            const parsed = JSON.parse(stored);
+            const result = [];
+            for (let i = 0; i < parsed.length; i++) {
+                result.push(parsed[i]);
+            }
+            return result;
+        }
+        catch (e) {
+            console.error('read pinned cache error', JSON.stringify(e));
+            return [];
+        }
+    }
+    static writeCache(ctx, list) {
+        try {
+            const prefs = preferences.getPreferencesSync(ctx, { name: DesktopShortcutManager.PREF_NAME });
+            prefs.putSync(DesktopShortcutManager.PINNED_KEY, JSON.stringify(list));
+            prefs.flushSync();
+        }
+        catch (e) {
+            console.error('write pinned cache error', JSON.stringify(e));
+        }
+    }
+}
+DesktopShortcutManager.MAX_COUNT = 2;
+DesktopShortcutManager.BUNDLE_NAME = 'com.aitransformer.bowenapp';
+DesktopShortcutManager.MODULE_NAME = 'entry';
+DesktopShortcutManager.ABILITY_NAME = 'EntryAbility';
+DesktopShortcutManager.PREF_NAME = 'toolData';
+DesktopShortcutManager.PINNED_KEY = 'pinnedShortcuts';
+DesktopShortcutManager.ICON_DIR_NAME = 'shortcut_icons';
+DesktopShortcutManager.ICON_MAX_BYTES = 100 * 1024;
+DesktopShortcutManager.ICON_START_SIZE = 192;
+DesktopShortcutManager.ICON_MIN_SIZE = 72;
+//# sourceMappingURL=DesktopShortcutManager.js.mapÂ•Ùj hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.deviceInfo.d.tsÙ€ hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_hms_ets_api_@hms.core.appgalleryservice.productViewManager.d.tsÙp hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.multimedia.image.d.tsÙg hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.file.fs.d.tsÙp hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.data.preferences.d.tsÙrC:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\ets\common\DesktopShortcutManager.etsÔrB›ªmoduleName±isLocalDependency¯isNodeEntryFile§pkgPath±belongProjectPath§pkgNameªpkgVersion±dependencyPkgInfo¯hostModulesInfo°belongModulePath¬shouldEmitJs¥entryÃÂÙCC:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entryÙ=C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS¥entry¥1.0.0Ô  ‘ÔrC’²hostDependencyName®hostModuleNameÙ ../common/DesktopShortcutManager¥entryÙCC:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entryÃÃÚG†import { common, Want } from '@kit.AbilityKit';
+import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
+import { productViewManager } from '@kit.AppGalleryKit';
+import { image } from '@kit.ImageKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
+import { preferences } from '@kit.ArkData';
+import { ToolItem } from '../model/ToolData';
+
+/**
+ * å·²æ·»åŠ åˆ°æ¡Œé¢çš„å¿«æ·æ–¹å¼è®°å½•ã€‚
+ * ç³»ç»ŸæŸ¥è¯¢æ¥å£åœ¨ 6.1.1(24) åŠä»¥ä¸Šå¯ç”¨ï¼Œä½ç‰ˆæœ¬å›é€€åˆ°æœ¬åœ°ç¼“å­˜ã€‚
+ */
+export interface PinnedShortcut {
+  shortcutId: string;
+  toolId: string;
+  label: string;
+  url: string;
+}
+
+/** å¿«æ·æ–¹å¼æ“ä½œç»“æœï¼Œmessage ç›´æ¥ç”¨äº toast æç¤º */
+export interface ShortcutResult {
+  ok: boolean;
+  code: number;
+  message: string;
+}
+
+const PARAM_TOOL_ID: string = 'shortcut_tool_id';
+const PARAM_TOOL_URL: string = 'shortcut_url';
+const PARAM_TOOL_TITLE: string = 'shortcut_title';
+
+/**
+ * æ¡Œé¢å¿«æ·æ–¹å¼ç®¡ç†ï¼šåŸºäº AppGallery Kit çš„ã€Œåº”ç”¨å†…å¿«æ·æ–¹å¼ã€èƒ½åŠ›ã€‚
+ *
+ * è¯´æ˜ï¼š
+ * 1. ä½¿ç”¨ã€Œè‡ªå®šä¹‰èµ„æºæ–¹å¼ã€æ ¡éªŒå¹¶åŠ æ¡Œï¼ˆlabel æ–‡æœ¬ + æ²™ç®± PNG å›¾æ ‡ï¼‰ï¼Œ
+ *    å› æ­¤è‡ªå¸¦åº”ç”¨å’Œç”¨æˆ·è‡ªè¡Œæ·»åŠ çš„åº”ç”¨éƒ½å¯ä»¥åŠ æ¡Œã€‚
+ * 2. ç³»ç»Ÿé™åˆ¶å•ä¸ªåº”ç”¨æœ€å¤š 2 ä¸ªå¿«æ·æ–¹å¼ã€‚
+ * 3. å›¾æ ‡å¿…é¡»æ˜¯æ²™ç®±å†…çš„ PNG/WebP æ–‡ä»¶ï¼Œä¸”ä¸è¶…è¿‡ 100KBã€‚
+ */
+export class DesktopShortcutManager {
+  static readonly MAX_COUNT: number = 2;
+  static readonly BUNDLE_NAME: string = 'com.aitransformer.bowenapp';
+  static readonly MODULE_NAME: string = 'entry';
+  static readonly ABILITY_NAME: string = 'EntryAbility';
+
+  private static readonly PREF_NAME: string = 'toolData';
+  private static readonly PINNED_KEY: string = 'pinnedShortcuts';
+  private static readonly ICON_DIR_NAME: string = 'shortcut_icons';
+  private static readonly ICON_MAX_BYTES: number = 100 * 1024;
+  private static readonly ICON_START_SIZE: number = 192;
+  private static readonly ICON_MIN_SIZE: number = 72;
+
+  /** å½“å‰ç³»ç»Ÿæ˜¯å¦æ”¯æŒæŸ¥è¯¢æ¡Œé¢å¿«æ·æ–¹å¼ï¼ˆ6.1.1 / API 24 èµ·ï¼‰ */
+  static supportsQuery(): boolean {
+    return deviceInfo.sdkApiVersion >= 24;
+  }
+
+  /** å½“å‰ç³»ç»Ÿæ˜¯å¦æ”¯æŒåœ¨åº”ç”¨å†…åˆ é™¤æ¡Œé¢å¿«æ·æ–¹å¼ï¼ˆ6.1.1 / API 24 èµ·ï¼‰ */
+  static supportsRemove(): boolean {
+    return deviceInfo.sdkApiVersion >= 24;
+  }
+
+  /**
+   * æŸ¥è¯¢å·²åŠ æ¡Œçš„å¿«æ·æ–¹å¼ã€‚
+   * ä¼˜å…ˆä½¿ç”¨ç³»ç»Ÿæ¥å£ï¼Œå¤±è´¥ï¼ˆä½ç‰ˆæœ¬ã€æ¨¡æ‹Ÿå™¨ã€æœåŠ¡å¼‚å¸¸ï¼‰æ—¶å›é€€åˆ°æœ¬åœ°ç¼“å­˜ã€‚
+   */
+  static async queryPinned(ctx: common.UIAbilityContext): Promise<PinnedShortcut[]> {
+    if (!DesktopShortcutManager.supportsQuery()) {
+      return DesktopShortcutManager.readCache(ctx);
+    }
+    try {
+      const infos: productViewManager.PinShortcutInfo[] = await productViewManager.getPinShortcutInfos();
+      const list: PinnedShortcut[] = [];
+      for (let i = 0; i < infos.length; i++) {
+        const info: productViewManager.PinShortcutInfo = infos[i];
+        let toolId: string = '';
+        let url: string = '';
+        const params: Record<string, Object> | undefined = info.want?.parameters;
+        if (params) {
+          const rawId: Object | undefined = params[PARAM_TOOL_ID];
+          if (rawId !== undefined) {
+            toolId = String(rawId);
+          }
+          const rawUrl: Object | undefined = params[PARAM_TOOL_URL];
+          if (rawUrl !== undefined) {
+            url = String(rawUrl);
+          }
+        }
+        if (toolId === '') {
+          // ä¸æ˜¯æœ¬åº”ç”¨é€šè¿‡æœ¬åŠŸèƒ½åˆ›å»ºçš„å¿«æ·æ–¹å¼
+          continue;
+        }
+        list.push({
+          shortcutId: info.shortcutId,
+          toolId: toolId,
+          label: info.label !== undefined ? info.label : '',
+          url: url
+        });
+      }
+      DesktopShortcutManager.writeCache(ctx, list);
+      return list;
+    } catch (e) {
+      console.error('getPinShortcutInfos error', JSON.stringify(e));
+      return DesktopShortcutManager.readCache(ctx);
+    }
+  }
+
+  /** å°†æŸä¸ªåº”ç”¨æ·»åŠ åˆ°æ¡Œé¢å¿«æ·æ–¹å¼ */
+  static async add(ctx: common.UIAbilityContext, tool: ToolItem): Promise<ShortcutResult> {
+    const pinned: PinnedShortcut[] = await DesktopShortcutManager.queryPinned(ctx);
+    for (let i = 0; i < pinned.length; i++) {
+      if (pinned[i].toolId === tool.id) {
+        return { ok: false, code: 1006620003, message: 'è¯¥åº”ç”¨å·²ç»æ·»åŠ è¿‡æ¡Œé¢å¿«æ·æ–¹å¼' };
+      }
+    }
+    if (pinned.length >= DesktopShortcutManager.MAX_COUNT) {
+      return {
+        ok: false,
+        code: 1006620004,
+        message: 'æœ€å¤šåªèƒ½æ·»åŠ  ' + DesktopShortcutManager.MAX_COUNT + ' ä¸ªæ¡Œé¢å¿«æ·æ–¹å¼'
+      };
+    }
+
+    let iconPath: string = '';
+    try {
+      iconPath = await DesktopShortcutManager.prepareIcon(ctx, tool);
+    } catch (e) {
+      console.error('prepareIcon error', JSON.stringify(e));
+      return { ok: false, code: -1, message: 'å¿«æ·æ–¹å¼å›¾æ ‡ç”Ÿæˆå¤±è´¥ï¼Œè¯·é‡è¯•' };
+    }
+
+    const shortcutId: string = 'ai_tool_' + Date.now().toString();
+    const want: Want = DesktopShortcutManager.buildWant(tool);
+    try {
+      // 1. æ ¡éªŒæ˜¯å¦å…è®¸åŠ æ¡Œï¼Œæ‹¿åˆ°ä¸€æ¬¡æ€§ tid
+      const check: productViewManager.CheckShortcutResult =
+        await productViewManager.checkPinShortcutPermitted(ctx, shortcutId, want, tool.name, iconPath, '');
+      const tid: string = check.tid !== undefined ? check.tid : '';
+      if (tid === '') {
+        return { ok: false, code: -2, message: 'å¿«æ·æ–¹å¼æ ¡éªŒå¤±è´¥ï¼Œè¯·ç¨åé‡è¯•' };
+      }
+      // 2. å¼¹å‡ºç³»ç»Ÿç¡®è®¤æ¡†å¹¶åŠ æ¡Œ
+      await productViewManager.requestNewPinShortcut(ctx, tid);
+
+      const updated: PinnedShortcut[] = [];
+      for (let i = 0; i < pinned.length; i++) {
+        updated.push(pinned[i]);
+      }
+      updated.push({
+        shortcutId: shortcutId,
+        toolId: tool.id,
+        label: tool.name,
+        url: tool.url
+      });
+      DesktopShortcutManager.writeCache(ctx, updated);
+      return { ok: true, code: 0, message: 'å·²æ·»åŠ åˆ°æ¡Œé¢' };
+    } catch (e) {
+      const error: BusinessError = e as BusinessError;
+      console.error('add shortcut error', JSON.stringify(error));
+      return {
+        ok: false,
+        code: error.code,
+        message: DesktopShortcutManager.describeAddError(error.code)
+      };
+    }
+  }
+
+  /** ç§»é™¤æŸä¸ªå·²åŠ æ¡Œçš„å¿«æ·æ–¹å¼ï¼ˆç³»ç»Ÿä¼šå¼¹å‡ºåˆ é™¤ç¡®è®¤æ¡†ï¼‰ */
+  static async remove(ctx: common.UIAbilityContext, shortcutId: string): Promise<ShortcutResult> {
+    if (!DesktopShortcutManager.supportsRemove()) {
+      return {
+        ok: false,
+        code: 801,
+        message: 'å½“å‰ç³»ç»Ÿç‰ˆæœ¬ä¸æ”¯æŒåº”ç”¨å†…ç§»é™¤ï¼Œè¯·åœ¨æ¡Œé¢é•¿æŒ‰å›¾æ ‡åˆ é™¤'
+      };
+    }
+    try {
+      await productViewManager.removePinShortcut(ctx, shortcutId);
+      const pinned: PinnedShortcut[] = await DesktopShortcutManager.queryPinned(ctx);
+      const left: PinnedShortcut[] = [];
+      for (let i = 0; i < pinned.length; i++) {
+        if (pinned[i].shortcutId !== shortcutId) {
+          left.push(pinned[i]);
+        }
+      }
+      DesktopShortcutManager.writeCache(ctx, left);
+      return { ok: true, code: 0, message: 'å·²ç§»é™¤æ¡Œé¢å¿«æ·æ–¹å¼' };
+    } catch (e) {
+      const error: BusinessError = e as BusinessError;
+      console.error('remove shortcut error', JSON.stringify(error));
+      if (error.code === 1006620010) {
+        // å¿«æ·æ–¹å¼å·²ä¸å­˜åœ¨ï¼Œè§†ä¸ºç§»é™¤æˆåŠŸ
+        const pinned: PinnedShortcut[] = await DesktopShortcutManager.queryPinned(ctx);
+        const left: PinnedShortcut[] = [];
+        for (let i = 0; i < pinned.length; i++) {
+          if (pinned[i].shortcutId !== shortcutId) {
+            left.push(pinned[i]);
+          }
+        }
+        DesktopShortcutManager.writeCache(ctx, left);
+        return { ok: true, code: 0, message: 'è¯¥å¿«æ·æ–¹å¼å·²ä¸åœ¨æ¡Œé¢' };
+      }
+      return { ok: false, code: error.code, message: DesktopShortcutManager.describeRemoveError(error.code) };
+    }
+  }
+
+  private static buildWant(tool: ToolItem): Want {
+    const params: Record<string, Object> = {};
+    params[PARAM_TOOL_ID] = tool.id;
+    params[PARAM_TOOL_URL] = tool.url;
+    params[PARAM_TOOL_TITLE] = tool.name;
+    const want: Want = {
+      bundleName: DesktopShortcutManager.BUNDLE_NAME,
+      moduleName: DesktopShortcutManager.MODULE_NAME,
+      abilityName: DesktopShortcutManager.ABILITY_NAME,
+      parameters: params
+    };
+    return want;
+  }
+
+  private static describeAddError(code: number): string {
+    if (code === 1006620003) {
+      return 'è¯¥åº”ç”¨å·²ç»æ·»åŠ è¿‡æ¡Œé¢å¿«æ·æ–¹å¼';
+    }
+    if (code === 1006620004) {
+      return 'æœ€å¤šåªèƒ½æ·»åŠ  ' + DesktopShortcutManager.MAX_COUNT + ' ä¸ªæ¡Œé¢å¿«æ·æ–¹å¼';
+    }
+    if (code === 1006620005) {
+      return 'å¿«æ·æ–¹å¼æ ¡éªŒæœªé€šè¿‡ï¼Œè¯·ç¨åé‡è¯•';
+    }
+    if (code === 1006620006) {
+      return 'æ ¡éªŒå·²è¿‡æœŸï¼Œè¯·é‡æ–°ç‚¹å‡»æ·»åŠ ';
+    }
+    if (code === 1006620007) {
+      return 'å·²å–æ¶ˆæ·»åŠ ';
+    }
+    if (code === 801) {
+      return 'å½“å‰è®¾å¤‡ä¸æ”¯æŒæ¡Œé¢å¿«æ·æ–¹å¼ï¼ˆæ¨¡æ‹Ÿå™¨è¯·ä½¿ç”¨çœŸæœºï¼‰';
+    }
+    if (code === 1006620002) {
+      return 'å¿«æ·æ–¹å¼æœåŠ¡å¼‚å¸¸ï¼Œè¯·ç¨åé‡è¯•';
+    }
+    return 'æ·»åŠ å¤±è´¥ï¼ˆé”™è¯¯ç  ' + code + 'ï¼‰';
+  }
+
+  private static describeRemoveError(code: number): string {
+    if (code === 1006620013) {
+      return 'å·²å–æ¶ˆåˆ é™¤';
+    }
+    if (code === 1006620011) {
+      return 'é¡µé¢ä¸Šä¸‹æ–‡å¼‚å¸¸ï¼Œè¯·é‡è¯•';
+    }
+    if (code === 1006620012) {
+      return 'å¿«æ·æ–¹å¼ ID æ— æ•ˆ';
+    }
+    if (code === 801) {
+      return 'å½“å‰è®¾å¤‡ä¸æ”¯æŒåº”ç”¨å†…ç§»é™¤ï¼Œè¯·åœ¨æ¡Œé¢é•¿æŒ‰å›¾æ ‡åˆ é™¤';
+    }
+    return 'ç§»é™¤å¤±è´¥ï¼ˆé”™è¯¯ç  ' + code + 'ï¼‰';
+  }
+
+  // ==================== å›¾æ ‡ç”Ÿæˆ ====================
+
+  /**
+   * å‡†å¤‡å¿«æ·æ–¹å¼å›¾æ ‡ï¼šç»Ÿä¸€è½¬æˆæ²™ç®±å†…çš„ PNGï¼Œå¹¶ä¿è¯ä¸è¶…è¿‡ 100KBã€‚
+   */
+  private static async prepareIcon(ctx: common.UIAbilityContext, tool: ToolItem): Promise<string> {
+    const dir: string = ctx.filesDir + '/' + DesktopShortcutManager.ICON_DIR_NAME;
+    if (!DesktopShortcutManager.ensureDir(dir)) {
+      throw new Error('create shortcut icon dir failed');
+    }
+    const fileName: string = DesktopShortcutManager.safeFileName(tool.id) + '.png';
+    const path: string = dir + '/' + fileName;
+    if (DesktopShortcutManager.fileExists(path)) {
+      return path;
+    }
+
+    let source: image.PixelMap | undefined = undefined;
+    try {
+      source = await DesktopShortcutManager.resolvePixelMap(ctx, tool);
+    } catch (e) {
+      console.error('resolvePixelMap error', JSON.stringify(e));
+    }
+
+    // ç»Ÿä¸€ç»˜åˆ¶æˆ 192x192 çš„æ–¹å½¢å›¾æ ‡
+    let icon: image.PixelMap | undefined = DesktopShortcutManager.drawSquareIcon(source, tool);
+    if (icon === undefined) {
+      icon = source;
+    }
+    if (icon === undefined) {
+      icon = await DesktopShortcutManager.loadAppIcon(ctx);
+    }
+    if (icon === undefined) {
+      throw new Error('create icon pixel map failed');
+    }
+
+    const bytes: ArrayBuffer = await DesktopShortcutManager.encodePng(icon);
+    DesktopShortcutManager.writeFile(path, bytes);
+    return path;
+  }
+
+  /** è§£æåº”ç”¨è‡ªèº«å›¾æ ‡ï¼šç”¨æˆ·ä¸Šä¼ çš„å›¾ç‰‡ â†’ å†…ç½®åª’ä½“èµ„æº */
+  private static async resolvePixelMap(ctx: common.UIAbilityContext, tool: ToolItem): Promise<image.PixelMap | undefined> {
+    if (tool.icon !== '') {
+      if (tool.icon.startsWith('file://') || tool.icon.startsWith('content://') || tool.icon.startsWith('/')) {
+        const file: fs.File = fs.openSync(tool.icon, fs.OpenMode.READ_ONLY);
+        try {
+          const decoder: image.ImageSource = image.createImageSource(file.fd);
+          try {
+            return await decoder.createPixelMap();
+          } finally {
+            decoder.release();
+          }
+        } finally {
+          fs.closeSync(file);
+        }
+      }
+      const media: Uint8Array = await ctx.resourceManager.getMediaContent($r('app.media.' + tool.icon));
+      return await DesktopShortcutManager.decode(media);
+    }
+    return undefined;
+  }
+
+  private static async decode(media: Uint8Array): Promise<image.PixelMap> {
+    const buffer: ArrayBuffer = media.buffer as ArrayBuffer;
+    const decoder: image.ImageSource = image.createImageSource(buffer);
+    try {
+      return await decoder.createPixelMap();
+    } finally {
+      decoder.release();
+    }
+  }
+
+  private static async loadAppIcon(ctx: common.UIAbilityContext): Promise<image.PixelMap | undefined> {
+    try {
+      const media: Uint8Array = await ctx.resourceManager.getMediaContent($r('app.media.aitransformer2'));
+      return await DesktopShortcutManager.decode(media);
+    } catch (e) {
+      console.error('loadAppIcon error', JSON.stringify(e));
+      return undefined;
+    }
+  }
+
+  /**
+   * æŠŠæºå›¾ï¼ˆå¯ä¸ºç©ºï¼‰ç»˜åˆ¶æˆ 192x192 æ–¹å½¢å›¾æ ‡ã€‚
+   * æºå›¾ä¸ºç©ºæ—¶ç”¨ä¸»é¢˜è‰² + åç§°å‰ä¸¤ä¸ªå­—ç”Ÿæˆå ä½å›¾æ ‡ã€‚
+   */
+  private static drawSquareIcon(source: image.PixelMap | undefined, tool: ToolItem): image.PixelMap | undefined {
+    try {
+      const size: number = DesktopShortcutManager.ICON_START_SIZE;
+      const canvas: OffscreenCanvas = new OffscreenCanvas(size, size);
+      const c2d: OffscreenCanvasRenderingContext2D = canvas.getContext('2d', new RenderingContextSettings(true));
+      if (source !== undefined) {
+        const info: image.ImageInfo = source.getImageInfoSync();
+        const width: number = info.size.width;
+        const height: number = info.size.height;
+        if (width > 0 && height > 0 && width !== height) {
+          // éæ­£æ–¹å½¢æ—¶æŒ‰çŸ­è¾¹å±…ä¸­è£å‰ªï¼Œé¿å…å›¾æ ‡è¢«æ‹‰ä¼¸å˜å½¢
+          const side: number = Math.min(width, height);
+          c2d.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, size, size);
+        } else {
+          c2d.drawImage(source, 0, 0, size, size);
+        }
+      } else {
+        c2d.fillStyle = DesktopShortcutManager.iconColor(tool.name);
+        c2d.fillRect(0, 0, size, size);
+        c2d.fillStyle = '#FFFFFF';
+        c2d.font = 'bold ' + Math.floor(size * 0.42).toString() + 'px sans-serif';
+        c2d.textAlign = 'center';
+        c2d.textBaseline = 'middle';
+        const initials: string = tool.name.length <= 2 ? tool.name : tool.name.substring(0, 2);
+        c2d.fillText(initials, size / 2, size / 2);
+      }
+      return c2d.getPixelMap(0, 0, size, size);
+    } catch (e) {
+      console.error('drawSquareIcon error', JSON.stringify(e));
+      return undefined;
+    }
+  }
+
+  /** ç¼–ç ä¸º PNGï¼Œå¿…è¦æ—¶ç¼©å°ä»¥æ»¡è¶³ 100KB é™åˆ¶ */
+  private static async encodePng(pixelMap: image.PixelMap): Promise<ArrayBuffer> {
+    const packer: image.ImagePacker = image.createImagePacker();
+    try {
+      const option: image.PackingOption = { format: 'image/png', quality: 100 };
+      let buffer: ArrayBuffer = await packer.packToData(pixelMap, option);
+      let currentSize: number = DesktopShortcutManager.ICON_START_SIZE;
+      while (buffer.byteLength > DesktopShortcutManager.ICON_MAX_BYTES &&
+        currentSize > DesktopShortcutManager.ICON_MIN_SIZE) {
+        try {
+          const ratio: number = 0.75;
+          await pixelMap.scale(ratio, ratio);
+          currentSize = Math.floor(currentSize * ratio);
+        } catch (e) {
+          console.error('encodePng scale error', JSON.stringify(e));
+          break;
+        }
+        buffer = await packer.packToData(pixelMap, option);
+      }
+      return buffer;
+    } finally {
+      packer.release();
+    }
+  }
+
+  private static iconColor(name: string): string {
+    const colors: string[] = ['#3B82F6', '#059669', '#EA580C', '#7C3AED', '#0891B2', '#E11D48', '#6366F1', '#EC4899'];
+    let hash: number = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  private static safeFileName(id: string): string {
+    let result: string = '';
+    for (let i = 0; i < id.length && result.length < 40; i++) {
+      const code: number = id.charCodeAt(i);
+      const isNumber: boolean = code >= 48 && code <= 57;
+      const isUpper: boolean = code >= 65 && code <= 90;
+      const isLower: boolean = code >= 97 && code <= 122;
+      result += (isNumber || isUpper || isLower) ? id.charAt(i) : '_';
+    }
+    return result === '' ? 'shortcut' : result;
+  }
+
+  private static ensureDir(dir: string): boolean {
+    try {
+      if (DesktopShortcutManager.fileExists(dir)) {
+        return true;
+      }
+      fs.mkdirSync(dir, true);
+      return true;
+    } catch (e) {
+      console.error('ensureDir error', JSON.stringify(e));
+      return false;
+    }
+  }
+
+  private static fileExists(path: string): boolean {
+    try {
+      return fs.accessSync(path);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  private static writeFile(path: string, data: ArrayBuffer): void {
+    if (DesktopShortcutManager.fileExists(path)) {
+      fs.unlinkSync(path);
+    }
+    const file: fs.File = fs.openSync(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+    try {
+      fs.writeSync(file.fd, data);
+    } finally {
+      fs.closeSync(file);
+    }
+  }
+
+  // ==================== æœ¬åœ°ç¼“å­˜ ====================
+
+  private static readCache(ctx: common.UIAbilityContext): PinnedShortcut[] {
+    try {
+      const prefs: preferences.Preferences = preferences.getPreferencesSync(ctx, { name: DesktopShortcutManager.PREF_NAME });
+      const stored: string = prefs.getSync(DesktopShortcutManager.PINNED_KEY, '[]') as string;
+      if (stored === '' || stored === '[]') {
+        return [];
+      }
+      const parsed: PinnedShortcut[] = JSON.parse(stored) as PinnedShortcut[];
+      const result: PinnedShortcut[] = [];
+      for (let i = 0; i < parsed.length; i++) {
+        result.push(parsed[i]);
+      }
+      return result;
+    } catch (e) {
+      console.error('read pinned cache error', JSON.stringify(e));
+      return [];
+    }
+  }
+
+  private static writeCache(ctx: common.UIAbilityContext, list: PinnedShortcut[]): void {
+    try {
+      const prefs: preferences.Preferences = preferences.getPreferencesSync(ctx, { name: DesktopShortcutManager.PREF_NAME });
+      prefs.putSync(DesktopShortcutManager.PINNED_KEY, JSON.stringify(list));
+      prefs.flushSync();
+    } catch (e) {
+      console.error('write pinned cache error', JSON.stringify(e));
+    }
+  }
+}
+ÀÔrD•°@ohos.deviceInfoÙ.@hms.core.appgalleryservice.productViewManager¶@ohos.multimedia.image­@ohos.file.fs¶@ohos.data.preferencesÔrE—ªassertions¨external¢id¤meta±moduleSideEffectsªresolvedByµsyntheticNamedExportsAÃÙj hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.deviceInfo.d.tsAÃªoh-resolveÂEAÃÙ€ hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_hms_ets_api_@hms.core.appgalleryservice.productViewManager.d.tsÔrF‘¯hostModulesInfo‘CÙ.@hms.core.appgalleryservice.productViewManager¥entryÃªoh-resolveÂEAÃÙp hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.multimedia.image.d.tsF‘C¶@ohos.multimedia.image¥entryÃªoh-resolveÂEAÃÙg hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.file.fs.d.tsF‘C­@ohos.file.fs¥entryÃªoh-resolveÂEAÃÙp hvigor_ignore_C:_Program Files_Huawei_DevEco Studio_sdk_default_openharmony_ets_api_@ohos.data.preferences.d.tsAÃªoh-resolveÂ“ÔrG–§version¤fileªsourceRoot§sources¥names¨mappings¹DesktopShortcutManager.js ‘ºDesktopShortcutManager.etsÜÊ–”   ” ” "” *”) ÌA”* ÌB–”   ” 	” ” #”ÌO 7”ÌP 8–”   ” 	” ” ”* %”+ &–”   ” ”	 ” ” /” 0–”   ” 	” ” ”0 *”1 +–”   ” ” ” ”( 0”) 1–”   ” ” ” ”% -”& .–”   ” ” ” !”) 1”* 2‘”   ‘” &””  ' ” '” '”# '#’” 4”- 4+”” 5”
+ 5” 5	” 5˜” 6” 6” 6” 6”' 6#”+ 6'”- 6)”. 6*’” 7” 7’” 9”1 9/”” :”
+ :” :	” :˜” ;” ;” ;” ;”' ;#”+ ;'”- ;)”. ;*’” <” <‘” >‘” ÌA˜” ÌB”
+ ÌB” ÌB	” ÌB” ÌB” ÌB” ÌB”  ÌB7˜” ÌC” ÌC” ÌC	”# ÌC”$ ÌC ”1 ÌC-”3 ÌC/”5 ÌC1™” ÌD” ÌD”) ÌD#”* ÌD$”3 ÌD-”4 ÌD.”7 ÌD1”8 ÌD2”9 ÌD3‘”	 ÌE’” ÌF” ÌFš” ÌG” ÌG” ÌG” ÌG:”  ÌGÌ@”2 ÌGÌR”3 ÌGÌS”ÌF ÌGÌf”ÌH ÌGÌh”ÌI ÌGÌi–” ÌH” ÌH” ÌH” ÌH%” ÌH'” ÌH(Ü ” ÌI” ÌI” ÌI” ÌI” ÌI” ÌI” ÌI” ÌI”  ÌI”% ÌI”& ÌI ”, ÌI&”. ÌI(”/ ÌI)”1 ÌI+”3 ÌI-™” ÌJ” ÌJ” ÌJ” ÌJ9”" ÌJ>”# ÌJ?”$ ÌJÌ@”% ÌJÌA”& ÌJÌB–” ÌK” ÌK” ÌK” ÌK” ÌK”  ÌK –” ÌL” ÌL” ÌL” ÌL” ÌL” ÌLš” ÌM” ÌM” ÌM” ÌM;”# ÌM?”$ ÌMÌ@”( ÌMÌD”* ÌMÌF”4 ÌMÌP”5 ÌMÌQ”” ÌN” ÌN” ÌN” ÌN™” ÌO
+” ÌO” ÌO”" ÌO,”( ÌO2”) ÌO3”6 ÌOÌ@”7 ÌOÌA”8 ÌOÌB–” ÌP
+” ÌP” ÌP”" ÌP”+ ÌP!”- ÌP#˜” ÌQ” ÌQ”! ÌQ”' ÌQ”( ÌQ”- ÌQ!”. ÌQ"”/ ÌQ#‘” ÌR™” ÌS
+” ÌS”  ÌS”# ÌS-”) ÌS3”* ÌS4”8 ÌSÌB”9 ÌSÌC”: ÌSÌD–” ÌT
+” ÌT” ÌT”# ÌT”, ÌT"”. ÌT$˜” ÌU” ÌU” ÌU”$ ÌU”% ÌU”+ ÌU”, ÌU ”- ÌU!‘” ÌV‘” ÌW	–” ÌX” ÌX” ÌX” ÌX”! ÌX”# ÌX’” ÌY
+”( ÌY’” ÌZ
+” ÌZ‘” Ì[	•” Ì\” Ì\” Ì\” Ì\” Ì\–” Ì]
+” Ì]”  Ì]”$ Ì]”% Ì]”/ Ì]%”” Ì^
+” Ì^” Ì^”" Ì^Ü ” Ì_
+” Ì_” Ì_” Ì_”  Ì_”% Ì_”* Ì_ ”3 Ì_)”4 Ì_*”5 Ì_+”6 Ì_,”: Ì_0”; Ì_1”Ì@ Ì_6”ÌA Ì_7”ÌB Ì_8”ÌC Ì_9”ÌE Ì_;”” Ì`
+” Ì`” Ì`” Ì`“” Ìa	” Ìa
+” Ìa‘” Ìbš” Ìc”" Ìc”# Ìc”- Ìc'”. Ìc(”1 Ìc+”3 Ìc-”7 Ìc1”8 Ìc2”9 Ìc3”” Ìd” Ìd” Ìd” Ìd‘”	 Ìe”” Ìe” Ìe” Ìe” ÌeŸ” Ìf” Ìf” Ìf” Ìf” Ìf”5 Ìf/”7 Ìf1”; Ìf5”< Ìf6”ÌE Ìf?”ÌF ÌfÌ@”ÌG ÌfÌA”ÌH ÌfÌB”ÌI ÌfÌC”ÌJ ÌfÌD™” Ìg” Ìg”) Ìg#”* Ìg$”3 Ìg-”4 Ìg.”7 Ìg1”8 Ìg2”9 Ìg3‘”	 Ìh’” Ìi” Ìi’” Ìk” Ìkš” Ìl”
+ Ìl” Ìl	” Ìl” Ìl” Ìl” Ìl” Ìl/” Ìl1” Ìl?œ” Ìm” Ìm
+” Ìm” Ìm%” Ìm+”3 ÌmÌA”4 ÌmÌB”? ÌmÌM”Ì@ ÌmÌN”ÌC ÌmÌQ”ÌD ÌmÌR”ÌE ÌmÌSÜ ” Ìn” Ìn	” Ìn” Ìn” Ìn” Ìn” Ìn” Ìn” Ìn”" Ìn”# Ìn”) Ìn%”+ Ìn'”, Ìn(”. Ìn*”0 Ìn,” Ìo” Ìo
+” Ìo” Ìo” Ìo” Ìo” Ìo”  Ìo”% Ìo”) Ìo#”* Ìo$”, Ìo&”. Ìo(Ü ” Ìp” Ìp” Ìp” Ìp” Ìp”" Ìp”$ Ìp”( Ìp ”* Ìp"”4 Ìp,”6 Ìp.”= Ìp5”? Ìp7”ÌO ÌpÌG”ÌQ ÌpÌI”ÌR ÌpÌJ‘” Ìq‘”	 Ìrš” Ìs” Ìs” Ìs” Ìs” Ìs” Ìs”3 Ìs/”4 Ìs0”= Ìs9”? Ìs;’” Ìt” Ìt”” Ìu” Ìu
+” Ìu” Ìu”” Ìv” Ìv” Ìv”  Ìvš” Ìw” Ìw” Ìw”" Ìw”% Ìw”; Ìw3”< Ìw4”ÌE Ìw=”ÌH ÌwÌ@”ÌR ÌwÌJ’” Ìx” Ìx‘”	 Ìy–” Ì{” Ì{” Ì{” Ì{” Ì{” Ì{’” Ì|” Ì|” Ì}” Ì}” Ì}” Ì}”3 Ì}-”4 Ì}.”? Ì}9”Ì@ Ì}:”ÌC Ì}=”ÌE Ì}?”ÌI Ì}ÌC”ÌJ Ì}ÌD”ÌK Ì}ÌE‘”	 Ì~”” Ì~” Ì~” Ì~” Ì~Ÿ” Ì” Ì” Ì” Ì” Ì”- Ì'”/ Ì)”3 Ì-”4 Ì.”= Ì7”> Ì8”? Ì9”Ì@ Ì:”ÌA Ì;”ÌB Ì<Ü ” Ì€” Ì€” Ì€” Ì€” Ì€” Ì€”  Ì€”$ Ì€”& Ì€ ”' Ì€!”( Ì€"”* Ì€$”1 Ì€+”3 Ì€-”ÌC Ì€=”ÌE Ì€?”ÌF Ì€Ì@‘”	 Ì” Ìƒ” Ìƒ
+” Ìƒ” Ìƒ”% Ìƒ)”( Ìƒ,”, Ìƒ0”- Ìƒ1”0 Ìƒ4”2 Ìƒ6”3 Ìƒ7”; Ìƒ?”= ÌƒÌA”> ÌƒÌB›” Ì„” Ì„
+” Ì„” Ì„”+ Ì„-”, Ì„.”5 Ì„7”6 Ì„8”: Ì„<”; Ì„=”< Ì„>’” Ì…” Ì…’” Ì†”$ Ì†Ü ” Ì‡” Ì‡” Ì‡” Ìˆ”  Ìˆ”2 Ìˆ ”3 Ìˆ!”ÌL Ìˆ:”ÌM Ìˆ;”ÌP Ìˆ>”ÌR ÌˆÌ@”Ì\ ÌˆÌJ”Ì^ ÌˆÌL”Ìb ÌˆÌP”Ìd ÌˆÌR”Ìh ÌˆÌV”Ìi ÌˆÌW”Ìm ÌˆÌ[”Ìo ÌˆÌ]”Ìw ÌˆÌe”Ìy ÌˆÌg”Ì{ ÌˆÌi”Ì| ÌˆÌj”Ì} ÌˆÌkÜ ” Ì‰” Ì‰” Ì‰” Ì‰” Ì‰” Ì‰ ”! Ì‰#”& Ì‰(”/ Ì‰1”0 Ì‰2”1 Ì‰3”2 Ì‰4”7 Ì‰9”8 Ì‰:”; Ì‰=”< Ì‰>”= Ì‰?”> Ì‰Ì@”Ì@ Ì‰ÌB”ÌA Ì‰ÌC–” ÌŠ” ÌŠ
+” ÌŠ” ÌŠ” ÌŠ” ÌŠÜ ” Ì‹” Ì‹” Ì‹” Ì‹” Ì‹”" Ì‹”$ Ì‹”( Ì‹ ”* Ì‹"”+ Ì‹#”, Ì‹$”. Ì‹&”5 Ì‹-”7 Ì‹/”ÌG Ì‹?”ÌI Ì‹ÌA”ÌJ Ì‹ÌB‘” ÌŒ’” Ì” Ì›” Ì” Ì”$ Ì”% Ì”: Ì4”; Ì5”> Ì8”Ì@ Ì:”ÌC Ì=”ÌD Ì>”ÌE Ì?–” Ì” Ì” Ì” Ì(” Ì*” Ì+Ü ” Ì‘” Ì‘” Ì‘” Ì‘” Ì‘” Ì‘” Ì‘” Ì‘”  Ì‘”& Ì‘ ”' Ì‘!”- Ì‘'”/ Ì‘)”0 Ì‘*”2 Ì‘,”4 Ì‘.›” Ì’” Ì’” Ì’” Ì’” Ì’”# Ì’”$ Ì’”% Ì’”& Ì’”' Ì’”( Ì’ ‘” Ì“•” Ì”” Ì”” Ì”” Ì”” Ì””” Ì•” Ì•” Ì•”& Ì•–” Ì–” Ì–” Ì–” Ì–” Ì–” Ì––” Ì—” Ì—” Ì—” Ì—” Ì—”  Ì—–” Ì˜” Ì˜” Ì˜” Ì˜” Ì˜” Ì˜“” Ì™” Ì™” Ì™	š” Ìš”" Ìš”# Ìš”- Ìš'”. Ìš(”1 Ìš+”3 Ìš-”: Ìš4”; Ìš5”< Ìš6Ü ” Ì›” Ì›” Ì›” Ì›” Ì›” Ì›” Ì›”# Ì›”% Ì›”& Ì› ”( Ì›"”/ Ì›)”1 Ì›+”9 Ì›3”; Ì›5”< Ì›6‘”	 Ìœ”” Ìœ” Ìœ” Ìœ” Ìœ–” Ì” Ì” Ì” Ì#” Ì5” Ì6Ÿ” Ì” Ì” Ì” Ì” Ì”. Ì(”0 Ì*”4 Ì.”5 Ì/”> Ì8”? Ì9”ÌD Ì>”ÌE Ì?”ÌF ÌÌ@”ÌG ÌÌA’” ÌŸ” ÌŸ”” Ì ” Ì 
+” Ì ” Ì –” Ì¡” Ì¡” Ì¡” Ì¡” Ì¡”  Ì¡›” Ì¢” Ì¢” Ì¢”/ Ì¢'”0 Ì¢(”Ì@ Ì¢8”ÌA Ì¢9”ÌF Ì¢>”ÌG Ì¢?”ÌK Ì¢ÌC”ÌL Ì¢ÌD’” Ì£” Ì£‘”	 Ì¤’” Ì¥” Ì¥’” Ì§”# Ì§!š” Ì¨”
+ Ì¨” Ì¨	” Ì¨” Ì¨” Ì¨” Ì¨” Ì¨2” Ì¨4”' Ì¨ÌF˜” Ì©” Ì©” Ì©	”# Ì©”$ Ì© ”2 Ì©.”4 Ì©0”6 Ì©2’” Ìª” Ìª”” Ì«” Ì«
+” Ì«” Ì«”” Ì¬” Ì¬” Ì¬” Ì¬”” Ì­” Ì­” Ì­”4 Ì­,’” Ì®” Ì®‘”	 Ì¯’” Ì°” Ì°›” Ì±” Ì±”$ Ì±”% Ì±”6 Ì±0”7 Ì±1”: Ì±4”< Ì±6”ÌF Ì±Ì@”ÌG Ì±ÌA”ÌH Ì±ÌBœ” Ì²” Ì²” Ì²” Ì²'”! Ì²-”7 Ì²ÌC”8 Ì²ÌD”ÌC Ì²ÌO”ÌD Ì²ÌP”ÌG Ì²ÌS”ÌH Ì²ÌT”ÌI Ì²ÌU–” Ì³” Ì³” Ì³” Ì³%” Ì³'” Ì³(Ü ” Ì´” Ì´” Ì´” Ì´” Ì´” Ì´” Ì´” Ì´”  Ì´”& Ì´ ”' Ì´!”- Ì´'”/ Ì´)”0 Ì´*”2 Ì´,”4 Ì´.›” Ìµ” Ìµ” Ìµ” Ìµ” Ìµ” Ìµ” Ìµ”( Ìµ ”- Ìµ%”7 Ìµ/”9 Ìµ1›” Ì¶
+” Ì¶” Ì¶” Ì¶” Ì¶”$ Ì¶”% Ì¶”& Ì¶”' Ì¶”( Ì¶”) Ì¶‘” Ì·	‘” Ì¸š” Ì¹”" Ì¹”# Ì¹”- Ì¹'”. Ì¹(”1 Ì¹+”3 Ì¹-”7 Ì¹1”8 Ì¹2”9 Ì¹3Ü ” Ìº” Ìº” Ìº” Ìº” Ìº” Ìº” Ìº”# Ìº”% Ìº”& Ìº ”( Ìº"”/ Ìº)”1 Ìº+”< Ìº6”> Ìº8”? Ìº9‘”	 Ì»”” Ì»” Ì»” Ì»” Ì»–” Ì¼” Ì¼” Ì¼” Ì¼#” Ì¼5” Ì¼6Ÿ” Ì½” Ì½” Ì½” Ì½” Ì½”1 Ì½+”3 Ì½-”7 Ì½1”8 Ì½2”ÌA Ì½;”ÌB Ì½<”ÌG Ì½ÌA”ÌH Ì½ÌB”ÌI Ì½ÌC”ÌJ Ì½ÌD˜” Ì¾” Ì¾
+” Ì¾” Ì¾” Ì¾” Ì¾”) Ì¾#”+ Ì¾%’” Ì¿”" Ì¿œ” ÌÀ” ÌÀ” ÌÀ” ÌÀ)”% ÌÀ/”; ÌÀÌE”< ÌÀÌF”ÌG ÌÀÌQ”ÌH ÌÀÌR”ÌK ÌÀÌU”ÌL ÌÀÌV”ÌM ÌÀÌW–” ÌÁ” ÌÁ” ÌÁ” ÌÁ'” ÌÁ)”  ÌÁ*Ü ” ÌÂ” ÌÂ” ÌÂ” ÌÂ” ÌÂ” ÌÂ”  ÌÂ”! ÌÂ”$ ÌÂ”* ÌÂ"”+ ÌÂ#”1 ÌÂ)”3 ÌÂ+”4 ÌÂ,”6 ÌÂ.”8 ÌÂ0›” ÌÃ
+” ÌÃ” ÌÃ” ÌÃ”  ÌÃ”! ÌÃ”" ÌÃ”, ÌÃ"”1 ÌÃ'”; ÌÃ1”= ÌÃ3›” ÌÄ” ÌÄ” ÌÄ”! ÌÄ”" ÌÄ”( ÌÄ”) ÌÄ”* ÌÄ”+ ÌÄ”, ÌÄ ”- ÌÄ!‘” ÌÅ‘” ÌÆ	š” ÌÇ”& ÌÇ”' ÌÇ”1 ÌÇ)”2 ÌÇ*”5 ÌÇ-”7 ÌÇ/”; ÌÇ3”< ÌÇ4”= ÌÇ5Ü ” ÌÈ” ÌÈ” ÌÈ” ÌÈ” ÌÈ”! ÌÈ”# ÌÈ”' ÌÈ”) ÌÈ!”* ÌÈ"”, ÌÈ$”3 ÌÈ+”5 ÌÈ-”ÌA ÌÈ9”ÌC ÌÈ;”ÌD ÌÈ<‘” ÌÉÜ ” ÌÊ” ÌÊ” ÌÊ” ÌÊ” ÌÊ” ÌÊ”  ÌÊ”$ ÌÊ”& ÌÊ ”+ ÌÊ%”, ÌÊ&”0 ÌÊ*”2 ÌÊ,”9 ÌÊ3”; ÌÊ5”ÌQ ÌÊÌK”ÌR ÌÊÌL”Ìe ÌÊÌ_”Ìf ÌÊÌ`”Ìk ÌÊÌe”Ìl ÌÊÌf”Ìp ÌÊÌj”Ìq ÌÊÌk”Ìs ÌÊÌm”Ìt ÌÊÌn‘”	 ÌË’” ÌÌ” ÌÌ–” ÌÎ
+”
+ ÌÎ” ÌÎ” ÌÎ” ÌÎ” ÌÎ)–” ÌÏ” ÌÏ
+” ÌÏ” ÌÏ+” ÌÏ-” ÌÏ.š” ÌĞ” ÌĞ
+” ÌĞ” ÌĞ” ÌĞ”  ÌĞ”$ ÌĞ ”% ÌĞ!”' ÌĞ#”( ÌĞ$š” ÌÑ” ÌÑ
+” ÌÑ” ÌÑ” ÌÑ”! ÌÑ”% ÌÑ!”& ÌÑ"”) ÌÑ%”* ÌÑ&š” ÌÒ” ÌÒ
+” ÌÒ” ÌÒ”  ÌÒ”# ÌÒ”' ÌÒ#”( ÌÒ$”, ÌÒ(”- ÌÒ)”” ÌÓ” ÌÓ
+” ÌÓ” ÌÓ–” ÌÔ” ÌÔ” ÌÔ”. ÌÔ(”/ ÌÔ)”: ÌÔ4–” ÌÕ” ÌÕ” ÌÕ”. ÌÕ(”/ ÌÕ)”: ÌÕ4–” ÌÖ” ÌÖ” ÌÖ”/ ÌÖ)”0 ÌÖ*”< ÌÖ6”” Ì×” Ì×” Ì×” Ì×’”	 ÌØ”
+ ÌØ”” ÌÙ” ÌÙ” ÌÙ” ÌÙ’” ÌÚ” ÌÚ–” ÌÜ
+”
+ ÌÜ” ÌÜ” ÌÜ!” ÌÜ"”  ÌÜ.–” Ìİ” Ìİ” Ìİ” Ìİ” Ìİ”! Ìİ”” ÌŞ” ÌŞ”# ÌŞ”$ ÌŞ‘”	 Ìß–” Ìà” Ìà” Ìà” Ìà” Ìà”! Ìàš” Ìá” Ìá” Ìá” Ìá”5 Ìá/”6 Ìá0”? Ìá9”ÌB Ìá<”ÌL ÌáÌF”ÌM ÌáÌG‘”	 Ìâ–” Ìã” Ìã” Ìã” Ìã” Ìã”! Ìã”” Ìä” Ìä”$ Ìä”% Ìä‘”	 Ìå–” Ìæ” Ìæ” Ìæ” Ìæ” Ìæ”! Ìæ”” Ìç” Ìç”" Ìç”# Ìç‘”	 Ìè–” Ìé” Ìé” Ìé” Ìé” Ìé”! Ìé”” Ìê” Ìê” Ìê” Ìê‘”	 Ìë–” Ìì” Ìì” Ìì” Ìì” Ìì” Ìì”” Ìí” Ìí”, Ìí&”- Ìí'‘”	 Ìî–” Ìï” Ìï” Ìï” Ìï” Ìï”! Ìï”” Ìğ” Ìğ”# Ìğ”$ Ìğ‘”	 Ìñ˜” Ìò” Ìò” Ìò” Ìò”! Ìò”$ Ìò ”' Ìò#”( Ìò$’” Ìó” Ìó–” Ìõ
+”
+ Ìõ” Ìõ” Ìõ$” Ìõ%”# Ìõ1–” Ìö” Ìö” Ìö” Ìö” Ìö”! Ìö”” Ì÷” Ì÷” Ì÷” Ì÷‘”	 Ìø–” Ìù” Ìù” Ìù” Ìù” Ìù”! Ìù”” Ìú” Ìú”  Ìú”! Ìú‘”	 Ìû–” Ìü” Ìü” Ìü” Ìü” Ìü”! Ìü”” Ìı” Ìı” Ìı”  Ìı‘”	 Ìş–” Ìÿ” Ìÿ” Ìÿ” Ìÿ” Ìÿ” Ìÿ”” Í ” Í ”, Í &”- Í '‘”	 Í˜” Í” Í” Í” Í”! Í”$ Í ”' Í#”( Í$’” Í” Í’” Í”5 Í3‘” Í‘” Í	š” Í
+
+”
+ Í
+” Í
+” Í
+” Í
+” Í
+"” Í
+#”  Í
+?”" Í
+ÌA”& Í
+ÌO” Í” Í
+” Í” Í” Í” Í”  Í$”# Í'”& Í*”) Í-”? ÍÌC”Ì@ ÍÌD”ÌM ÍÌQ”ÌN ÍÌRš” Í” Í” Í	”# Í”$ Í ”- Í)”. Í*”1 Í-”2 Í.”4 Í0˜” Í” Í” Í” Í” Í”= Í7”> Í8”? Í9‘”	 ÍŸ” Í” Í
+” Í” Í”/ Í3”0 Í4”< ÍÌ@”= ÍÌA”ÌA ÍÌE”ÌB ÍÌF”ÌD ÍÌH”ÌE ÍÌI”ÌH ÍÌL”ÌN ÍÌR”ÌO ÍÌSš” Í” Í
+” Í” Í” Í” Í” Í"”! Í%”) Í-”* Í.™” Í” Í”" Í”# Í”- Í)”. Í*”2 Í.”3 Í/”5 Í1”” Í” Í” Í” Í‘”	 Í–” Í” Í” Í” Í-” Í6” Í7’” Í” Í” Í” Í” Í” Í”1 Í+”2 Í,”ÌA Í;”ÌB Í<”ÌE Í?”ÌG ÍÌA”ÌK ÍÌE”ÌL ÍÌF”ÌM ÍÌG‘”	 Í”” Í” Í” Í” ÍŸ” Í” Í” Í” Í” Í”1 Í+”3 Í-”7 Í1”8 Í2”ÌA Í;”ÌB Í<”ÌC Í=”ÌD Í>”ÌE Í?”ÌF ÍÌ@‘”	 Í’” Í” Í” Í” Í” Í” Í+”) ÍÌA”* ÍÌB”8 ÍÌP”9 ÍÌQ”? ÍÌW”ÌA ÍÌY”ÌE ÍÌ]”ÌF ÍÌ^”ÌG ÍÌ_–” Í” Í” Í” Í” Í”  Í•” Í” Í
+” Í” Í” Í‘”	 Í –” Í!” Í!” Í!” Í!” Í!”  Í!›” Í"” Í"
+” Í"” Í"”/ Í")”0 Í"*”; Í"5”< Í"6”? Í"9”Ì@ Í":”ÌA Í";‘”	 Í#–” Í$” Í$” Í$” Í$” Í$”  Í$˜” Í%” Í%” Í%” Í%” Í%”: Í%4”; Í%5”< Í%6‘”	 Í&œ” Í(” Í(
+” Í(” Í(” Í(%”2 Í(;”3 Í(<”< Í(ÌE”= Í(ÌF”ÌA Í(ÌJ”ÌB Í(ÌK”ÌC Í(ÌLš” Í)” Í)” Í)”( Í)$”) Í)%”- Í))”/ Í)+”4 Í)0”5 Í)1”6 Í)2”” Í*” Í*” Í*” Í*’” Í+” Í+’” Í-”$ Í-"š” Í.
+”
+ Í.” Í.” Í.” Í.”  Í.&”! Í.'”$ Í.ÌC”& Í.ÌE”* Í.ÌS˜” Í/” Í/” Í/” Í/” Í/” Í/” Í/” Í/Ü ” Í0” Í0
+” Í0” Í0” Í0” Í0”$ Í0”% Í0”. Í0(”/ Í0)”3 Í0-”7 Í01”8 Í02”< Í06”= Í07”ÌG Í0ÌA”ÌH Í0ÌB”ÌT Í0ÌN”ÌU Í0ÌO”ÌY Í0ÌS”Ì] Í0ÌW”Ì^ Í0ÌX”Ìb Í0Ì\”Ìc Í0Ì]”Ìm Í0Ìg”Ìn Í0Ìh”Ìq Í0Ìk”Ìr Í0Ìl”Ìt Í0ÌnÜ ” Í1” Í1” Í1” Í1” Í1 ”  Í1!”( Í1)”) Í1*”- Í1.”. Í1/”2 Í13”4 Í15”6 Í17”7 Í18”? Í1Ì@”Ì@ Í1ÌA”ÌI Í1ÌJ”ÌJ Í1ÌK”ÌK Í1ÌL’” Í2” Í2” Í3
+” Í3”! Í3”$ Í3-”) Í32”* Í33”; Í3ÌD”< Í3ÌE”Ì@ Í3ÌI”ÌA Í3ÌJ”ÌC Í3ÌL”ÌD Í3ÌM”ÌE Í3ÌN’” Í4
+” Í4˜” Í5” Í5”% Í5”, Í5 ”- Í5!”; Í5/”= Í51”> Í52‘” Í6‘” Í6–” Í7” Í7”  Í7”' Í7”) Í7”* Í7‘” Í8‘” Í9	‘” Í9˜” Í:
+” Í:” Í:”  Í:”! Í:”% Í:”& Í:”' Í:‘” Í;	‘” Í<š” Í=” Í=” Í=” Í= ”  Í=&”# Í=)”$ Í=*”3 Í=9”4 Í=:”ÌC Í=ÌI˜”( Í=ÌM”4 Í=ÌY”7 Í=Ì\”; Í=Ì`”< Í=Ìa”Ì@ Í=Ìe”Ì‡ Í=Ìg”Ìˆ Í=Ìhš” Í>” Í>” Í>”/ Í>)”0 Í>*”6 Í>0”7 Í>1”< Í>6”= Í>7”> Í>8‘”	 Í?”” Í@” Í@” Í@” Í@’” ÍA” ÍA˜” ÍC
+”
+ ÍC” ÍC” ÍC” ÍC” ÍC” ÍC” ÍC/˜” ÍD” ÍD
+” ÍD” ÍD ” ÍD%” ÍD&”# ÍD;”$ ÍD<›” ÍE” ÍE
+” ÍE” ÍE'” ÍE,” ÍE-”/ ÍE>”0 ÍE?”6 ÍEÌE”7 ÍEÌF”8 ÍEÌG’” ÍF” ÍF˜” ÍG” ÍG” ÍG”  ÍG”! ÍG”/ ÍG)”1 ÍG+”2 ÍG,‘”	 ÍH‘” ÍH–” ÍI” ÍI” ÍI” ÍI” ÍI” ÍI‘”	 ÍJ’” ÍK” ÍK˜” ÍM
+”
+ ÍM” ÍM” ÍM” ÍM” ÍM"” ÍM#”  ÍM?’” ÍN” ÍNœ” ÍO” ÍO” ÍO” ÍO ”  ÍO&”# ÍO)”$ ÍO*”3 ÍO9”4 ÍO:”ÌC ÍOÌI”Ìµ ÍOÌi”Ì¶ ÍOÌjš” ÍP” ÍP” ÍP”/ ÍP)”0 ÍP*”6 ÍP0”7 ÍP1”< ÍP6”= ÍP7”> ÍP8‘”	 ÍQ”” ÍQ” ÍQ” ÍQ” ÍQŸ” ÍR” ÍR” ÍR” ÍR” ÍR”- ÍR'”/ ÍR)”3 ÍR-”4 ÍR.”= ÍR7”> ÍR8”? ÍR9”Ì@ ÍR:”ÌA ÍR;”ÌB ÍR<”” ÍS” ÍS” ÍS” ÍS‘”	 ÍT’” ÍU” ÍU‘” ÍW‘” ÍZ˜” Í[
+”
+ Í[” Í[” Í[” Í[ ”  Í[ÌB”" Í[ÌD”& Í[ÌR’” Í\” Í\˜” Í]” Í]” Í]” Í]”/ Í]1”0 Í]2”? Í]ÌA”Ì@ Í]ÌBœ” Í^” Í^” Í^” Í^&” Í^*”. Í^9”/ Í^:”3 Í^>”5 Í^Ì@”9 Í^ÌD”: Í^ÌE”; Í^ÌFÜ ” Í_” Í_” Í_” Í_5” Í_;” Í_<”) Í_ÌF”* Í_ÌG”. Í_ÌK”0 Í_ÌM”4 Í_ÌQ”ÌL Í_Ìi”ÌM Í_Ìj”ÌQ Í_Ìn”ÌR Í_Ìo”ÌS Í_Ìp”ÌT Í_Ìq–” Í`” Í`
+” Í`” Í`”$ Í`”& Í` ™” Ía” Ía” Ía” Ía&”# Ía,”$ Ía-”4 Ía=”6 Ía?”7 ÍaÌ@š” Íb” Íb” Íb” Íb”" Íb"”# Íb#”' Íb'”( Íb(”- Íb-”. Íb.š” Íc” Íc” Íc” Íc”# Íc#”$ Íc$”( Íc(”) Íc)”/ Íc/”0 Íc0” Íd” Íd” Íd” Íd” Íd”! Íd”' Íd”* Íd"”+ Íd#”/ Íd'”4 Íd,”9 Íd1”? Íd7”ÌA Íd9’” Íe
+”- Íe#” Íf
+” Íf” Íf”! Íf”% Íf#”& Íf$”) Íf'”* Íf(”/ Íf-”1 Íf/”7 Íf5”8 Íf6”9 Íf7Ü $” Íg
+” Íg” Íg”! Íg”" Íg”( Íg”* Íg ”+ Íg!”0 Íg&”3 Íg)”7 Íg-”8 Íg.”; Íg1”< Íg2”> Íg4”? Íg5”ÌE Íg;”ÌH Íg>”ÌL ÍgÌB”ÌM ÍgÌC”ÌP ÍgÌF”ÌQ ÍgÌG”ÌS ÍgÌI”ÌW ÍgÌM”ÌY ÍgÌO”Ì] ÍgÌS”Ì_ ÍgÌU”Ì` ÍgÌV”Ìb ÍgÌX”Ìc ÍgÌY”Ìe ÍgÌ[”Ìi ÍgÌ_”Ìk ÍgÌa”Ìo ÍgÌe”Ìp ÍgÌf”Ìq ÍgÌg‘” Íh	‘” ÍhÜ ” Íi
+” Íi” Íi”! Íi”" Íi”( Íi”* Íi ”+ Íi!”- Íi#”. Íi$”0 Íi&”4 Íi*”6 Íi,”: Íi0”; Íi1”< Íi2‘” Íj	‘” Ík‘” Ík” Íl” Íl” Íl” Íl”  Íl”6 Íl.”7 Íl/”Ì@ Íl8”ÌA Íl9”ÌE Íl=”ÌF Íl>”ÌJ ÍlÌB”ÌK ÍlÌC”ÌL ÍlÌD” Ím” Ím” Ím” Ím” Ím” Ím”  Ím”! Ím”# Ím”' Ím”) Ím!”- Ím%”. Ím&”/ Ím'—” Ín” Ín” Ín” Ín”  Ín”) Ín!”* Ín"Ü ” Ío” Ío” Ío” Ío” Ío”" Ío”% Ío”) Ío!”* Ío"”/ Ío'”0 Ío(”4 Ío,”7 Ío/”; Ío3”< Ío4”= Ío5”ÌE Ío=”ÌG Ío?”ÌJ ÍoÌB”ÌY ÍoÌQ”ÌZ ÍoÌR—” Íp” Íp” Íp” Íp”  Íp”( Íp ”) Íp!—” Íq” Íq” Íq”  Íq”# Íq”+ Íq#”, Íq$Ü ” Ír” Ír” Ír”! Ír!”% Ír%”& Ír&”* Ír*”+ Ír+”1 Ír1”5 Ír5”6 Ír6”7 Ír7”8 Ír8”9 Ír9”= Ír=”> Ír>”ÌB ÍrÌB”ÌC ÍrÌC”ÌD ÍrÌD”ÌE ÍrÌE”ÌI ÍrÌI”ÌJ ÍrÌJ”ÌN ÍrÌN”ÌO ÍrÌO”ÌX ÍrÌX”ÌY ÍrÌY”ÌZ ÍrÌZ”Ì\ ÍrÌ\”Ì] ÍrÌ]”Ì^ ÍrÌ^”Ì_ ÍrÌ_Ü ” Ís” Ís” Ís” Ís” Ís”% Ís”' Ís”+ Ís#”. Ís&”/ Ís'”1 Ís)”5 Ís-”8 Ís0”9 Ís1”: Ís2”; Ís3‘” ÍtŸ” Íu” Íu” Íu” Íu”" Íu”# Íu”$ Íu”& Íu ”' Íu!”) Íu#”- Íu'”/ Íu)”3 Íu-”4 Íu.”5 Íu/‘”	 Ív”” Ív” Ív” Ív” ÍvŸ” Íw” Íw” Íw” Íw” Íw”0 Íw*”2 Íw,”6 Íw0”7 Íw1”Ì@ Íw:”ÌA Íw;”ÌB Íw<”ÌC Íw=”ÌD Íw>”ÌE Íw?”” Íx” Íx” Íx” Íx‘”	 Íy’” Íz” Íz’” Í|”$ Í|"˜” Í}
+”
+ Í}” Í}” Í}” Í}” Í} ” Í}!”# Í}9™” Í~” Í~
+” Í~” Í~&” Í~+” Í~,”. Í~=”0 Í~?”1 Í~Ì@’” Í” Í” Í€” Í€” Í€” Í€*” Í€,”# Í€2”% Í€4”0 Í€?”2 Í€ÌA”9 Í€ÌH”; Í€ÌJ”> Í€ÌM”Ì@ Í€ÌO”ÌA Í€ÌP” Í” Í
+” Í” Í ” Í&”% Í,”& Í-”0 Í7”1 Í8”9 ÍÌ@”; ÍÌB”ÌA ÍÌH”ÌB ÍÌI”ÌC ÍÌJ˜” Í‚” Í‚
+” Í‚” Í‚ ”4 Í‚6”5 Í‚7”ÌD Í‚ÌF”ÌE Í‚ÌG™” Íƒ” Íƒ” Íƒ” Íƒ”$ Íƒ”' Íƒ!”= Íƒ7”> Íƒ8”ÌL ÍƒÌF—” Í„” Í„” Í„”4 Í„,”5 Í„-”ÌB Í„:”ÌD Í„<’” Í…” Í…–” Í†
+” Í†” Í†”" Í† ”& Í†$”' Í†%›” Í‡
+” Í‡”" Í‡”# Í‡”( Í‡”) Í‡”. Í‡$”0 Í‡&”5 Í‡+”6 Í‡,”7 Í‡-œ” Íˆ
+” Íˆ”" Íˆ”& Íˆ”' Íˆ”, Íˆ"”- Íˆ#”8 Íˆ.”; Íˆ1”Ì@ Íˆ6”ÌA Íˆ7”ÌB Íˆ8‘” Í‰	”” Í‰
+” Í‰” Í‰” Í‰Ÿ” ÍŠ
+” ÍŠ” ÍŠ”! ÍŠ”" ÍŠ”9 ÍŠ/”; ÍŠ1”? ÍŠ5”Ì@ ÍŠ6”ÌI ÍŠ?”ÌJ ÍŠÌ@”ÌK ÍŠÌA”ÌL ÍŠÌB”ÌM ÍŠÌC”ÌN ÍŠÌD’” Í‹
+” Í‹‘” ÍŒ	” Í” Í” Í” Í”% Í”& Í”0 Í(”1 Í)”9 Í1”; Í3”ÌA Í9”ÌB Í:”ÌC Í;‘” Í”” Í” Í” Í” Í‘”	 Í‘” Í–” Í‘” Í‘” Í‘” Í‘” Í‘” Í‘‘”	 Í’’” Í“” Í“–” Í•
+”
+ Í•” Í•” Í•” Í•” Í•'Ü ” Í–” Í–
+” Í–” Í–” Í–”! Í–'”# Í–)”, Í–2”. Í–4”7 Í–=”9 Í–?”ÌB Í–ÌH”ÌD Í–ÌJ”ÌM Í–ÌS”ÌO Í–ÌU”ÌX Í–Ì^”ÌZ Í–Ì`”Ìc Í–Ìi”Ìe Í–Ìk”Ìn Í–Ìt”Ìo Í–Ìu”Ìp Í–Ìv–” Í—” Í—” Í—” Í—” Í—” Í—Ü ” Í˜” Í˜	” Í˜” Í˜” Í˜” Í˜” Í˜” Í˜” Í˜”  Í˜”! Í˜”' Í˜#”) Í˜%”* Í˜&”, Í˜(”. Í˜*Ü ” Í™” Í™
+” Í™” Í™” Í™”" Í™”# Í™”$ Í™”% Í™”( Í™"”) Í™#”* Í™$”. Í™(”2 Í™,”3 Í™-”4 Í™.”7 Í™1”; Í™5”< Í™6”= Í™7‘”	 ÍšÜ ” Í›” Í›” Í›” Í›” Í›” Í›” Í›” Í›”# Í›”$ Í› ”' Í›#”- Í›)”. Í›*”4 Í›0”5 Í›1”6 Í›2’” Íœ” Íœ–” Í
+”
+ Í” Í” Í” Í” Í(–” ÍŸ” ÍŸ” ÍŸ” ÍŸ” ÍŸ” ÍŸÜ ” Í ” Í 	” Í ” Í ” Í ” Í ” Í ” Í ” Í ” Í ” Í ”% Í !”) Í %”/ Í +”0 Í ,”6 Í 2”9 Í 5”; Í 7”= Í 9”> Í :”Ì@ Í <”ÌB Í >›” Í¡” Í¡” Í¡” Í¡” Í¡” Í¡”& Í¡(”' Í¡)”( Í¡*”) Í¡+”* Í¡,œ” Í¢” Í¢” Í¢” Í¢ ”! Í¢$”% Í¢(”' Í¢*”+ Í¢.”/ Í¢2”3 Í¢6”5 Í¢8”6 Í¢9œ” Í£” Í£” Í£” Í£”  Í£#”$ Í£'”& Í£)”* Í£-”. Í£1”2 Í£5”4 Í£7”5 Í£8œ” Í¤” Í¤” Í¤” Í¤”  Í¤#”$ Í¤'”& Í¤)”* Í¤-”. Í¤1”2 Í¤5”5 Í¤8”6 Í¤9Ü ” Í¥” Í¥” Í¥” Í¥” Í¥”# Í¥”* Í¥$”. Í¥(”5 Í¥/”6 Í¥0”7 Í¥1”8 Í¥2”9 Í¥3”; Í¥5”< Í¥6”ÌB Í¥<”ÌC Í¥=”ÌD Í¥>”ÌE Í¥?”ÌF Í¥Ì@”ÌG Í¥ÌA”ÌH Í¥ÌB”ÌK Í¥ÌE”ÌL Í¥ÌF‘”	 Í¦” Í§” Í§” Í§” Í§” Í§” Í§” Í§” Í§”) Í§%”* Í§&”+ Í§'”, Í§(”2 Í§.”3 Í§/’” Í¨” Í¨–” Íª
+”
+ Íª” Íª” Íª” Íª” Íª&’” Í«” Í«™” Í¬” Í¬
+”& Í¬ ”' Í¬!”1 Í¬+”2 Í¬,”5 Í¬/”6 Í¬0”8 Í¬2”” Í­” Í­” Í­” Í­‘” Í®š” Í¯” Í¯” Í¯	” Í¯” Í¯” Í¯” Í¯”" Í¯”# Í¯”$ Í¯”” Í°” Í°” Í°” Í°‘”	 Í±”” Í±” Í±” Í±” Í±Ÿ” Í²” Í²” Í²” Í²” Í²”+ Í²%”- Í²'”1 Í²+”2 Í²,”; Í²5”< Í²6”= Í²7”> Í²8”? Í²9”Ì@ Í²:”” Í³” Í³” Í³” Í³‘”	 Í´’” Íµ” Íµ–” Í·
+”
+ Í·” Í·” Í·” Í·” Í·(’” Í¸” Í¸™” Í¹” Í¹” Í¹” Í¹”  Í¹”! Í¹”% Í¹”& Í¹ ”' Í¹!‘”	 Íº”” Íº” Íº” Íº” Íº”” Í»” Í»” Í»” Í»‘”	 Í¼’” Í½” Í½˜” Í¿
+”
+ Í¿” Í¿” Í¿” Í¿” Í¿'” Í¿)” Í¿:™” ÍÀ” ÍÀ”" ÍÀ”# ÍÀ”- ÍÀ)”. ÍÀ*”2 ÍÀ.”3 ÍÀ/”5 ÍÀ1˜” ÍÁ” ÍÁ” ÍÁ	” ÍÁ” ÍÁ” ÍÁ” ÍÁ”  ÍÁ‘”	 ÍÂÜ ” ÍÃ” ÍÃ
+” ÍÃ” ÍÃ” ÍÃ” ÍÃ”  ÍÃ%”! ÍÃ&”% ÍÃ*”' ÍÃ,”) ÍÃ.”* ÍÃ/”2 ÍÃ7”3 ÍÃ8”= ÍÃÌB”Ì@ ÍÃÌE”ÌB ÍÃÌG”ÌC ÍÃÌH”ÌK ÍÃÌP”ÌL ÍÃÌQ”ÌR ÍÃÌW”ÌU ÍÃÌZ”ÌW ÍÃÌ\”ÌX ÍÃÌ]”Ì` ÍÃÌe”Ìa ÍÃÌf”Ìf ÍÃÌk”Ìg ÍÃÌl”Ìh ÍÃÌm’” ÍÄ” ÍÄœ” ÍÅ” ÍÅ” ÍÅ	” ÍÅ” ÍÅ” ÍÅ” ÍÅ”  ÍÅ”" ÍÅ”& ÍÅ ”' ÍÅ!”( ÍÅ"‘”	 ÍÆ‘” ÍÆ˜” ÍÇ” ÍÇ” ÍÇ	” ÍÇ” ÍÇ” ÍÇ” ÍÇ” ÍÇ‘”	 ÍÈ’” ÍÉ” ÍÉ’” ÍË”5 ÍË3–” ÍÍ
+”
+ ÍÍ” ÍÍ” ÍÍ” ÍÍ” ÍÍ7’” ÍÎ” ÍÎÜ ” ÍÏ” ÍÏ” ÍÏ” ÍÏ-”% ÍÏ8”& ÍÏ9”8 ÍÏÌK”9 ÍÏÌL”< ÍÏÌO”> ÍÏÌQ”Ì@ ÍÏÌS”ÌD ÍÏÌW”ÌF ÍÏÌY”Ì\ ÍÏÌo”Ì] ÍÏÌp”Ìf ÍÏÌy”Ìh ÍÏÌ{”Ìi ÍÏÌ|”Ìj ÍÏÌ}Ÿ” ÍĞ” ÍĞ” ÍĞ” ÍĞ”  ÍĞ"”! ÍĞ#”( ÍĞ*”) ÍĞ+”? ÍĞÌA”Ì@ ÍĞÌB”ÌJ ÍĞÌL”ÌL ÍĞÌN”ÌP ÍĞÌR”ÌQ ÍĞÌ]”ÌR ÍĞÌ^š” ÍÑ” ÍÑ
+” ÍÑ” ÍÑ” ÍÑ”! ÍÑ”' ÍÑ!”, ÍÑ&”0 ÍÑ*”2 ÍÑ,”” ÍÒ” ÍÒ” ÍÒ” ÍÒ‘” ÍÓ›” ÍÔ” ÍÔ” ÍÔ” ÍÔ'” ÍÔ+”  ÍÔ,”% ÍÔ1”& ÍÔ2”, ÍÔ8”- ÍÔÌM”. ÍÔÌN–” ÍÕ” ÍÕ” ÍÕ” ÍÕ'” ÍÕ)” ÍÕ*Ü ” ÍÖ” ÍÖ” ÍÖ” ÍÖ” ÍÖ” ÍÖ” ÍÖ” ÍÖ”  ÍÖ”& ÍÖ ”' ÍÖ!”- ÍÖ'”/ ÍÖ)”0 ÍÖ*”2 ÍÖ,”4 ÍÖ.›” Í×” Í×” Í×” Í×” Í×”" Í×”# Í×”$ Í×”% Í×”& Í×”' Í×‘” ÍØ”” ÍÙ” ÍÙ” ÍÙ” ÍÙ‘”	 ÍÚ”” ÍÚ” ÍÚ” ÍÚ” ÍÚŸ” ÍÛ” ÍÛ” ÍÛ” ÍÛ” ÍÛ”3 ÍÛ-”5 ÍÛ/”9 ÍÛ3”: ÍÛ4”ÌC ÍÛ=”ÌD ÍÛ>”ÌE ÍÛ?”ÌF ÍÛÌ@”ÌG ÍÛÌA”ÌH ÍÛÌB”” ÍÜ” ÍÜ” ÍÜ” ÍÜ‘”	 Íİ’” ÍŞ” ÍŞ˜” Íà
+”
+ Íà” Íà” Íà” Íà” Íà8” Íà:” ÍàÌP’” Íá” ÍáÜ ” Íâ” Íâ” Íâ” Íâ-”% Íâ8”& Íâ9”8 ÍâÌK”9 ÍâÌL”< ÍâÌO”> ÍâÌQ”Ì@ ÍâÌS”ÌD ÍâÌW”ÌF ÍâÌY”Ì\ ÍâÌo”Ì] ÍâÌp”Ìf ÍâÌy”Ìh ÍâÌ{”Ìi ÍâÌ|”Ìj ÍâÌ}Ü ” Íã” Íã” Íã” Íã” Íã”0 Íã*”1 Íã+”; Íã5”= Íã7”ÌA Íã;”ÌB Íã<”ÌK ÍãÌE”ÌL ÍãÌF”ÌP ÍãÌJ”ÌQ ÍãÌK”ÌR ÍãÌL”ÌS ÍãÌM–” Íä” Íä” Íä” Íä” Íä” Íä‘”	 Íå”” Íå” Íå” Íå” ÍåŸ” Íæ” Íæ” Íæ” Íæ” Íæ”4 Íæ.”6 Íæ0”: Íæ4”; Íæ5”ÌD Íæ>”ÌE Íæ?”ÌF ÍæÌ@”ÌG ÍæÌA”ÌH ÍæÌB”ÌI ÍæÌC‘”	 Íç’” Íè” Íè•”  (”  (”# (&”$ ('”% ((•”  )”" )”% )(”ÌA )ÌD”ÌB )ÌE•”  *”" *”% *(”, */”- *0•”  +”# +”& +)”4 +7”5 +8•”  -”  -#”# -.”- -8”. -9•”  .”! .$”$ ./”5 .Ì@”6 .ÌA•”  /”$ /'”' /2”7 /ÌB”8 /ÌC—”  0”% 0(”( 03”+ 06”. 09”2 0=”3 0>•”  1”& 1)”) 14”, 17”- 18•”  2”$ 2'”' 22”) 24”* 25ÔrH–§version¤file§sources®sourcesContent¥names¨mappingsÀ‘À‘ÀÜË‘”    ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”  	 ‘”  
+ ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”   ‘”    ‘”  ! ‘”  " ‘”  # ‘”  $ ‘”  % ‘”  & ‘”  ' ‘”  ( ‘”  ) ‘”  * ‘”  + ‘”  , ‘”  - ‘”  . ‘”  / ‘”  0 ‘”  1 ‘”  2 ‘”  3 ‘”  4 ‘”  5 ‘”  6 ‘”  7 ‘”  8 ‘”  9 ‘”  : ‘”  ; ‘”  < ‘”  = ‘”  > ‘”  ? ‘”  Ì@ ‘”  ÌA ‘”  ÌB ‘”  ÌC ‘”  ÌD ‘”  ÌE ‘”  ÌF ‘”  ÌG ‘”  ÌH ‘”  ÌI ‘”  ÌJ ‘”  ÌK ‘”  ÌL ‘”  ÌM ‘”  ÌN ‘”  ÌO ‘”  ÌP ‘”  ÌQ ‘”  ÌR ‘”  ÌS ‘”  ÌT ‘”  ÌU ‘”  ÌV ‘”  ÌW ‘”  ÌX ‘”  ÌY ‘”  ÌZ ‘”  Ì[ ‘”  Ì\ ‘”  Ì] ‘”  Ì^ ‘”  Ì_ ‘”  Ì` ‘”  Ìa ‘”  Ìb ‘”  Ìc ‘”  Ìd ‘”  Ìe ‘”  Ìf ‘”  Ìg ‘”  Ìh ‘”  Ìi ‘”  Ìj ‘”  Ìk ‘”  Ìl ‘”  Ìm ‘”  Ìn ‘”  Ìo ‘”  Ìp ‘”  Ìq ‘”  Ìr ‘”  Ìs ‘”  Ìt ‘”  Ìu ‘”  Ìv ‘”  Ìw ‘”  Ìx ‘”  Ìy ‘”  Ìz ‘”  Ì{ ‘”  Ì| ‘”  Ì} ‘”  Ì~ ‘”  Ì ‘”  Ì€ ‘”  Ì ‘”  Ì‚ ‘”  Ìƒ ‘”  Ì„ ‘”  Ì… ‘”  Ì† ‘”  Ì‡ ‘”  Ìˆ ‘”  Ì‰ ‘”  ÌŠ ‘”  Ì‹ ‘”  ÌŒ ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì ‘”  Ì‘ ‘”  Ì’ ‘”  Ì“ ‘”  Ì” ‘”  Ì• ‘”  Ì– ‘”  Ì— ‘”  Ì˜ ‘”  Ì™ ‘”  Ìš ‘”  Ì› ‘”  Ìœ ‘”  Ì ‘”  Ì ‘”  ÌŸ ‘”  Ì  ‘”  Ì¡ ‘”  Ì¢ ‘”  Ì£ ‘”  Ì¤ ‘”  Ì¥ ‘”  Ì¦ ‘”  Ì§ ‘”  Ì¨ ‘”  Ì© ‘”  Ìª ‘”  Ì« ‘”  Ì¬ ‘”  Ì­ ‘”  Ì® ‘”  Ì¯ ‘”  Ì° ‘”  Ì± ‘”  Ì² ‘”  Ì³ ‘”  Ì´ ‘”  Ìµ ‘”  Ì¶ ‘”  Ì· ‘”  Ì¸ ‘”  Ì¹ ‘”  Ìº ‘”  Ì» ‘”  Ì¼ ‘”  Ì½ ‘”  Ì¾ ‘”  Ì¿ ‘”  ÌÀ ‘”  ÌÁ ‘”  ÌÂ ‘”  ÌÃ ‘”  ÌÄ ‘”  ÌÅ ‘”  ÌÆ ‘”  ÌÇ ‘”  ÌÈ ‘”  ÌÉ ‘”  ÌÊ ‘”  ÌË ‘”  ÌÌ ‘”  ÌÍ ‘”  ÌÎ ‘”  ÌÏ ‘”  ÌĞ ‘”  ÌÑ ‘”  ÌÒ ‘”  ÌÓ ‘”  ÌÔ ‘”  ÌÕ ‘”  ÌÖ ‘”  Ì× ‘”  ÌØ ‘”  ÌÙ ‘”  ÌÚ ‘”  ÌÛ ‘”  ÌÜ ‘”  Ìİ ‘”  ÌŞ ‘”  Ìß ‘”  Ìà ‘”  Ìá ‘”  Ìâ ‘”  Ìã ‘”  Ìä ‘”  Ìå ‘”  Ìæ ‘”  Ìç ‘”  Ìè ‘”  Ìé ‘”  Ìê ‘”  Ìë ‘”  Ìì ‘”  Ìí ‘”  Ìî ‘”  Ìï ‘”  Ìğ ‘”  Ìñ ‘”  Ìò ‘”  Ìó ‘”  Ìô ‘”  Ìõ ‘”  Ìö ‘”  Ì÷ ‘”  Ìø ‘”  Ìù ‘”  Ìú ‘”  Ìû ‘”  Ìü ‘”  Ìı ‘”  Ìş ‘”  Ìÿ ‘”  Í  ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í	 ‘”  Í
+ ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í  ‘”  Í! ‘”  Í" ‘”  Í# ‘”  Í$ ‘”  Í% ‘”  Í& ‘”  Í' ‘”  Í( ‘”  Í) ‘”  Í* ‘”  Í+ ‘”  Í, ‘”  Í- ‘”  Í. ‘”  Í/ ‘”  Í0 ‘”  Í1 ‘”  Í2 ‘”  Í3 ‘”  Í4 ‘”  Í5 ‘”  Í6 ‘”  Í7 ‘”  Í8 ‘”  Í9 ‘”  Í: ‘”  Í; ‘”  Í< ‘”  Í= ‘”  Í> ‘”  Í? ‘”  Í@ ‘”  ÍA ‘”  ÍB ‘”  ÍC ‘”  ÍD ‘”  ÍE ‘”  ÍF ‘”  ÍG ‘”  ÍH ‘”  ÍI ‘”  ÍJ ‘”  ÍK ‘”  ÍL ‘”  ÍM ‘”  ÍN ‘”  ÍO ‘”  ÍP ‘”  ÍQ ‘”  ÍR ‘”  ÍS ‘”  ÍT ‘”  ÍU ‘”  ÍV ‘”  ÍW ‘”  ÍX ‘”  ÍY ‘”  ÍZ ‘”  Í[ ‘”  Í\ ‘”  Í] ‘”  Í^ ‘”  Í_ ‘”  Í` ‘”  Ía ‘”  Íb ‘”  Íc ‘”  Íd ‘”  Íe ‘”  Íf ‘”  Íg ‘”  Íh ‘”  Íi ‘”  Íj ‘”  Ík ‘”  Íl ‘”  Ím ‘”  Ín ‘”  Ío ‘”  Íp ‘”  Íq ‘”  Ír ‘”  Ís ‘”  Ít ‘”  Íu ‘”  Ív ‘”  Íw ‘”  Íx ‘”  Íy ‘”  Íz ‘”  Í{ ‘”  Í| ‘”  Í} ‘”  Í~ ‘”  Í ‘”  Í€ ‘”  Í ‘”  Í‚ ‘”  Íƒ ‘”  Í„ ‘”  Í… ‘”  Í† ‘”  Í‡ ‘”  Íˆ ‘”  Í‰ ‘”  ÍŠ ‘”  Í‹ ‘”  ÍŒ ‘”  Í ‘”  Í ‘”  Í ‘”  Í ‘”  Í‘ ‘”  Í’ ‘”  Í“ ‘”  Í” ‘”  Í• ‘”  Í– ‘”  Í— ‘”  Í˜ ‘”  Í™ ‘”  Íš ‘”  Í› ‘”  Íœ ‘”  Í ‘”  Í ‘”  ÍŸ ‘”  Í  ‘”  Í¡ ‘”  Í¢ ‘”  Í£ ‘”  Í¤ ‘”  Í¥ ‘”  Í¦ ‘”  Í§ ‘”  Í¨ ‘”  Í© ‘”  Íª ‘”  Í« ‘”  Í¬ ‘”  Í­ ‘”  Í® ‘”  Í¯ ‘”  Í° ‘”  Í± ‘”  Í² ‘”  Í³ ‘”  Í´ ‘”  Íµ ‘”  Í¶ ‘”  Í· ‘”  Í¸ ‘”  Í¹ ‘”  Íº ‘”  Í» ‘”  Í¼ ‘”  Í½ ‘”  Í¾ ‘”  Í¿ ‘”  ÍÀ ‘”  ÍÁ ‘”  ÍÂ ‘”  ÍÃ ‘”  ÍÄ ‘”  ÍÅ ‘”  ÍÆ ‘”  ÍÇ ‘”  ÍÈ ‘”  ÍÉ ‘”  ÍÊ ÔrI’§missing¦pluginÃ¦genAbcÂÔ  ÔrJ”²dynamicImportCache¹exportAllDeclarationCache»exportNamedDeclarationCache«importCache‘ÔrK–¤type¥start£end«declarationªspecifiers¦source¶ExportNamedDeclarationÍRÍBÔrL–¤type¥start£end¢idªsuperClass¤body°ClassDeclarationÍYÍBÔrM”¤type¥start£end¤nameªIdentifierÍ_Íu¶DesktopShortcutManagerÀÔrN”¤type¥start£end¤body©ClassBodyÍvÍBÜ ÔrO˜¤type¥start£end¦static¨computed£key¤kind¥value°MethodDefinitionÍ¬ÍûÃÂMªIdentifierÍ³ÍÀ­supportsQuery¦methodÔrP™¤type¥start£end¢idªexpression©generator¥async¦params¤body²FunctionExpressionÍÀÍûÀÂÂÂN®BlockStatementÍÃÍû‘ÔrQ”¤type¥start£end¨argument¯ReturnStatementÍÎÍôÔrR–¤type¥start£end¤left¨operator¥right°BinaryExpressionÍÕÍóÔrS—¤type¥start£end¦object¨property¨computed¨optional°MemberExpressionÍÕÍíMªIdentifierÍÕÍßªdeviceInfoMªIdentifierÍàÍí­sdkApiVersionÂÂ¢>=ÔrT•¤type¥start£end¥value£raw§LiteralÍñÍó¢24O°MethodDefinitionÍ4Í„ÃÂMªIdentifierÍ;ÍI®supportsRemove¦methodP²FunctionExpressionÍIÍ„ÀÂÂÂN®BlockStatementÍLÍ„‘Q¯ReturnStatementÍWÍ}R°BinaryExpressionÍ^Í|S°MemberExpressionÍ^ÍvMªIdentifierÍ^ÍhªdeviceInfoMªIdentifierÍiÍv­sdkApiVersionÂÂ¢>=T§LiteralÍzÍ|¢24O°MethodDefinitionÍÛÍ	ëÃÂMªIdentifierÍèÍó«queryPinned¦methodP²FunctionExpressionÍóÍ	ëÀÂÂÃ‘MªIdentifierÍôÍ÷£ctxN®BlockStatementÍùÍ	ë’ÔrU–¤type¥start£end¤testªconsequent©alternate«IfStatementÍÍxÔrV–¤type¥start£end¨operator¦prefix¨argument¯UnaryExpressionÍÍ/¡!ÃÔrW–¤type¥start£end¦callee©arguments¨optional®CallExpressionÍ	Í/S°MemberExpressionÍ	Í-MªIdentifierÍ	Í¶DesktopShortcutManagerMªIdentifierÍ Í-­supportsQueryÂÂÂN®BlockStatementÍ1Íx‘Q¯ReturnStatementÍ@ÍmW®CallExpressionÍGÍlS°MemberExpressionÍGÍgMªIdentifierÍGÍ]¶DesktopShortcutManagerMªIdentifierÍ^Íg©readCacheÂÂ‘MªIdentifierÍhÍk£ctxÂÀÔrX–¤type¥start£end¥block§handler©finalizer¬TryStatementÍ‚Í	äN®BlockStatementÍ†Í	=•ÔrY•¤type¥start£end¬declarations¤kind³VariableDeclarationÍ•ÍÒ‘ÔrZ•¤type¥start£end¢id¤init²VariableDeclaratorÍ›ÍÑMªIdentifierÍ›Í ¥infosQ¯AwaitExpressionÍ£ÍÑW®CallExpressionÍ©ÍÑS°MemberExpressionÍ©ÍÏMªIdentifierÍ©Í»²productViewManagerMªIdentifierÍ¼ÍÏ³getPinShortcutInfosÂÂÂ¥constY³VariableDeclarationÍàÍğ‘Z²VariableDeclaratorÍæÍïMªIdentifierÍæÍê¤listÔr[”¤type¥start£end¨elements¯ArrayExpressionÍíÍï¥constÔr\—¤type¥start£end¤init¤test¦update¤body¬ForStatementÍşÍİY³VariableDeclarationÍÍ‘Z²VariableDeclaratorÍÍMªIdentifierÍÍ¡iT§LiteralÍÍ ¡0£letR°BinaryExpressionÍÍMªIdentifierÍÍ¡i¡<S°MemberExpressionÍÍMªIdentifierÍÍ¥infosMªIdentifierÍÍ¦lengthÂÂV°UpdateExpressionÍ Í#¢++ÂMªIdentifierÍ Í!¡iN®BlockStatementÍ%Íİ—Y³VariableDeclarationÍ8ÍN‘Z²VariableDeclaratorÍ>ÍMMªIdentifierÍ>ÍB¤infoS°MemberExpressionÍEÍMMªIdentifierÍEÍJ¥infosMªIdentifierÍKÍL¡iÃÂ¥constY³VariableDeclarationÍ`Íp‘Z²VariableDeclaratorÍdÍoMªIdentifierÍdÍj¦toolIdT§LiteralÍmÍo ¢''£letY³VariableDeclarationÍ‚Í‘Z²VariableDeclaratorÍ†ÍMªIdentifierÍ†Í‰£urlT§LiteralÍŒÍ ¢''£letY³VariableDeclarationÍ¡ÍÆ‘Z²VariableDeclaratorÍ§ÍÅMªIdentifierÍ§Í­¦paramsÔr]”¤type¥start£endªexpression¯ChainExpressionÍ°ÍÅS°MemberExpressionÍ°ÍÅS°MemberExpressionÍ°Í¹MªIdentifierÍ°Í´¤infoMªIdentifierÍµÍ¹¤wantÂÂMªIdentifierÍ»ÍÅªparametersÂÃ¥constU«IfStatementÍØÍ]MªIdentifierÍÜÍâ¦paramsN®BlockStatementÍäÍ]”Y³VariableDeclarationÍûÍ‘Z²VariableDeclaratorÍÍMªIdentifierÍÍ¥rawIdS°MemberExpressionÍ	ÍMªIdentifierÍ	Í¦paramsMªIdentifierÍÍ­PARAM_TOOL_IDÃÂ¥constU«IfStatementÍ5Í—R°BinaryExpressionÍ9ÍLMªIdentifierÍ9Í>¥rawId£!==MªIdentifierÍCÍL©undefinedN®BlockStatementÍNÍ—‘]³ExpressionStatementÍiÍ€Ôr^–¤type¥start£end¨operator¤left¥right´AssignmentExpressionÍiÍ¡=MªIdentifierÍiÍo¦toolIdW®CallExpressionÍrÍMªIdentifierÍrÍx¦String‘MªIdentifierÍyÍ~¥rawIdÂÀY³VariableDeclarationÍ­ÍÓ‘Z²VariableDeclaratorÍ³ÍÒMªIdentifierÍ³Í¹¦rawUrlS°MemberExpressionÍ¼ÍÒMªIdentifierÍ¼ÍÂ¦paramsMªIdentifierÍÃÍÑ®PARAM_TOOL_URLÃÂ¥constU«IfStatementÍéÍJR°BinaryExpressionÍíÍMªIdentifierÍíÍó¦rawUrl£!==MªIdentifierÍøÍ©undefinedN®BlockStatementÍÍJ‘]³ExpressionStatementÍÍ3^´AssignmentExpressionÍÍ2¡=MªIdentifierÍÍ!£urlW®CallExpressionÍ$Í2MªIdentifierÍ$Í*¦String‘MªIdentifierÍ+Í1¦rawUrlÂÀÀU«IfStatementÍoÍßR°BinaryExpressionÍsÍ€MªIdentifierÍsÍy¦toolId£===T§LiteralÍ~Í€ ¢''N®BlockStatementÍ‚Íß‘Ôr_”¤type¥start£end¥label±ContinueStatementÍÃÍÌÀÀ]³ExpressionStatementÍñÍÎW®CallExpressionÍñÍÍS°MemberExpressionÍñÍúMªIdentifierÍñÍõ¤listMªIdentifierÍöÍú¤pushÂÂ‘Ôr`”¤type¥start£endªproperties°ObjectExpressionÍûÍÌ”Ôra™¤type¥start£end¦method©shorthand¨computed£key¥value¤kind¨PropertyÍÍ-ÂÂÂMªIdentifierÍÍªshortcutIdS°MemberExpressionÍÍ-MªIdentifierÍÍ"¤infoMªIdentifierÍ#Í-ªshortcutIdÂÂ¤inita¨PropertyÍDÍRÂÂÂMªIdentifierÍDÍJ¦toolIdMªIdentifierÍLÍR¦toolId¤inita¨PropertyÍiÍšÂÂÂMªIdentifierÍiÍn¥labelUµConditionalExpressionÍpÍšR°BinaryExpressionÍpÍˆS°MemberExpressionÍpÍzMªIdentifierÍpÍt¤infoMªIdentifierÍuÍz¥labelÂÂ£!==MªIdentifierÍÍˆ©undefinedS°MemberExpressionÍ‹Í•MªIdentifierÍ‹Í¤infoMªIdentifierÍÍ•¥labelÂÂT§LiteralÍ˜Íš ¢''¤inita¨PropertyÍ±Í¹ÂÂÂMªIdentifierÍ±Í´£urlMªIdentifierÍ¶Í¹£url¤initÂ]³ExpressionStatementÍëÍ	W®CallExpressionÍëÍ	S°MemberExpressionÍëÍ	MªIdentifierÍëÍ	¶DesktopShortcutManagerMªIdentifierÍ	Í	ªwriteCacheÂÂ’MªIdentifierÍ	Í	£ctxMªIdentifierÍ	Í	¤listÂQ¯ReturnStatementÍ	&Í	2MªIdentifierÍ	-Í	1¤listÔrb•¤type¥start£end¥param¤body«CatchClauseÍ	GÍ	äMªIdentifierÍ	NÍ	O¡eN®BlockStatementÍ	QÍ	ä’]³ExpressionStatementÍ	`Í	W®CallExpressionÍ	`Í	S°MemberExpressionÍ	`Í	mMªIdentifierÍ	`Í	g§consoleMªIdentifierÍ	hÍ	m¥errorÂÂ’T§LiteralÍ	nÍ	‰¹getPinShortcutInfos error»'getPinShortcutInfos error'W®CallExpressionÍ	‹Í	œS°MemberExpressionÍ	‹Í	™MªIdentifierÍ	‹Í	¤JSONMªIdentifierÍ	Í	™©stringifyÂÂ‘MªIdentifierÍ	šÍ	›¡eÂÂQ¯ReturnStatementÍ	¬Í	ÙW®CallExpressionÍ	³Í	ØS°MemberExpressionÍ	³Í	ÓMªIdentifierÍ	³Í	É¶DesktopShortcutManagerMªIdentifierÍ	ÊÍ	Ó©readCacheÂÂ‘MªIdentifierÍ	ÔÍ	×£ctxÂÀO°MethodDefinitionÍ
+ÍŞÃÂMªIdentifierÍ
+Í
+£add¦methodP²FunctionExpressionÍ
+ÍŞÀÂÂÃ’MªIdentifierÍ
+Í
+ £ctxMªIdentifierÍ
+"Í
+&¤toolN®BlockStatementÍ
+(ÍŞ˜Y³VariableDeclarationÍ
+3Í
+p‘Z²VariableDeclaratorÍ
+9Í
+oMªIdentifierÍ
+9Í
+?¦pinnedQ¯AwaitExpressionÍ
+BÍ
+oW®CallExpressionÍ
+HÍ
+oS°MemberExpressionÍ
+HÍ
+jMªIdentifierÍ
+HÍ
+^¶DesktopShortcutManagerMªIdentifierÍ
+_Í
+j«queryPinnedÂÂ‘MªIdentifierÍ
+kÍ
+n£ctxÂ¥const\¬ForStatementÍ
+zÍBY³VariableDeclarationÍ
+Í
+ˆ‘Z²VariableDeclaratorÍ
+ƒÍ
+ˆMªIdentifierÍ
+ƒÍ
+„¡iT§LiteralÍ
+‡Í
+ˆ ¡0£letR°BinaryExpressionÍ
+ŠÍ
+›MªIdentifierÍ
+ŠÍ
+‹¡i¡<S°MemberExpressionÍ
+Í
+›MªIdentifierÍ
+Í
+”¦pinnedMªIdentifierÍ
+•Í
+›¦lengthÂÂV°UpdateExpressionÍ
+Í
+ ¢++ÂMªIdentifierÍ
+Í
+¡iN®BlockStatementÍ
+¢ÍB‘U«IfStatementÍ
+±Í7R°BinaryExpressionÍ
+µÍ
+ÑS°MemberExpressionÍ
+µÍ
+ÅS°MemberExpressionÍ
+µÍ
+¾MªIdentifierÍ
+µÍ
+»¦pinnedMªIdentifierÍ
+¼Í
+½¡iÃÂMªIdentifierÍ
+¿Í
+Å¦toolIdÂÂ£===S°MemberExpressionÍ
+ÊÍ
+ÑMªIdentifierÍ
+ÊÍ
+Î¤toolMªIdentifierÍ
+ÏÍ
+Ñ¢idÂÂN®BlockStatementÍ
+ÓÍ7‘Q¯ReturnStatementÍ
+æÍ(`°ObjectExpressionÍ
+íÍ'“a¨PropertyÍ
+ïÍ
+øÂÂÂMªIdentifierÍ
+ïÍ
+ñ¢okT§LiteralÍ
+óÍ
+øÂ¥false¤inita¨PropertyÍ
+úÍ
+ÂÂÂMªIdentifierÍ
+úÍ
+ş¤codeT§LiteralÍ Í
+Î;ÿÍcª1006620003¤inita¨PropertyÍÍ%ÂÂÂMªIdentifierÍÍ§messageT§LiteralÍÍ%Ù*è¯¥åº”ç”¨å·²ç»æ·»åŠ è¿‡æ¡Œé¢å¿«æ·æ–¹å¼Ù,'è¯¥åº”ç”¨å·²ç»æ·»åŠ è¿‡æ¡Œé¢å¿«æ·æ–¹å¼'¤initÀU«IfStatementÍLÍHR°BinaryExpressionÍPÍS°MemberExpressionÍPÍ]MªIdentifierÍPÍV¦pinnedMªIdentifierÍWÍ]¦lengthÂÂ¢>=S°MemberExpressionÍaÍMªIdentifierÍaÍw¶DesktopShortcutManagerMªIdentifierÍxÍ©MAX_COUNTÂÂN®BlockStatementÍƒÍH‘Q¯ReturnStatementÍ’Í=`°ObjectExpressionÍ™Í<“a¨PropertyÍ¬ÍµÂÂÂMªIdentifierÍ¬Í®¢okT§LiteralÍ°ÍµÂ¥false¤inita¨PropertyÍÈÍØÂÂÂMªIdentifierÍÈÍÌ¤codeT§LiteralÍÎÍØÎ;ÿÍdª1006620004¤inita¨PropertyÍëÍ-ÂÂÂMªIdentifierÍëÍò§messageR°BinaryExpressionÍôÍ-R°BinaryExpressionÍôÍ T§LiteralÍôÍı³æœ€å¤šåªèƒ½æ·»åŠ  µ'æœ€å¤šåªèƒ½æ·»åŠ  '¡+S°MemberExpressionÍ Í MªIdentifierÍ Í¶DesktopShortcutManagerMªIdentifierÍÍ ©MAX_COUNTÂÂ¡+T§LiteralÍ#Í-¶ ä¸ªæ¡Œé¢å¿«æ·æ–¹å¼¸' ä¸ªæ¡Œé¢å¿«æ·æ–¹å¼'¤initÀY³VariableDeclarationÍRÍd‘Z²VariableDeclaratorÍVÍcMªIdentifierÍVÍ^¨iconPathT§LiteralÍaÍc ¢''£letX¬TryStatementÍnÍwN®BlockStatementÍrÍË‘]³ExpressionStatementÍÍÀ^´AssignmentExpressionÍÍ¿¡=MªIdentifierÍÍ‰¨iconPathQ¯AwaitExpressionÍŒÍ¿W®CallExpressionÍ’Í¿S°MemberExpressionÍ’Í´MªIdentifierÍ’Í¨¶DesktopShortcutManagerMªIdentifierÍ©Í´«prepareIconÂÂ’MªIdentifierÍµÍ¸£ctxMªIdentifierÍºÍ¾¤toolÂb«CatchClauseÍÕÍwMªIdentifierÍÜÍİ¡eN®BlockStatementÍßÍw’]³ExpressionStatementÍîÍ$W®CallExpressionÍîÍ#S°MemberExpressionÍîÍûMªIdentifierÍîÍõ§consoleMªIdentifierÍöÍû¥errorÂÂ’T§LiteralÍüÍ±prepareIcon error³'prepareIcon error'W®CallExpressionÍÍ"S°MemberExpressionÍÍMªIdentifierÍÍ¤JSONMªIdentifierÍÍ©stringifyÂÂ‘MªIdentifierÍ Í!¡eÂÂQ¯ReturnStatementÍ2Íl`°ObjectExpressionÍ9Ík“a¨PropertyÍ;ÍDÂÂÂMªIdentifierÍ;Í=¢okT§LiteralÍ?ÍDÂ¥false¤inita¨PropertyÍFÍNÂÂÂMªIdentifierÍFÍJ¤codeV¯UnaryExpressionÍLÍN¡-ÃT§LiteralÍMÍN¡1¤inita¨PropertyÍPÍiÂÂÂMªIdentifierÍPÍW§messageT§LiteralÍYÍiÙ*å¿«æ·æ–¹å¼å›¾æ ‡ç”Ÿæˆå¤±è´¥ï¼Œè¯·é‡è¯•Ù,'å¿«æ·æ–¹å¼å›¾æ ‡ç”Ÿæˆå¤±è´¥ï¼Œè¯·é‡è¯•'¤initÀY³VariableDeclarationÍÍ·‘Z²VariableDeclaratorÍ‡Í¶MªIdentifierÍ‡Í‘ªshortcutIdR°BinaryExpressionÍ”Í¶T§LiteralÍ”Í¨ai_tool_ª'ai_tool_'¡+W®CallExpressionÍ¡Í¶S°MemberExpressionÍ¡Í´W®CallExpressionÍ¡Í«S°MemberExpressionÍ¡Í©MªIdentifierÍ¡Í¥¤DateMªIdentifierÍ¦Í©£nowÂÂÂMªIdentifierÍ¬Í´¨toStringÂÂÂ¥constY³VariableDeclarationÍÁÍõ‘Z²VariableDeclaratorÍÇÍôMªIdentifierÍÇÍË¤wantW®CallExpressionÍÎÍôS°MemberExpressionÍÎÍîMªIdentifierÍÎÍä¶DesktopShortcutManagerMªIdentifierÍåÍî©buildWantÂÂ‘MªIdentifierÍïÍó¤toolÂ¥constX¬TryStatementÍÿÍ×N®BlockStatementÍÍ™Y³VariableDeclarationÍ8Í©‘Z²VariableDeclaratorÍ>Í¨MªIdentifierÍ>ÍC¥checkQ¯AwaitExpressionÍFÍ¨W®CallExpressionÍLÍ¨S°MemberExpressionÍLÍxMªIdentifierÍLÍ^²productViewManagerMªIdentifierÍ_Íx¹checkPinShortcutPermittedÂÂ–MªIdentifierÍyÍ|£ctxMªIdentifierÍ~ÍˆªshortcutIdMªIdentifierÍŠÍ¤wantS°MemberExpressionÍÍ™MªIdentifierÍÍ”¤toolMªIdentifierÍ•Í™¤nameÂÂMªIdentifierÍ›Í£¨iconPathT§LiteralÍ¥Í§ ¢''Â¥constY³VariableDeclarationÍ·Íì‘Z²VariableDeclaratorÍ½ÍëMªIdentifierÍ½ÍÀ£tidUµConditionalExpressionÍÃÍëR°BinaryExpressionÍÃÍÚS°MemberExpressionÍÃÍÌMªIdentifierÍÃÍÈ¥checkMªIdentifierÍÉÍÌ£tidÂÂ£!==MªIdentifierÍÑÍÚ©undefinedS°MemberExpressionÍİÍæMªIdentifierÍİÍâ¥checkMªIdentifierÍãÍæ£tidÂÂT§LiteralÍéÍë ¢''¥constU«IfStatementÍúÍfR°BinaryExpressionÍşÍMªIdentifierÍşÍ£tid£===T§LiteralÍÍ ¢''N®BlockStatementÍ
+Íf‘Q¯ReturnStatementÍÍW`°ObjectExpressionÍ$ÍV“a¨PropertyÍ&Í/ÂÂÂMªIdentifierÍ&Í(¢okT§LiteralÍ*Í/Â¥false¤inita¨PropertyÍ1Í9ÂÂÂMªIdentifierÍ1Í5¤codeV¯UnaryExpressionÍ7Í9¡-ÃT§LiteralÍ8Í9¡2¤inita¨PropertyÍ;ÍTÂÂÂMªIdentifierÍ;ÍB§messageT§LiteralÍDÍTÙ*å¿«æ·æ–¹å¼æ ¡éªŒå¤±è´¥ï¼Œè¯·ç¨åé‡è¯•Ù,'å¿«æ·æ–¹å¼æ ¡éªŒå¤±è´¥ï¼Œè¯·ç¨åé‡è¯•'¤initÀ]³ExpressionStatementÍ’ÍËQ¯AwaitExpressionÍ’ÍÊW®CallExpressionÍ˜ÍÊS°MemberExpressionÍ˜ÍÀMªIdentifierÍ˜Íª²productViewManagerMªIdentifierÍ«ÍÀµrequestNewPinShortcutÂÂ’MªIdentifierÍÁÍÄ£ctxMªIdentifierÍÆÍÉ£tidÂY³VariableDeclarationÍÙÍì‘Z²VariableDeclaratorÍßÍëMªIdentifierÍßÍæ§updated[¯ArrayExpressionÍéÍë¥const\¬ForStatementÍúÍ\Y³VariableDeclarationÍÿÍ‘Z²VariableDeclaratorÍÍMªIdentifierÍÍ¡iT§LiteralÍÍ ¡0£letR°BinaryExpressionÍ
+ÍMªIdentifierÍ
+Í¡i¡<S°MemberExpressionÍÍMªIdentifierÍÍ¦pinnedMªIdentifierÍÍ¦lengthÂÂV°UpdateExpressionÍÍ ¢++ÂMªIdentifierÍÍ¡iN®BlockStatementÍ"Í\‘]³ExpressionStatementÍ5ÍMW®CallExpressionÍ5ÍLS°MemberExpressionÍ5ÍAMªIdentifierÍ5Í<§updatedMªIdentifierÍ=ÍA¤pushÂÂ‘S°MemberExpressionÍBÍKMªIdentifierÍBÍH¦pinnedMªIdentifierÍIÍJ¡iÃÂÂ]³ExpressionStatementÍjÍW®CallExpressionÍjÍS°MemberExpressionÍjÍvMªIdentifierÍjÍq§updatedMªIdentifierÍrÍv¤pushÂÂ‘`°ObjectExpressionÍwÍ”a¨PropertyÍŠÍ ÂÂÂMªIdentifierÍŠÍ”ªshortcutIdMªIdentifierÍ–Í ªshortcutId¤inita¨PropertyÍ³ÍÂÂÂÂMªIdentifierÍ³Í¹¦toolIdS°MemberExpressionÍ»ÍÂMªIdentifierÍ»Í¿¤toolMªIdentifierÍÀÍÂ¢idÂÂ¤inita¨PropertyÍÕÍåÂÂÂMªIdentifierÍÕÍÚ¥labelS°MemberExpressionÍÜÍåMªIdentifierÍÜÍà¤toolMªIdentifierÍáÍå¤nameÂÂ¤inita¨PropertyÍøÍÂÂÂMªIdentifierÍøÍû£urlS°MemberExpressionÍıÍMªIdentifierÍıÍ¤toolMªIdentifierÍÍ£urlÂÂ¤initÂ]³ExpressionStatementÍ$ÍTW®CallExpressionÍ$ÍSS°MemberExpressionÍ$ÍEMªIdentifierÍ$Í:¶DesktopShortcutManagerMªIdentifierÍ;ÍEªwriteCacheÂÂ’MªIdentifierÍFÍI£ctxMªIdentifierÍKÍR§updatedÂQ¯ReturnStatementÍbÍ’`°ObjectExpressionÍiÍ‘“a¨PropertyÍkÍsÂÂÂMªIdentifierÍkÍm¢okT§LiteralÍoÍsÃ¤true¤inita¨PropertyÍuÍ|ÂÂÂMªIdentifierÍuÍy¤codeT§LiteralÍ{Í| ¡0¤inita¨PropertyÍ~ÍÂÂÂMªIdentifierÍ~Í…§messageT§LiteralÍ‡Í²å·²æ·»åŠ åˆ°æ¡Œé¢´'å·²æ·»åŠ åˆ°æ¡Œé¢'¤initb«CatchClauseÍ§Í×MªIdentifierÍ®Í¯¡eN®BlockStatementÍ±Í×“Y³VariableDeclarationÍÀÍĞ‘Z²VariableDeclaratorÍÆÍÏMªIdentifierÍÆÍË¥errorMªIdentifierÍÎÍÏ¡e¥const]³ExpressionStatementÍŞÍW®CallExpressionÍŞÍS°MemberExpressionÍŞÍëMªIdentifierÍŞÍå§consoleMªIdentifierÍæÍë¥errorÂÂ’T§LiteralÍìÍ ²add shortcut error´'add shortcut error'W®CallExpressionÍÍS°MemberExpressionÍÍMªIdentifierÍÍ¤JSONMªIdentifierÍÍ©stringifyÂÂ‘MªIdentifierÍÍ¥errorÂÂQ¯ReturnStatementÍ'ÍÌ`°ObjectExpressionÍ.ÍË“a¨PropertyÍAÍJÂÂÂMªIdentifierÍAÍC¢okT§LiteralÍEÍJÂ¥false¤inita¨PropertyÍ]ÍmÂÂÂMªIdentifierÍ]Ía¤codeS°MemberExpressionÍcÍmMªIdentifierÍcÍh¥errorMªIdentifierÍiÍm¤codeÂÂ¤inita¨PropertyÍ€Í¼ÂÂÂMªIdentifierÍ€Í‡§messageW®CallExpressionÍ‰Í¼S°MemberExpressionÍ‰Í°MªIdentifierÍ‰ÍŸ¶DesktopShortcutManagerMªIdentifierÍ Í°°describeAddErrorÂÂ‘S°MemberExpressionÍ±Í»MªIdentifierÍ±Í¶¥errorMªIdentifierÍ·Í»¤codeÂÂÂ¤initÀO°MethodDefinitionÍ	ÍBÃÂMªIdentifierÍÍ¦remove¦methodP²FunctionExpressionÍÍBÀÂÂÃ’MªIdentifierÍÍ £ctxMªIdentifierÍ"Í,ªshortcutIdN®BlockStatementÍ.ÍB’U«IfStatementÍ9ÍV¯UnaryExpressionÍ=Íe¡!ÃW®CallExpressionÍ>ÍeS°MemberExpressionÍ>ÍcMªIdentifierÍ>ÍT¶DesktopShortcutManagerMªIdentifierÍUÍc®supportsRemoveÂÂÂN®BlockStatementÍgÍ‘Q¯ReturnStatementÍvÍü`°ObjectExpressionÍ}Íû“a¨PropertyÍÍ™ÂÂÂMªIdentifierÍÍ’¢okT§LiteralÍ”Í™Â¥false¤inita¨PropertyÍ¬ÍµÂÂÂMªIdentifierÍ¬Í°¤codeT§LiteralÍ²ÍµÍ!£801¤inita¨PropertyÍÈÍìÂÂÂMªIdentifierÍÈÍÏ§messageT§LiteralÍÑÍìÙKå½“å‰ç³»ç»Ÿç‰ˆæœ¬ä¸æ”¯æŒåº”ç”¨å†…ç§»é™¤ï¼Œè¯·åœ¨æ¡Œé¢é•¿æŒ‰å›¾æ ‡åˆ é™¤ÙM'å½“å‰ç³»ç»Ÿç‰ˆæœ¬ä¸æ”¯æŒåº”ç”¨å†…ç§»é™¤ï¼Œè¯·åœ¨æ¡Œé¢é•¿æŒ‰å›¾æ ‡åˆ é™¤'¤initÀX¬TryStatementÍÍ;N®BlockStatementÍÍ–]³ExpressionStatementÍ$Í`Q¯AwaitExpressionÍ$Í_W®CallExpressionÍ*Í_S°MemberExpressionÍ*ÍNMªIdentifierÍ*Í<²productViewManagerMªIdentifierÍ=ÍN±removePinShortcutÂÂ’MªIdentifierÍOÍR£ctxMªIdentifierÍTÍ^ªshortcutIdÂY³VariableDeclarationÍnÍ«‘Z²VariableDeclaratorÍtÍªMªIdentifierÍtÍz¦pinnedQ¯AwaitExpressionÍ}ÍªW®CallExpressionÍƒÍªS°MemberExpressionÍƒÍ¥MªIdentifierÍƒÍ™¶DesktopShortcutManagerMªIdentifierÍšÍ¥«queryPinnedÂÂ‘MªIdentifierÍ¦Í©£ctxÂ¥constY³VariableDeclarationÍ¹ÍÉ‘Z²VariableDeclaratorÍ¿ÍÈMªIdentifierÍ¿ÍÃ¤left[¯ArrayExpressionÍÆÍÈ¥const\¬ForStatementÍ×Í‰Y³VariableDeclarationÍÜÍå‘Z²VariableDeclaratorÍàÍåMªIdentifierÍàÍá¡iT§LiteralÍäÍå ¡0£letR°BinaryExpressionÍçÍøMªIdentifierÍçÍè¡i¡<S°MemberExpressionÍëÍøMªIdentifierÍëÍñ¦pinnedMªIdentifierÍòÍø¦lengthÂÂV°UpdateExpressionÍúÍı¢++ÂMªIdentifierÍúÍû¡iN®BlockStatementÍÿÍ‰‘U«IfStatementÍÍzR°BinaryExpressionÍÍ9S°MemberExpressionÍÍ*S°MemberExpressionÍÍMªIdentifierÍÍ¦pinnedMªIdentifierÍÍ¡iÃÂMªIdentifierÍ Í*ªshortcutIdÂÂ£!==MªIdentifierÍ/Í9ªshortcutIdN®BlockStatementÍ;Íz‘]³ExpressionStatementÍRÍgW®CallExpressionÍRÍfS°MemberExpressionÍRÍ[MªIdentifierÍRÍV¤leftMªIdentifierÍWÍ[¤pushÂÂ‘S°MemberExpressionÍ\ÍeMªIdentifierÍ\Íb¦pinnedMªIdentifierÍcÍd¡iÃÂÂÀ]³ExpressionStatementÍ—ÍÄW®CallExpressionÍ—ÍÃS°MemberExpressionÍ—Í¸MªIdentifierÍ—Í­¶DesktopShortcutManagerMªIdentifierÍ®Í¸ªwriteCacheÂÂ’MªIdentifierÍ¹Í¼£ctxMªIdentifierÍ¾ÍÂ¤leftÂQ¯ReturnStatementÍÒÍ`°ObjectExpressionÍÙÍ“a¨PropertyÍÛÍãÂÂÂMªIdentifierÍÛÍİ¢okT§LiteralÍßÍãÃ¤true¤inita¨PropertyÍåÍìÂÂÂMªIdentifierÍåÍé¤codeT§LiteralÍëÍì ¡0¤inita¨PropertyÍîÍÂÂÂMªIdentifierÍîÍõ§messageT§LiteralÍ÷Í»å·²ç§»é™¤æ¡Œé¢å¿«æ·æ–¹å¼½'å·²ç§»é™¤æ¡Œé¢å¿«æ·æ–¹å¼'¤initb«CatchClauseÍÍ;MªIdentifierÍ!Í"¡eN®BlockStatementÍ$Í;”Y³VariableDeclarationÍ3ÍC‘Z²VariableDeclaratorÍ9ÍBMªIdentifierÍ9Í>¥errorMªIdentifierÍAÍB¡e¥const]³ExpressionStatementÍQÍW®CallExpressionÍQÍS°MemberExpressionÍQÍ^MªIdentifierÍQÍX§consoleMªIdentifierÍYÍ^¥errorÂÂ’T§LiteralÍ_Ívµremove shortcut error·'remove shortcut error'W®CallExpressionÍxÍS°MemberExpressionÍxÍ†MªIdentifierÍxÍ|¤JSONMªIdentifierÍ}Í†©stringifyÂÂ‘MªIdentifierÍ‡ÍŒ¥errorÂÂU«IfStatementÍÍºR°BinaryExpressionÍ¡ÍºS°MemberExpressionÍ¡Í«MªIdentifierÍ¡Í¦¥errorMªIdentifierÍ§Í«¤codeÂÂ£===T§LiteralÍ°ÍºÎ;ÿÍjª1006620010N®BlockStatementÍ¼Íº•Y³VariableDeclarationÍóÍ0‘Z²VariableDeclaratorÍùÍ/MªIdentifierÍùÍÿ¦pinnedQ¯AwaitExpressionÍÍ/W®CallExpressionÍÍ/S°MemberExpressionÍÍ*MªIdentifierÍÍ¶DesktopShortcutManagerMªIdentifierÍÍ*«queryPinnedÂÂ‘MªIdentifierÍ+Í.£ctxÂ¥constY³VariableDeclarationÍBÍR‘Z²VariableDeclaratorÍHÍQMªIdentifierÍHÍL¤left[¯ArrayExpressionÍOÍQ¥const\¬ForStatementÍdÍ&Y³VariableDeclarationÍiÍr‘Z²VariableDeclaratorÍmÍrMªIdentifierÍmÍn¡iT§LiteralÍqÍr ¡0£letR°BinaryExpressionÍtÍ…MªIdentifierÍtÍu¡i¡<S°MemberExpressionÍxÍ…MªIdentifierÍxÍ~¦pinnedMªIdentifierÍÍ…¦lengthÂÂV°UpdateExpressionÍ‡ÍŠ¢++ÂMªIdentifierÍ‡Íˆ¡iN®BlockStatementÍŒÍ&‘U«IfStatementÍ£ÍR°BinaryExpressionÍ§ÍÊS°MemberExpressionÍ§Í»S°MemberExpressionÍ§Í°MªIdentifierÍ§Í­¦pinnedMªIdentifierÍ®Í¯¡iÃÂMªIdentifierÍ±Í»ªshortcutIdÂÂ£!==MªIdentifierÍÀÍÊªshortcutIdN®BlockStatementÍÌÍ‘]³ExpressionStatementÍçÍüW®CallExpressionÍçÍûS°MemberExpressionÍçÍğMªIdentifierÍçÍë¤leftMªIdentifierÍìÍğ¤pushÂÂ‘S°MemberExpressionÍñÍúMªIdentifierÍñÍ÷¦pinnedMªIdentifierÍøÍù¡iÃÂÂÀ]³ExpressionStatementÍ8ÍeW®CallExpressionÍ8ÍdS°MemberExpressionÍ8ÍYMªIdentifierÍ8ÍN¶DesktopShortcutManagerMªIdentifierÍOÍYªwriteCacheÂÂ’MªIdentifierÍZÍ]£ctxMªIdentifierÍ_Íc¤leftÂQ¯ReturnStatementÍwÍ«`°ObjectExpressionÍ~Íª“a¨PropertyÍ€ÍˆÂÂÂMªIdentifierÍ€Í‚¢okT§LiteralÍ„ÍˆÃ¤true¤inita¨PropertyÍŠÍ‘ÂÂÂMªIdentifierÍŠÍ¤codeT§LiteralÍÍ‘ ¡0¤inita¨PropertyÍ“Í¨ÂÂÂMªIdentifierÍ“Íš§messageT§LiteralÍœÍ¨¾è¯¥å¿«æ·æ–¹å¼å·²ä¸åœ¨æ¡Œé¢Ù 'è¯¥å¿«æ·æ–¹å¼å·²ä¸åœ¨æ¡Œé¢'¤initÀQ¯ReturnStatementÍÈÍ0`°ObjectExpressionÍÏÍ/“a¨PropertyÍÑÍÚÂÂÂMªIdentifierÍÑÍÓ¢okT§LiteralÍÕÍÚÂ¥false¤inita¨PropertyÍÜÍìÂÂÂMªIdentifierÍÜÍà¤codeS°MemberExpressionÍâÍìMªIdentifierÍâÍç¥errorMªIdentifierÍèÍì¤codeÂÂ¤inita¨PropertyÍîÍ-ÂÂÂMªIdentifierÍîÍõ§messageW®CallExpressionÍ÷Í-S°MemberExpressionÍ÷Í!MªIdentifierÍ÷Í¶DesktopShortcutManagerMªIdentifierÍÍ!³describeRemoveErrorÂÂ‘S°MemberExpressionÍ"Í,MªIdentifierÍ"Í'¥errorMªIdentifierÍ(Í,¤codeÂÂÂ¤initÀO°MethodDefinitionÍHÍÃÂMªIdentifierÍOÍX©buildWant¦methodP²FunctionExpressionÍXÍÀÂÂÂ‘MªIdentifierÍYÍ]¤toolN®BlockStatementÍ_Í–Y³VariableDeclarationÍjÍ|‘Z²VariableDeclaratorÍpÍ{MªIdentifierÍpÍv¦params`°ObjectExpressionÍyÍ{¥const]³ExpressionStatementÍ†Í¦^´AssignmentExpressionÍ†Í¥¡=S°MemberExpressionÍ†Í›MªIdentifierÍ†ÍŒ¦paramsMªIdentifierÍÍš­PARAM_TOOL_IDÃÂS°MemberExpressionÍÍ¥MªIdentifierÍÍ¢¤toolMªIdentifierÍ£Í¥¢idÂÂ]³ExpressionStatementÍ°ÍÒ^´AssignmentExpressionÍ°ÍÑ¡=S°MemberExpressionÍ°ÍÆMªIdentifierÍ°Í¶¦paramsMªIdentifierÍ·ÍÅ®PARAM_TOOL_URLÃÂS°MemberExpressionÍÉÍÑMªIdentifierÍÉÍÍ¤toolMªIdentifierÍÎÍÑ£urlÂÂ]³ExpressionStatementÍÜÍ^´AssignmentExpressionÍÜÍ ¡=S°MemberExpressionÍÜÍôMªIdentifierÍÜÍâ¦paramsMªIdentifierÍãÍó°PARAM_TOOL_TITLEÃÂS°MemberExpressionÍ÷Í MªIdentifierÍ÷Íû¤toolMªIdentifierÍüÍ ¤nameÂÂY³VariableDeclarationÍÍş‘Z²VariableDeclaratorÍÍıMªIdentifierÍÍ¤want`°ObjectExpressionÍÍı”a¨PropertyÍ'ÍUÂÂÂMªIdentifierÍ'Í1ªbundleNameS°MemberExpressionÍ3ÍUMªIdentifierÍ3ÍI¶DesktopShortcutManagerMªIdentifierÍJÍU«BUNDLE_NAMEÂÂ¤inita¨PropertyÍdÍ’ÂÂÂMªIdentifierÍdÍnªmoduleNameS°MemberExpressionÍpÍ’MªIdentifierÍpÍ†¶DesktopShortcutManagerMªIdentifierÍ‡Í’«MODULE_NAMEÂÂ¤inita¨PropertyÍ¡ÍÑÂÂÂMªIdentifierÍ¡Í¬«abilityNameS°MemberExpressionÍ®ÍÑMªIdentifierÍ®ÍÄ¶DesktopShortcutManagerMªIdentifierÍÅÍÑ¬ABILITY_NAMEÂÂ¤inita¨PropertyÍàÍòÂÂÂMªIdentifierÍàÍêªparametersMªIdentifierÍìÍò¦params¤init¥constQ¯ReturnStatementÍÍMªIdentifierÍÍ¤wantO°MethodDefinitionÍ!ÍæÃÂMªIdentifierÍ(Í8°describeAddError¦methodP²FunctionExpressionÍ8ÍæÀÂÂÂ‘MªIdentifierÍ9Í=¤codeN®BlockStatementÍ?Íæ˜U«IfStatementÍJÍ•R°BinaryExpressionÍNÍaMªIdentifierÍNÍR¤code£===T§LiteralÍWÍaÎ;ÿÍcª1006620003N®BlockStatementÍcÍ•‘Q¯ReturnStatementÍrÍŠT§LiteralÍyÍ‰Ù*è¯¥åº”ç”¨å·²ç»æ·»åŠ è¿‡æ¡Œé¢å¿«æ·æ–¹å¼Ù,'è¯¥åº”ç”¨å·²ç»æ·»åŠ è¿‡æ¡Œé¢å¿«æ·æ–¹å¼'ÀU«IfStatementÍŸÍR°BinaryExpressionÍ£Í¶MªIdentifierÍ£Í§¤code£===T§LiteralÍ¬Í¶Î;ÿÍdª1006620004N®BlockStatementÍ¸Í‘Q¯ReturnStatementÍÇÍR°BinaryExpressionÍÎÍR°BinaryExpressionÍÎÍúT§LiteralÍÎÍ×³æœ€å¤šåªèƒ½æ·»åŠ  µ'æœ€å¤šåªèƒ½æ·»åŠ  '¡+S°MemberExpressionÍÚÍúMªIdentifierÍÚÍğ¶DesktopShortcutManagerMªIdentifierÍñÍú©MAX_COUNTÂÂ¡+T§LiteralÍıÍ¶ ä¸ªæ¡Œé¢å¿«æ·æ–¹å¼¸' ä¸ªæ¡Œé¢å¿«æ·æ–¹å¼'ÀU«IfStatementÍÍiR°BinaryExpressionÍ!Í4MªIdentifierÍ!Í%¤code£===T§LiteralÍ*Í4Î;ÿÍeª1006620005N®BlockStatementÍ6Íi‘Q¯ReturnStatementÍEÍ^T§LiteralÍLÍ]Ù-å¿«æ·æ–¹å¼æ ¡éªŒæœªé€šè¿‡ï¼Œè¯·ç¨åé‡è¯•Ù/'å¿«æ·æ–¹å¼æ ¡éªŒæœªé€šè¿‡ï¼Œè¯·ç¨åé‡è¯•'ÀU«IfStatementÍsÍ½R°BinaryExpressionÍwÍŠMªIdentifierÍwÍ{¤code£===T§LiteralÍ€ÍŠÎ;ÿÍfª1006620006N®BlockStatementÍŒÍ½‘Q¯ReturnStatementÍ›Í²T§LiteralÍ¢Í±Ù'æ ¡éªŒå·²è¿‡æœŸï¼Œè¯·é‡æ–°ç‚¹å‡»æ·»åŠ Ù)'æ ¡éªŒå·²è¿‡æœŸï¼Œè¯·é‡æ–°ç‚¹å‡»æ·»åŠ 'ÀU«IfStatementÍÇÍ	R°BinaryExpressionÍËÍŞMªIdentifierÍËÍÏ¤code£===T§LiteralÍÔÍŞÎ;ÿÍgª1006620007N®BlockStatementÍàÍ	‘Q¯ReturnStatementÍïÍşT§LiteralÍöÍı¯å·²å–æ¶ˆæ·»åŠ ±'å·²å–æ¶ˆæ·»åŠ 'ÀU«IfStatementÍÍ`R°BinaryExpressionÍÍ#MªIdentifierÍÍ¤code£===T§LiteralÍ Í#Í!£801N®BlockStatementÍ%Í`‘Q¯ReturnStatementÍ4ÍUT§LiteralÍ;ÍTÙEå½“å‰è®¾å¤‡ä¸æ”¯æŒæ¡Œé¢å¿«æ·æ–¹å¼ï¼ˆæ¨¡æ‹Ÿå™¨è¯·ä½¿ç”¨çœŸæœºï¼‰ÙG'å½“å‰è®¾å¤‡ä¸æ”¯æŒæ¡Œé¢å¿«æ·æ–¹å¼ï¼ˆæ¨¡æ‹Ÿå™¨è¯·ä½¿ç”¨çœŸæœºï¼‰'ÀU«IfStatementÍjÍµR°BinaryExpressionÍnÍMªIdentifierÍnÍr¤code£===T§LiteralÍwÍÎ;ÿÍbª1006620002N®BlockStatementÍƒÍµ‘Q¯ReturnStatementÍ’ÍªT§LiteralÍ™Í©Ù*å¿«æ·æ–¹å¼æœåŠ¡å¼‚å¸¸ï¼Œè¯·ç¨åé‡è¯•Ù,'å¿«æ·æ–¹å¼æœåŠ¡å¼‚å¸¸ï¼Œè¯·ç¨åé‡è¯•'ÀQ¯ReturnStatementÍ¿ÍßR°BinaryExpressionÍÆÍŞR°BinaryExpressionÍÆÍØT§LiteralÍÆÍÑ¹æ·»åŠ å¤±è´¥ï¼ˆé”™è¯¯ç  »'æ·»åŠ å¤±è´¥ï¼ˆé”™è¯¯ç  '¡+MªIdentifierÍÔÍØ¤code¡+T§LiteralÍÛÍŞ£ï¼‰¥'ï¼‰'O°MethodDefinitionÍìÍ…ÃÂMªIdentifierÍóÍ³describeRemoveError¦methodP²FunctionExpressionÍÍ…ÀÂÂÂ‘MªIdentifierÍÍ¤codeN®BlockStatementÍÍ…•U«IfStatementÍÍZR°BinaryExpressionÍÍ/MªIdentifierÍÍ ¤code£===T§LiteralÍ%Í/Î;ÿÍmª1006620013N®BlockStatementÍ1ÍZ‘Q¯ReturnStatementÍ@ÍOT§LiteralÍGÍN¯å·²å–æ¶ˆåˆ é™¤±'å·²å–æ¶ˆåˆ é™¤'ÀU«IfStatementÍdÍ¬R°BinaryExpressionÍhÍ{MªIdentifierÍhÍl¤code£===T§LiteralÍqÍ{Î;ÿÍkª1006620011N®BlockStatementÍ}Í¬‘Q¯ReturnStatementÍŒÍ¡T§LiteralÍ“Í Ù!é¡µé¢ä¸Šä¸‹æ–‡å¼‚å¸¸ï¼Œè¯·é‡è¯•Ù#'é¡µé¢ä¸Šä¸‹æ–‡å¼‚å¸¸ï¼Œè¯·é‡è¯•'ÀU«IfStatementÍ¶ÍıR°BinaryExpressionÍºÍÍMªIdentifierÍºÍ¾¤code£===T§LiteralÍÃÍÍÎ;ÿÍlª1006620012N®BlockStatementÍÏÍı‘Q¯ReturnStatementÍŞÍòT§LiteralÍåÍñ¶å¿«æ·æ–¹å¼ ID æ— æ•ˆ¸'å¿«æ·æ–¹å¼ ID æ— æ•ˆ'ÀU«IfStatementÍÍTR°BinaryExpressionÍÍMªIdentifierÍÍ¤code£===T§LiteralÍÍÍ!£801N®BlockStatementÍÍT‘Q¯ReturnStatementÍ(ÍIT§LiteralÍ/ÍHÙEå½“å‰è®¾å¤‡ä¸æ”¯æŒåº”ç”¨å†…ç§»é™¤ï¼Œè¯·åœ¨æ¡Œé¢é•¿æŒ‰å›¾æ ‡åˆ é™¤ÙG'å½“å‰è®¾å¤‡ä¸æ”¯æŒåº”ç”¨å†…ç§»é™¤ï¼Œè¯·åœ¨æ¡Œé¢é•¿æŒ‰å›¾æ ‡åˆ é™¤'ÀQ¯ReturnStatementÍ^Í~R°BinaryExpressionÍeÍ}R°BinaryExpressionÍeÍwT§LiteralÍeÍp¹ç§»é™¤å¤±è´¥ï¼ˆé”™è¯¯ç  »'ç§»é™¤å¤±è´¥ï¼ˆé”™è¯¯ç  '¡+MªIdentifierÍsÍw¤code¡+T§LiteralÍzÍ}£ï¼‰¥'ï¼‰'O°MethodDefinitionÍ  Í$îÃÂMªIdentifierÍ Í «prepareIcon¦methodP²FunctionExpressionÍ Í$îÀÂÂÃ’MªIdentifierÍ Í £ctxMªIdentifierÍ Í "¤toolN®BlockStatementÍ $Í$îY³VariableDeclarationÍ /Í u‘Z²VariableDeclaratorÍ 5Í tMªIdentifierÍ 5Í 8£dirR°BinaryExpressionÍ ;Í tR°BinaryExpressionÍ ;Í MS°MemberExpressionÍ ;Í GMªIdentifierÍ ;Í >£ctxMªIdentifierÍ ?Í G¨filesDirÂÂ¡+T§LiteralÍ JÍ M¡/£'/'¡+S°MemberExpressionÍ PÍ tMªIdentifierÍ PÍ f¶DesktopShortcutManagerMªIdentifierÍ gÍ t­ICON_DIR_NAMEÂÂ¥constU«IfStatementÍ Í øV¯UnaryExpressionÍ ƒÍ ©¡!ÃW®CallExpressionÍ „Í ©S°MemberExpressionÍ „Í ¤MªIdentifierÍ „Í š¶DesktopShortcutManagerMªIdentifierÍ ›Í ¤©ensureDirÂÂ‘MªIdentifierÍ ¥Í ¨£dirÂN®BlockStatementÍ «Í ø‘Q®ThrowStatementÍ ºÍ íÔrc•¤type¥start£end¦callee©arguments­NewExpressionÍ ÀÍ ìMªIdentifierÍ ÄÍ É¥Error‘T§LiteralÍ ÊÍ ë¿create shortcut icon dir failedÙ!'create shortcut icon dir failed'ÀY³VariableDeclarationÍ!Í!I‘Z²VariableDeclaratorÍ!Í!HMªIdentifierÍ!Í!¨fileNameR°BinaryExpressionÍ!Í!HW®CallExpressionÍ!Í!?S°MemberExpressionÍ!Í!6MªIdentifierÍ!Í!)¶DesktopShortcutManagerMªIdentifierÍ!*Í!6¬safeFileNameÂÂ‘S°MemberExpressionÍ!7Í!>MªIdentifierÍ!7Í!;¤toolMªIdentifierÍ!<Í!>¢idÂÂÂ¡+T§LiteralÍ!BÍ!H¤.png¦'.png'¥constY³VariableDeclarationÍ!SÍ!u‘Z²VariableDeclaratorÍ!YÍ!tMªIdentifierÍ!YÍ!]¤pathR°BinaryExpressionÍ!`Í!tR°BinaryExpressionÍ!`Í!iMªIdentifierÍ!`Í!c£dir¡+T§LiteralÍ!fÍ!i¡/£'/'¡+MªIdentifierÍ!lÍ!t¨fileName¥constU«IfStatementÍ!Í!ÒW®CallExpressionÍ!ƒÍ!ªS°MemberExpressionÍ!ƒÍ!¤MªIdentifierÍ!ƒÍ!™¶DesktopShortcutManagerMªIdentifierÍ!šÍ!¤ªfileExistsÂÂ‘MªIdentifierÍ!¥Í!©¤pathÂN®BlockStatementÍ!¬Í!Ò‘Q¯ReturnStatementÍ!»Í!ÇMªIdentifierÍ!ÂÍ!Æ¤pathÀY³VariableDeclarationÍ!ÜÍ!ó‘Z²VariableDeclaratorÍ!àÍ!òMªIdentifierÍ!àÍ!æ¦sourceMªIdentifierÍ!éÍ!ò©undefined£letX¬TryStatementÍ!ıÍ"ÄN®BlockStatementÍ"Í"\‘]³ExpressionStatementÍ"Í"Q^´AssignmentExpressionÍ"Í"P¡=MªIdentifierÍ"Í"¦sourceQ¯AwaitExpressionÍ"Í"PW®CallExpressionÍ"Í"PS°MemberExpressionÍ"Í"EMªIdentifierÍ"Í"5¶DesktopShortcutManagerMªIdentifierÍ"6Í"E¯resolvePixelMapÂÂ’MªIdentifierÍ"FÍ"I£ctxMªIdentifierÍ"KÍ"O¤toolÂb«CatchClauseÍ"fÍ"ÄMªIdentifierÍ"mÍ"n¡eN®BlockStatementÍ"pÍ"Ä‘]³ExpressionStatementÍ"Í"¹W®CallExpressionÍ"Í"¸S°MemberExpressionÍ"Í"ŒMªIdentifierÍ"Í"†§consoleMªIdentifierÍ"‡Í"Œ¥errorÂÂ’T§LiteralÍ"Í"¤µresolvePixelMap error·'resolvePixelMap error'W®CallExpressionÍ"¦Í"·S°MemberExpressionÍ"¦Í"´MªIdentifierÍ"¦Í"ª¤JSONMªIdentifierÍ"«Í"´©stringifyÂÂ‘MªIdentifierÍ"µÍ"¶¡eÂÂÀY³VariableDeclarationÍ"îÍ#-‘Z²VariableDeclaratorÍ"òÍ#,MªIdentifierÍ"òÍ"ö¤iconW®CallExpressionÍ"ùÍ#,S°MemberExpressionÍ"ùÍ#MªIdentifierÍ"ùÍ#¶DesktopShortcutManagerMªIdentifierÍ#Í#®drawSquareIconÂÂ’MªIdentifierÍ#Í#%¦sourceMªIdentifierÍ#'Í#+¤toolÂ£letU«IfStatementÍ#7Í#wR°BinaryExpressionÍ#;Í#MMªIdentifierÍ#;Í#?¤icon£===MªIdentifierÍ#DÍ#M©undefinedN®BlockStatementÍ#OÍ#w‘]³ExpressionStatementÍ#^Í#l^´AssignmentExpressionÍ#^Í#k¡=MªIdentifierÍ#^Í#b¤iconMªIdentifierÍ#eÍ#k¦sourceÀU«IfStatementÍ#Í#èR°BinaryExpressionÍ#…Í#—MªIdentifierÍ#…Í#‰¤icon£===MªIdentifierÍ#Í#—©undefinedN®BlockStatementÍ#™Í#è‘]³ExpressionStatementÍ#¨Í#İ^´AssignmentExpressionÍ#¨Í#Ü¡=MªIdentifierÍ#¨Í#¬¤iconQ¯AwaitExpressionÍ#¯Í#ÜW®CallExpressionÍ#µÍ#ÜS°MemberExpressionÍ#µÍ#×MªIdentifierÍ#µÍ#Ë¶DesktopShortcutManagerMªIdentifierÍ#ÌÍ#×«loadAppIconÂÂ‘MªIdentifierÍ#ØÍ#Û£ctxÂÀU«IfStatementÍ#òÍ$TR°BinaryExpressionÍ#öÍ$MªIdentifierÍ#öÍ#ú¤icon£===MªIdentifierÍ#ÿÍ$©undefinedN®BlockStatementÍ$
+Í$T‘Q®ThrowStatementÍ$Í$Ic­NewExpressionÍ$Í$HMªIdentifierÍ$#Í$(¥Error‘T§LiteralÍ$)Í$G¼create icon pixel map failed¾'create icon pixel map failed'ÀY³VariableDeclarationÍ$^Í$™‘Z²VariableDeclaratorÍ$dÍ$˜MªIdentifierÍ$dÍ$i¥bytesQ¯AwaitExpressionÍ$lÍ$˜W®CallExpressionÍ$rÍ$˜S°MemberExpressionÍ$rÍ$’MªIdentifierÍ$rÍ$ˆ¶DesktopShortcutManagerMªIdentifierÍ$‰Í$’©encodePngÂÂ‘MªIdentifierÍ$“Í$—¤iconÂ¥const]³ExpressionStatementÍ$£Í$ÑW®CallExpressionÍ$£Í$ĞS°MemberExpressionÍ$£Í$ÃMªIdentifierÍ$£Í$¹¶DesktopShortcutManagerMªIdentifierÍ$ºÍ$Ã©writeFileÂÂ’MªIdentifierÍ$ÄÍ$È¤pathMªIdentifierÍ$ÊÍ$Ï¥bytesÂQ¯ReturnStatementÍ$ÛÍ$çMªIdentifierÍ$âÍ$æ¤pathO°MethodDefinitionÍ%Í)€ÃÂMªIdentifierÍ%'Í%6¯resolvePixelMap¦methodP²FunctionExpressionÍ%6Í)€ÀÂÂÃ’MªIdentifierÍ%7Í%:£ctxMªIdentifierÍ%<Í%@¤toolN®BlockStatementÍ%BÍ)€’U«IfStatementÍ%MÍ)^R°BinaryExpressionÍ%QÍ%aS°MemberExpressionÍ%QÍ%ZMªIdentifierÍ%QÍ%U¤toolMªIdentifierÍ%VÍ%Z¤iconÂÂ£!==T§LiteralÍ%_Í%a ¢''N®BlockStatementÍ%cÍ)^“U«IfStatementÍ%rÍ'ÓR±LogicalExpressionÍ%vÍ%ØR±LogicalExpressionÍ%vÍ%»W®CallExpressionÍ%vÍ%•S°MemberExpressionÍ%vÍ%ŠS°MemberExpressionÍ%vÍ%MªIdentifierÍ%vÍ%z¤toolMªIdentifierÍ%{Í%¤iconÂÂMªIdentifierÍ%€Í%ŠªstartsWithÂÂ‘T§LiteralÍ%‹Í%”§file://©'file://'Â¢||W®CallExpressionÍ%™Í%»S°MemberExpressionÍ%™Í%­S°MemberExpressionÍ%™Í%¢MªIdentifierÍ%™Í%¤toolMªIdentifierÍ%Í%¢¤iconÂÂMªIdentifierÍ%£Í%­ªstartsWithÂÂ‘T§LiteralÍ%®Í%ºªcontent://¬'content://'Â¢||W®CallExpressionÍ%¿Í%ØS°MemberExpressionÍ%¿Í%ÓS°MemberExpressionÍ%¿Í%ÈMªIdentifierÍ%¿Í%Ã¤toolMªIdentifierÍ%ÄÍ%È¤iconÂÂMªIdentifierÍ%ÉÍ%ÓªstartsWithÂÂ‘T§LiteralÍ%ÔÍ%×¡/£'/'ÂN®BlockStatementÍ%ÚÍ'Ó’Y³VariableDeclarationÍ%íÍ&(‘Z²VariableDeclaratorÍ%óÍ&'MªIdentifierÍ%óÍ%÷¤fileW®CallExpressionÍ%úÍ&'S°MemberExpressionÍ%úÍ&MªIdentifierÍ%úÍ%ü¢fsMªIdentifierÍ%ıÍ&¨openSyncÂÂ’S°MemberExpressionÍ&Í&MªIdentifierÍ&Í&
+¤toolMªIdentifierÍ&Í&¤iconÂÂS°MemberExpressionÍ&Í&&S°MemberExpressionÍ&Í&MªIdentifierÍ&Í&¢fsMªIdentifierÍ&Í&¨OpenModeÂÂMªIdentifierÍ&Í&&©READ_ONLYÂÂÂ¥constX¬TryStatementÍ&:Í'ÄN®BlockStatementÍ&>Í'm’Y³VariableDeclarationÍ&UÍ&†‘Z²VariableDeclaratorÍ&[Í&…MªIdentifierÍ&[Í&b§decoderW®CallExpressionÍ&eÍ&…S°MemberExpressionÍ&eÍ&|MªIdentifierÍ&eÍ&j¥imageMªIdentifierÍ&kÍ&|±createImageSourceÂÂ‘S°MemberExpressionÍ&}Í&„MªIdentifierÍ&}Í&¤fileMªIdentifierÍ&‚Í&„¢fdÂÂÂ¥constX¬TryStatementÍ&œÍ'ZN®BlockStatementÍ& Í&ø‘Q¯ReturnStatementÍ&»Í&áQ¯AwaitExpressionÍ&ÂÍ&àW®CallExpressionÍ&ÈÍ&àS°MemberExpressionÍ&ÈÍ&ŞMªIdentifierÍ&ÈÍ&Ï§decoderMªIdentifierÍ&ĞÍ&Ş®createPixelMapÂÂÂÀN®BlockStatementÍ'Í'Z‘]³ExpressionStatementÍ'1Í'CW®CallExpressionÍ'1Í'BS°MemberExpressionÍ'1Í'@MªIdentifierÍ'1Í'8§decoderMªIdentifierÍ'9Í'@§releaseÂÂÂÀN®BlockStatementÍ'‡Í'Ä‘]³ExpressionStatementÍ'Í'±W®CallExpressionÍ'Í'°S°MemberExpressionÍ'Í'ªMªIdentifierÍ'Í' ¢fsMªIdentifierÍ'¡Í'ª©closeSyncÂÂ‘MªIdentifierÍ'«Í'¯¤fileÂÀY³VariableDeclarationÍ'áÍ)‘Z²VariableDeclaratorÍ'çÍ)MªIdentifierÍ'çÍ'ì¥mediaQ¯AwaitExpressionÍ'ïÍ)W®CallExpressionÍ'õÍ)S°MemberExpressionÍ'õÍ(S°MemberExpressionÍ'õÍ(MªIdentifierÍ'õÍ'ø£ctxMªIdentifierÍ'ùÍ(¯resourceManagerÂÂMªIdentifierÍ(	Í(¯getMediaContentÂÂ‘`°ObjectExpressionÍ(Í)•Ôrd™¤type¥start£end¦method©shorthand¨computed£key¤kind¥value¨PropertyÍ(Í(œÂÂÂMªIdentifierÍ(Í(!¢id£getP²FunctionExpressionÍ(!Í(œÀÂÂÂN®BlockStatementÍ($Í(œ‘Q¯ReturnStatementÍ(;Í(‰UµConditionalExpressionÍ(BÍ(ˆR°BinaryExpressionÍ(BÍ(iV¯UnaryExpressionÍ(BÍ(Z¦typeofÃMªIdentifierÍ(IÍ(Z±__getResourceId__£===T§LiteralÍ(_Í(i¨functionª"function"W®CallExpressionÍ(lÍ(ƒMªIdentifierÍ(lÍ(}±__getResourceId__‘Ôre“¤type¥start£end®ThisExpressionÍ(~Í(‚ÂV¯UnaryExpressionÍ(†Í(ˆ¡-ÃT§LiteralÍ(‡Í(ˆ¡1a¨PropertyÍ(Í(¨ÂÂÂT§LiteralÍ(Í(¤¤type¦"type"V¯UnaryExpressionÍ(¦Í(¨¡-ÃT§LiteralÍ(§Í(¨¡1¤inita¨PropertyÍ(ªÍ(ÌÂÂÂMªIdentifierÍ(ªÍ(°¦params[¯ArrayExpressionÍ(²Í(Ì‘R°BinaryExpressionÍ(³Í(ËT§LiteralÍ(³Í(¿ªapp.media.¬'app.media.'¡+S°MemberExpressionÍ(ÂÍ(ËMªIdentifierÍ(ÂÍ(Æ¤toolMªIdentifierÍ(ÇÍ(Ë¤iconÂÂ¤inita¨PropertyÍ(ÎÍ(øÂÂÂT§LiteralÍ(ÎÍ(ÚªbundleName¬"bundleName"T§LiteralÍ(ÜÍ(øºcom.aitransformer.bowenapp¼"com.aitransformer.bowenapp"¤inita¨PropertyÍ(úÍ)ÂÂÂT§LiteralÍ(úÍ)ªmoduleName¬"moduleName"T§LiteralÍ)Í)¥entry§"entry"¤initÂ¥constQ¯ReturnStatementÍ)!Í)SQ¯AwaitExpressionÍ)(Í)RW®CallExpressionÍ).Í)RS°MemberExpressionÍ).Í)KMªIdentifierÍ).Í)D¶DesktopShortcutManagerMªIdentifierÍ)EÍ)K¦decodeÂÂ‘MªIdentifierÍ)LÍ)Q¥mediaÂÀQ¯ReturnStatementÍ)hÍ)yMªIdentifierÍ)oÍ)x©undefinedO°MethodDefinitionÍ)†Í*•ÃÂMªIdentifierÍ)“Í)™¦decode¦methodP²FunctionExpressionÍ)™Í*•ÀÂÂÃ‘MªIdentifierÍ)šÍ)Ÿ¥mediaN®BlockStatementÍ)¡Í*•“Y³VariableDeclarationÍ)¬Í)È‘Z²VariableDeclaratorÍ)²Í)ÇMªIdentifierÍ)²Í)¸¦bufferS°MemberExpressionÍ)»Í)ÇMªIdentifierÍ)»Í)À¥mediaMªIdentifierÍ)ÁÍ)Ç¦bufferÂÂ¥constY³VariableDeclarationÍ)ÒÍ*‘Z²VariableDeclaratorÍ)ØÍ*MªIdentifierÍ)ØÍ)ß§decoderW®CallExpressionÍ)âÍ*S°MemberExpressionÍ)âÍ)ùMªIdentifierÍ)âÍ)ç¥imageMªIdentifierÍ)èÍ)ù±createImageSourceÂÂ‘MªIdentifierÍ)úÍ* ¦bufferÂ¥constX¬TryStatementÍ*Í*N®BlockStatementÍ*Í*P‘Q¯ReturnStatementÍ*Í*EQ¯AwaitExpressionÍ*&Í*DW®CallExpressionÍ*,Í*DS°MemberExpressionÍ*,Í*BMªIdentifierÍ*,Í*3§decoderMªIdentifierÍ*4Í*B®createPixelMapÂÂÂÀN®BlockStatementÍ*bÍ*‘]³ExpressionStatementÍ*qÍ*ƒW®CallExpressionÍ*qÍ*‚S°MemberExpressionÍ*qÍ*€MªIdentifierÍ*qÍ*x§decoderMªIdentifierÍ*yÍ*€§releaseÂÂÂO°MethodDefinitionÍ*›Í,VÃÂMªIdentifierÍ*¨Í*³«loadAppIcon¦methodP²FunctionExpressionÍ*³Í,VÀÂÂÃ‘MªIdentifierÍ*´Í*·£ctxN®BlockStatementÍ*¹Í,V‘X¬TryStatementÍ*ÄÍ,ON®BlockStatementÍ*ÈÍ+Ì’Y³VariableDeclarationÍ*×Í+‘Z²VariableDeclaratorÍ*İÍ+€MªIdentifierÍ*İÍ*â¥mediaQ¯AwaitExpressionÍ*åÍ+€W®CallExpressionÍ*ëÍ+€S°MemberExpressionÍ*ëÍ+S°MemberExpressionÍ*ëÍ*şMªIdentifierÍ*ëÍ*î£ctxMªIdentifierÍ*ïÍ*ş¯resourceManagerÂÂMªIdentifierÍ*ÿÍ+¯getMediaContentÂÂ‘`°ObjectExpressionÍ+Í+•a¨PropertyÍ+Í+ÂÂÂT§LiteralÍ+Í+¢id¤"id"T§LiteralÍ+Í+Î  )¨16777257¤inita¨PropertyÍ+!Í+.ÂÂÂT§LiteralÍ+!Í+'¤type¦"type"T§LiteralÍ+)Í+.ÍN ¥20000¤inita¨PropertyÍ+0Í+:ÂÂÂMªIdentifierÍ+0Í+6¦params[¯ArrayExpressionÍ+8Í+:¤inita¨PropertyÍ+<Í+fÂÂÂT§LiteralÍ+<Í+HªbundleName¬"bundleName"T§LiteralÍ+JÍ+fºcom.aitransformer.bowenapp¼"com.aitransformer.bowenapp"¤inita¨PropertyÍ+hÍ+}ÂÂÂT§LiteralÍ+hÍ+tªmoduleName¬"moduleName"T§LiteralÍ+vÍ+}¥entry§"entry"¤initÂ¥constQ¯ReturnStatementÍ+Í+ÁQ¯AwaitExpressionÍ+–Í+ÀW®CallExpressionÍ+œÍ+ÀS°MemberExpressionÍ+œÍ+¹MªIdentifierÍ+œÍ+²¶DesktopShortcutManagerMªIdentifierÍ+³Í+¹¦decodeÂÂ‘MªIdentifierÍ+ºÍ+¿¥mediaÂb«CatchClauseÍ+ÖÍ,OMªIdentifierÍ+İÍ+Ş¡eN®BlockStatementÍ+àÍ,O’]³ExpressionStatementÍ+ïÍ,%W®CallExpressionÍ+ïÍ,$S°MemberExpressionÍ+ïÍ+üMªIdentifierÍ+ïÍ+ö§consoleMªIdentifierÍ+÷Í+ü¥errorÂÂ’T§LiteralÍ+ıÍ,±loadAppIcon error³'loadAppIcon error'W®CallExpressionÍ,Í,#S°MemberExpressionÍ,Í, MªIdentifierÍ,Í,¤JSONMªIdentifierÍ,Í, ©stringifyÂÂ‘MªIdentifierÍ,!Í,"¡eÂÂQ¯ReturnStatementÍ,3Í,DMªIdentifierÍ,:Í,C©undefinedÀO°MethodDefinitionÍ,²Í3ÃÂMªIdentifierÍ,¹Í,Ç®drawSquareIcon¦methodP²FunctionExpressionÍ,ÇÍ3ÀÂÂÂ’MªIdentifierÍ,ÈÍ,Î¦sourceMªIdentifierÍ,ĞÍ,Ô¤toolN®BlockStatementÍ,ÖÍ3‘X¬TryStatementÍ,áÍ3N®BlockStatementÍ,åÍ2•Y³VariableDeclarationÍ,ôÍ-(‘Z²VariableDeclaratorÍ,úÍ-'MªIdentifierÍ,úÍ,ş¤sizeS°MemberExpressionÍ-Í-'MªIdentifierÍ-Í-¶DesktopShortcutManagerMªIdentifierÍ-Í-'¯ICON_START_SIZEÂÂ¥constY³VariableDeclarationÍ-6Í-e‘Z²VariableDeclaratorÍ-<Í-dMªIdentifierÍ-<Í-B¦canvasc­NewExpressionÍ-EÍ-dMªIdentifierÍ-IÍ-X¯OffscreenCanvas’MªIdentifierÍ-YÍ-]¤sizeMªIdentifierÍ-_Í-c¤size¥constY³VariableDeclarationÍ-sÍ-»‘Z²VariableDeclaratorÍ-yÍ-ºMªIdentifierÍ-yÍ-|£c2dW®CallExpressionÍ-Í-ºS°MemberExpressionÍ-Í-MªIdentifierÍ-Í-…¦canvasMªIdentifierÍ-†Í-ªgetContextÂÂ’T§LiteralÍ-‘Í-•¢2d¤'2d'c­NewExpressionÍ-—Í-¹MªIdentifierÍ-›Í-³¸RenderingContextSettings‘T§LiteralÍ-´Í-¸Ã¤trueÂ¥constU«IfStatementÍ-ÉÍ2LR°BinaryExpressionÍ-ÍÍ-áMªIdentifierÍ-ÍÍ-Ó¦source£!==MªIdentifierÍ-ØÍ-á©undefinedN®BlockStatementÍ-ãÍ0+”Y³VariableDeclarationÍ-öÍ.‘Z²VariableDeclaratorÍ-üÍ.MªIdentifierÍ-üÍ. ¤infoW®CallExpressionÍ.Í.S°MemberExpressionÍ.Í.MªIdentifierÍ.Í.	¦sourceMªIdentifierÍ.
+Í.°getImageInfoSyncÂÂÂ¥constY³VariableDeclarationÍ./Í.M‘Z²VariableDeclaratorÍ.5Í.LMªIdentifierÍ.5Í.:¥widthS°MemberExpressionÍ.=Í.LS°MemberExpressionÍ.=Í.FMªIdentifierÍ.=Í.A¤infoMªIdentifierÍ.BÍ.F¤sizeÂÂMªIdentifierÍ.GÍ.L¥widthÂÂ¥constY³VariableDeclarationÍ._Í.‘Z²VariableDeclaratorÍ.eÍ.~MªIdentifierÍ.eÍ.k¦heightS°MemberExpressionÍ.nÍ.~S°MemberExpressionÍ.nÍ.wMªIdentifierÍ.nÍ.r¤infoMªIdentifierÍ.sÍ.w¤sizeÂÂMªIdentifierÍ.xÍ.~¦heightÂÂ¥constU«IfStatementÍ.‘Í0R±LogicalExpressionÍ.•Í.ÀR±LogicalExpressionÍ.•Í.¬R°BinaryExpressionÍ.•Í.MªIdentifierÍ.•Í.š¥width¡>T§LiteralÍ.Í. ¡0¢&&R°BinaryExpressionÍ.¢Í.¬MªIdentifierÍ.¢Í.¨¦height¡>T§LiteralÍ.«Í.¬ ¡0¢&&R°BinaryExpressionÍ.°Í.ÀMªIdentifierÍ.°Í.µ¥width£!==MªIdentifierÍ.ºÍ.À¦heightN®BlockStatementÍ.ÂÍ/³’Y³VariableDeclarationÍ/Í/-‘Z²VariableDeclaratorÍ/Í/,MªIdentifierÍ/Í/¤sideW®CallExpressionÍ/Í/,S°MemberExpressionÍ/Í/MªIdentifierÍ/Í/¤MathMªIdentifierÍ/Í/£minÂÂ’MªIdentifierÍ/Í/#¥widthMªIdentifierÍ/%Í/+¦heightÂ¥const]³ExpressionStatementÍ/CÍ/ W®CallExpressionÍ/CÍ/ŸS°MemberExpressionÍ/CÍ/PMªIdentifierÍ/CÍ/F£c2dMªIdentifierÍ/GÍ/P©drawImageÂÂ™MªIdentifierÍ/QÍ/W¦sourceR°BinaryExpressionÍ/YÍ/kR°BinaryExpressionÍ/ZÍ/fMªIdentifierÍ/ZÍ/_¥width¡-MªIdentifierÍ/bÍ/f¤side¡/T§LiteralÍ/jÍ/k¡2R°BinaryExpressionÍ/mÍ/€R°BinaryExpressionÍ/nÍ/{MªIdentifierÍ/nÍ/t¦height¡-MªIdentifierÍ/wÍ/{¤side¡/T§LiteralÍ/Í/€¡2MªIdentifierÍ/‚Í/†¤sideMªIdentifierÍ/ˆÍ/Œ¤sideT§LiteralÍ/Í/ ¡0T§LiteralÍ/‘Í/’ ¡0MªIdentifierÍ/”Í/˜¤sizeMªIdentifierÍ/šÍ/¤sizeÂN®BlockStatementÍ/ÊÍ0‘]³ExpressionStatementÍ/áÍ0	W®CallExpressionÍ/áÍ0S°MemberExpressionÍ/áÍ/îMªIdentifierÍ/áÍ/ä£c2dMªIdentifierÍ/åÍ/î©drawImageÂÂ•MªIdentifierÍ/ïÍ/õ¦sourceT§LiteralÍ/÷Í/ø ¡0T§LiteralÍ/úÍ/û ¡0MªIdentifierÍ/ıÍ0¤sizeMªIdentifierÍ0Í0¤sizeÂN®BlockStatementÍ0>Í2L˜]³ExpressionStatementÍ0QÍ0^´AssignmentExpressionÍ0QÍ0Œ¡=S°MemberExpressionÍ0QÍ0^MªIdentifierÍ0QÍ0T£c2dMªIdentifierÍ0UÍ0^©fillStyleÂÂW®CallExpressionÍ0aÍ0ŒS°MemberExpressionÍ0aÍ0MªIdentifierÍ0aÍ0w¶DesktopShortcutManagerMªIdentifierÍ0xÍ0©iconColorÂÂ‘S°MemberExpressionÍ0‚Í0‹MªIdentifierÍ0‚Í0†¤toolMªIdentifierÍ0‡Í0‹¤nameÂÂÂ]³ExpressionStatementÍ0ŸÍ0¾W®CallExpressionÍ0ŸÍ0½S°MemberExpressionÍ0ŸÍ0«MªIdentifierÍ0ŸÍ0¢£c2dMªIdentifierÍ0£Í0«¨fillRectÂÂ”T§LiteralÍ0¬Í0­ ¡0T§LiteralÍ0¯Í0° ¡0MªIdentifierÍ0²Í0¶¤sizeMªIdentifierÍ0¸Í0¼¤sizeÂ]³ExpressionStatementÍ0ĞÍ0ê^´AssignmentExpressionÍ0ĞÍ0é¡=S°MemberExpressionÍ0ĞÍ0İMªIdentifierÍ0ĞÍ0Ó£c2dMªIdentifierÍ0ÔÍ0İ©fillStyleÂÂT§LiteralÍ0àÍ0é§#FFFFFF©'#FFFFFF']³ExpressionStatementÍ0üÍ1F^´AssignmentExpressionÍ0üÍ1E¡=S°MemberExpressionÍ0üÍ1MªIdentifierÍ0üÍ0ÿ£c2dMªIdentifierÍ1 Í1¤fontÂÂR°BinaryExpressionÍ1Í1ER°BinaryExpressionÍ1Í13T§LiteralÍ1Í1¥bold §'bold '¡+W®CallExpressionÍ1Í13S°MemberExpressionÍ1Í11W®CallExpressionÍ1Í1(S°MemberExpressionÍ1Í1MªIdentifierÍ1Í1¤MathMªIdentifierÍ1Í1¥floorÂÂ‘R°BinaryExpressionÍ1Í1'MªIdentifierÍ1Í1 ¤size¡*T§LiteralÍ1#Í1'Ë?ÚáG®zá¤0.42ÂMªIdentifierÍ1)Í11¨toStringÂÂÂ¡+T§LiteralÍ16Í1E­px sans-serif¯'px sans-serif']³ExpressionStatementÍ1XÍ1q^´AssignmentExpressionÍ1XÍ1p¡=S°MemberExpressionÍ1XÍ1eMªIdentifierÍ1XÍ1[£c2dMªIdentifierÍ1\Í1e©textAlignÂÂT§LiteralÍ1hÍ1p¦center¨'center']³ExpressionStatementÍ1ƒÍ1Ÿ^´AssignmentExpressionÍ1ƒÍ1¡=S°MemberExpressionÍ1ƒÍ1“MªIdentifierÍ1ƒÍ1†£c2dMªIdentifierÍ1‡Í1“¬textBaselineÂÂT§LiteralÍ1–Í1¦middle¨'middle'Y³VariableDeclarationÍ1±Í2 ‘Z²VariableDeclaratorÍ1·Í1ÿMªIdentifierÍ1·Í1¿¨initialsUµConditionalExpressionÍ1ÂÍ1ÿR°BinaryExpressionÍ1ÂÍ1×S°MemberExpressionÍ1ÂÍ1ÒS°MemberExpressionÍ1ÂÍ1ËMªIdentifierÍ1ÂÍ1Æ¤toolMªIdentifierÍ1ÇÍ1Ë¤nameÂÂMªIdentifierÍ1ÌÍ1Ò¦lengthÂÂ¢<=T§LiteralÍ1ÖÍ1×¡2S°MemberExpressionÍ1ÚÍ1ãMªIdentifierÍ1ÚÍ1Ş¤toolMªIdentifierÍ1ßÍ1ã¤nameÂÂW®CallExpressionÍ1æÍ1ÿS°MemberExpressionÍ1æÍ1ùS°MemberExpressionÍ1æÍ1ïMªIdentifierÍ1æÍ1ê¤toolMªIdentifierÍ1ëÍ1ï¤nameÂÂMªIdentifierÍ1ğÍ1ù©substringÂÂ’T§LiteralÍ1úÍ1û ¡0T§LiteralÍ1ıÍ1ş¡2Â¥const]³ExpressionStatementÍ2Í2=W®CallExpressionÍ2Í2<S°MemberExpressionÍ2Í2MªIdentifierÍ2Í2£c2dMªIdentifierÍ2Í2¨fillTextÂÂ“MªIdentifierÍ2Í2'¨initialsR°BinaryExpressionÍ2)Í21MªIdentifierÍ2)Í2-¤size¡/T§LiteralÍ20Í21¡2R°BinaryExpressionÍ23Í2;MªIdentifierÍ23Í27¤size¡/T§LiteralÍ2:Í2;¡2ÂQ¯ReturnStatementÍ2ZÍ2ƒW®CallExpressionÍ2aÍ2‚S°MemberExpressionÍ2aÍ2pMªIdentifierÍ2aÍ2d£c2dMªIdentifierÍ2eÍ2p«getPixelMapÂÂ”T§LiteralÍ2qÍ2r ¡0T§LiteralÍ2tÍ2u ¡0MªIdentifierÍ2wÍ2{¤sizeMªIdentifierÍ2}Í2¤sizeÂb«CatchClauseÍ2˜Í3MªIdentifierÍ2ŸÍ2 ¡eN®BlockStatementÍ2¢Í3’]³ExpressionStatementÍ2±Í2êW®CallExpressionÍ2±Í2éS°MemberExpressionÍ2±Í2¾MªIdentifierÍ2±Í2¸§consoleMªIdentifierÍ2¹Í2¾¥errorÂÂ’T§LiteralÍ2¿Í2Õ´drawSquareIcon error¶'drawSquareIcon error'W®CallExpressionÍ2×Í2èS°MemberExpressionÍ2×Í2åMªIdentifierÍ2×Í2Û¤JSONMªIdentifierÍ2ÜÍ2å©stringifyÂÂ‘MªIdentifierÍ2æÍ2ç¡eÂÂQ¯ReturnStatementÍ2øÍ3	MªIdentifierÍ2ÿÍ3©undefinedÀO°MethodDefinitionÍ3GÍ7=ÃÂMªIdentifierÍ3TÍ3]©encodePng¦methodP²FunctionExpressionÍ3]Í7=ÀÂÂÃ‘MªIdentifierÍ3^Í3f¨pixelMapN®BlockStatementÍ3hÍ7=’Y³VariableDeclarationÍ3sÍ3œ‘Z²VariableDeclaratorÍ3yÍ3›MªIdentifierÍ3yÍ3¦packerW®CallExpressionÍ3‚Í3›S°MemberExpressionÍ3‚Í3™MªIdentifierÍ3‚Í3‡¥imageMªIdentifierÍ3ˆÍ3™±createImagePackerÂÂÂ¥constX¬TryStatementÍ3¦Í76N®BlockStatementÍ3ªÍ6ù•Y³VariableDeclarationÍ3¹Í3î‘Z²VariableDeclaratorÍ3¿Í3íMªIdentifierÍ3¿Í3Å¦option`°ObjectExpressionÍ3ÈÍ3í’a¨PropertyÍ3ÊÍ3İÂÂÂMªIdentifierÍ3ÊÍ3Ğ¦formatT§LiteralÍ3ÒÍ3İ©image/png«'image/png'¤inita¨PropertyÍ3ßÍ3ëÂÂÂMªIdentifierÍ3ßÍ3æ§qualityT§LiteralÍ3èÍ3ëÌd£100¤init¥constY³VariableDeclarationÍ3üÍ43‘Z²VariableDeclaratorÍ4 Í42MªIdentifierÍ4 Í4¦bufferQ¯AwaitExpressionÍ4	Í42W®CallExpressionÍ4Í42S°MemberExpressionÍ4Í4 MªIdentifierÍ4Í4¦packerMªIdentifierÍ4Í4 ªpackToDataÂÂ’MªIdentifierÍ4!Í4)¨pixelMapMªIdentifierÍ4+Í41¦optionÂ£letY³VariableDeclarationÍ4AÍ4z‘Z²VariableDeclaratorÍ4EÍ4yMªIdentifierÍ4EÍ4P«currentSizeS°MemberExpressionÍ4SÍ4yMªIdentifierÍ4SÍ4i¶DesktopShortcutManagerMªIdentifierÍ4jÍ4y¯ICON_START_SIZEÂÂ£letÔrf•¤type¥start£end¤test¤body®WhileStatementÍ4ˆÍ6ÒR±LogicalExpressionÍ4Í5R°BinaryExpressionÍ4Í4ÈS°MemberExpressionÍ4Í4 MªIdentifierÍ4Í4•¦bufferMªIdentifierÍ4–Í4 ªbyteLengthÂÂ¡>S°MemberExpressionÍ4£Í4ÈMªIdentifierÍ4£Í4¹¶DesktopShortcutManagerMªIdentifierÍ4ºÍ4È®ICON_MAX_BYTESÂÂ¢&&R°BinaryExpressionÍ4İÍ5MªIdentifierÍ4İÍ4è«currentSize¡>S°MemberExpressionÍ4ëÍ5MªIdentifierÍ4ëÍ5¶DesktopShortcutManagerMªIdentifierÍ5Í5­ICON_MIN_SIZEÂÂN®BlockStatementÍ5Í6Ò’X¬TryStatementÍ5$Í6~N®BlockStatementÍ5(Í5â“Y³VariableDeclarationÍ5?Í5R‘Z²VariableDeclaratorÍ5EÍ5QMªIdentifierÍ5EÍ5J¥ratioT§LiteralÍ5MÍ5QË?è      ¤0.75¥const]³ExpressionStatementÍ5hÍ5‹Q¯AwaitExpressionÍ5hÍ5ŠW®CallExpressionÍ5nÍ5ŠS°MemberExpressionÍ5nÍ5|MªIdentifierÍ5nÍ5v¨pixelMapMªIdentifierÍ5wÍ5|¥scaleÂÂ’MªIdentifierÍ5}Í5‚¥ratioMªIdentifierÍ5„Í5‰¥ratioÂ]³ExpressionStatementÍ5¡Í5Ï^´AssignmentExpressionÍ5¡Í5Î¡=MªIdentifierÍ5¡Í5¬«currentSizeW®CallExpressionÍ5¯Í5ÎS°MemberExpressionÍ5¯Í5¹MªIdentifierÍ5¯Í5³¤MathMªIdentifierÍ5´Í5¹¥floorÂÂ‘R°BinaryExpressionÍ5ºÍ5ÍMªIdentifierÍ5ºÍ5Å«currentSize¡*MªIdentifierÍ5ÈÍ5Í¥ratioÂb«CatchClauseÍ5ôÍ6~MªIdentifierÍ5ûÍ5ü¡eN®BlockStatementÍ5şÍ6~’]³ExpressionStatementÍ6Í6OW®CallExpressionÍ6Í6NS°MemberExpressionÍ6Í6"MªIdentifierÍ6Í6§consoleMªIdentifierÍ6Í6"¥errorÂÂ’T§LiteralÍ6#Í6:µencodePng scale error·'encodePng scale error'W®CallExpressionÍ6<Í6MS°MemberExpressionÍ6<Í6JMªIdentifierÍ6<Í6@¤JSONMªIdentifierÍ6AÍ6J©stringifyÂÂ‘MªIdentifierÍ6KÍ6L¡eÂÂ_®BreakStatementÍ6eÍ6kÀÀ]³ExpressionStatementÍ6Í6Ã^´AssignmentExpressionÍ6Í6Â¡=MªIdentifierÍ6Í6–¦bufferQ¯AwaitExpressionÍ6™Í6ÂW®CallExpressionÍ6ŸÍ6ÂS°MemberExpressionÍ6ŸÍ6°MªIdentifierÍ6ŸÍ6¥¦packerMªIdentifierÍ6¦Í6°ªpackToDataÂÂ’MªIdentifierÍ6±Í6¹¨pixelMapMªIdentifierÍ6»Í6Á¦optionÂQ¯ReturnStatementÍ6àÍ6îMªIdentifierÍ6çÍ6í¦bufferÀN®BlockStatementÍ7Í76‘]³ExpressionStatementÍ7Í7+W®CallExpressionÍ7Í7*S°MemberExpressionÍ7Í7(MªIdentifierÍ7Í7 ¦packerMªIdentifierÍ7!Í7(§releaseÂÂÂO°MethodDefinitionÍ7CÍ8ÃÂMªIdentifierÍ7JÍ7S©iconColor¦methodP²FunctionExpressionÍ7SÍ8ÀÂÂÂ‘MªIdentifierÍ7TÍ7X¤nameN®BlockStatementÍ7ZÍ8”Y³VariableDeclarationÍ7eÍ7Í‘Z²VariableDeclaratorÍ7kÍ7ÌMªIdentifierÍ7kÍ7q¦colors[¯ArrayExpressionÍ7tÍ7Ì˜T§LiteralÍ7uÍ7~§#3B82F6©'#3B82F6'T§LiteralÍ7€Í7‰§#059669©'#059669'T§LiteralÍ7‹Í7”§#EA580C©'#EA580C'T§LiteralÍ7–Í7Ÿ§#7C3AED©'#7C3AED'T§LiteralÍ7¡Í7ª§#0891B2©'#0891B2'T§LiteralÍ7¬Í7µ§#E11D48©'#E11D48'T§LiteralÍ7·Í7À§#6366F1©'#6366F1'T§LiteralÍ7ÂÍ7Ë§#EC4899©'#EC4899'¥constY³VariableDeclarationÍ7×Í7ä‘Z²VariableDeclaratorÍ7ÛÍ7ãMªIdentifierÍ7ÛÍ7ß¤hashT§LiteralÍ7âÍ7ã ¡0£let\¬ForStatementÍ7îÍ8_Y³VariableDeclarationÍ7óÍ7ü‘Z²VariableDeclaratorÍ7÷Í7üMªIdentifierÍ7÷Í7ø¡iT§LiteralÍ7ûÍ7ü ¡0£letR°BinaryExpressionÍ7şÍ8MªIdentifierÍ7şÍ7ÿ¡i¡<S°MemberExpressionÍ8Í8MªIdentifierÍ8Í8¤nameMªIdentifierÍ8Í8¦lengthÂÂV°UpdateExpressionÍ8Í8¢++ÂMªIdentifierÍ8Í8¡iN®BlockStatementÍ8Í8_‘]³ExpressionStatementÍ8#Í8T^´AssignmentExpressionÍ8#Í8S¡=MªIdentifierÍ8#Í8'¤hashR°BinaryExpressionÍ8*Í8SW®CallExpressionÍ8*Í8<S°MemberExpressionÍ8*Í89MªIdentifierÍ8*Í8.¤nameMªIdentifierÍ8/Í89ªcharCodeAtÂÂ‘MªIdentifierÍ8:Í8;¡iÂ¡+R°BinaryExpressionÍ8@Í8RR°BinaryExpressionÍ8AÍ8JMªIdentifierÍ8AÍ8E¤hash¢<<T§LiteralÍ8IÍ8J¡5¡-MªIdentifierÍ8NÍ8R¤hashQ¯ReturnStatementÍ8iÍ8—S°MemberExpressionÍ8pÍ8–MªIdentifierÍ8pÍ8v¦colorsR°BinaryExpressionÍ8wÍ8•W®CallExpressionÍ8wÍ8…S°MemberExpressionÍ8wÍ8MªIdentifierÍ8wÍ8{¤MathMªIdentifierÍ8|Í8£absÂÂ‘MªIdentifierÍ8€Í8„¤hashÂ¡%S°MemberExpressionÍ8ˆÍ8•MªIdentifierÍ8ˆÍ8¦colorsMªIdentifierÍ8Í8•¦lengthÂÂÃÂO°MethodDefinitionÍ8¤Í:„ÃÂMªIdentifierÍ8«Í8·¬safeFileName¦methodP²FunctionExpressionÍ8·Í:„ÀÂÂÂ‘MªIdentifierÍ8¸Í8º¢idN®BlockStatementÍ8¼Í:„“Y³VariableDeclarationÍ8ÇÍ8×‘Z²VariableDeclaratorÍ8ËÍ8ÖMªIdentifierÍ8ËÍ8Ñ¦resultT§LiteralÍ8ÔÍ8Ö ¢''£let\¬ForStatementÍ8áÍ:HY³VariableDeclarationÍ8æÍ8ï‘Z²VariableDeclaratorÍ8êÍ8ïMªIdentifierÍ8êÍ8ë¡iT§LiteralÍ8îÍ8ï ¡0£letR±LogicalExpressionÍ8ñÍ9R°BinaryExpressionÍ8ñÍ8şMªIdentifierÍ8ñÍ8ò¡i¡<S°MemberExpressionÍ8õÍ8şMªIdentifierÍ8õÍ8÷¢idMªIdentifierÍ8øÍ8ş¦lengthÂÂ¢&&R°BinaryExpressionÍ9Í9S°MemberExpressionÍ9Í9MªIdentifierÍ9Í9¦resultMªIdentifierÍ9	Í9¦lengthÂÂ¡<T§LiteralÍ9Í9(¢40V°UpdateExpressionÍ9Í9¢++ÂMªIdentifierÍ9Í9¡iN®BlockStatementÍ9Í:H•Y³VariableDeclarationÍ9*Í9H‘Z²VariableDeclaratorÍ90Í9GMªIdentifierÍ90Í94¤codeW®CallExpressionÍ97Í9GS°MemberExpressionÍ97Í9DMªIdentifierÍ97Í99¢idMªIdentifierÍ9:Í9DªcharCodeAtÂÂ‘MªIdentifierÍ9EÍ9F¡iÂ¥constY³VariableDeclarationÍ9VÍ9€‘Z²VariableDeclaratorÍ9\Í9MªIdentifierÍ9\Í9d¨isNumberR±LogicalExpressionÍ9gÍ9R°BinaryExpressionÍ9gÍ9qMªIdentifierÍ9gÍ9k¤code¢>=T§LiteralÍ9oÍ9q0¢48¢&&R°BinaryExpressionÍ9uÍ9MªIdentifierÍ9uÍ9y¤code¢<=T§LiteralÍ9}Í99¢57¥constY³VariableDeclarationÍ9Í9·‘Z²VariableDeclaratorÍ9”Í9¶MªIdentifierÍ9”Í9›§isUpperR±LogicalExpressionÍ9Í9¶R°BinaryExpressionÍ9Í9¨MªIdentifierÍ9Í9¢¤code¢>=T§LiteralÍ9¦Í9¨ÌA¢65¢&&R°BinaryExpressionÍ9¬Í9¶MªIdentifierÍ9¬Í9°¤code¢<=T§LiteralÍ9´Í9¶ÌZ¢90¥constY³VariableDeclarationÍ9ÅÍ9ï‘Z²VariableDeclaratorÍ9ËÍ9îMªIdentifierÍ9ËÍ9Ò§isLowerR±LogicalExpressionÍ9ÕÍ9îR°BinaryExpressionÍ9ÕÍ9ßMªIdentifierÍ9ÕÍ9Ù¤code¢>=T§LiteralÍ9İÍ9ßÌa¢97¢&&R°BinaryExpressionÍ9ãÍ9îMªIdentifierÍ9ãÍ9ç¤code¢<=T§LiteralÍ9ëÍ9îÌz£122¥const]³ExpressionStatementÍ9ıÍ:=^´AssignmentExpressionÍ9ıÍ:<¢+=MªIdentifierÍ9ıÍ:¦resultUµConditionalExpressionÍ:Í:<R±LogicalExpressionÍ:Í:&R±LogicalExpressionÍ:Í:MªIdentifierÍ:Í:¨isNumber¢||MªIdentifierÍ:Í:§isUpper¢||MªIdentifierÍ:Í:&§isLowerW®CallExpressionÍ:*Í:6S°MemberExpressionÍ:*Í:3MªIdentifierÍ:*Í:,¢idMªIdentifierÍ:-Í:3¦charAtÂÂ‘MªIdentifierÍ:4Í:5¡iÂT§LiteralÍ:9Í:<¡_£'_'Q¯ReturnStatementÍ:RÍ:}UµConditionalExpressionÍ:YÍ:|R°BinaryExpressionÍ:YÍ:fMªIdentifierÍ:YÍ:_¦result£===T§LiteralÍ:dÍ:f ¢''T§LiteralÍ:iÍ:s¨shortcutª'shortcut'MªIdentifierÍ:vÍ:|¦resultO°MethodDefinitionÍ:ŠÍ;çÃÂMªIdentifierÍ:‘Í:š©ensureDir¦methodP²FunctionExpressionÍ:šÍ;çÀÂÂÂ‘MªIdentifierÍ:›Í:£dirN®BlockStatementÍ: Í;ç‘X¬TryStatementÍ:«Í;àN®BlockStatementÍ:¯Í;c“U«IfStatementÍ:¾Í;W®CallExpressionÍ:ÂÍ:èS°MemberExpressionÍ:ÂÍ:ãMªIdentifierÍ:ÂÍ:Ø¶DesktopShortcutManagerMªIdentifierÍ:ÙÍ:ãªfileExistsÂÂ‘MªIdentifierÍ:äÍ:ç£dirÂN®BlockStatementÍ:êÍ;‘Q¯ReturnStatementÍ:ıÍ;	T§LiteralÍ;Í;Ã¤trueÀ]³ExpressionStatementÍ;&Í;>W®CallExpressionÍ;&Í;=S°MemberExpressionÍ;&Í;2MªIdentifierÍ;&Í;(¢fsMªIdentifierÍ;)Í;2©mkdirSyncÂÂ’MªIdentifierÍ;3Í;6£dirT§LiteralÍ;8Í;<Ã¤trueÂQ¯ReturnStatementÍ;LÍ;XT§LiteralÍ;SÍ;WÃ¤trueb«CatchClauseÍ;mÍ;àMªIdentifierÍ;tÍ;u¡eN®BlockStatementÍ;wÍ;à’]³ExpressionStatementÍ;†Í;ºW®CallExpressionÍ;†Í;¹S°MemberExpressionÍ;†Í;“MªIdentifierÍ;†Í;§consoleMªIdentifierÍ;Í;“¥errorÂÂ’T§LiteralÍ;”Í;¥¯ensureDir error±'ensureDir error'W®CallExpressionÍ;§Í;¸S°MemberExpressionÍ;§Í;µMªIdentifierÍ;§Í;«¤JSONMªIdentifierÍ;¬Í;µ©stringifyÂÂ‘MªIdentifierÍ;¶Í;·¡eÂÂQ¯ReturnStatementÍ;ÈÍ;ÕT§LiteralÍ;ÏÍ;ÔÂ¥falseÀO°MethodDefinitionÍ;íÍ<‹ÃÂMªIdentifierÍ;ôÍ;şªfileExists¦methodP²FunctionExpressionÍ;şÍ<‹ÀÂÂÂ‘MªIdentifierÍ;ÿÍ<¤pathN®BlockStatementÍ<Í<‹‘X¬TryStatementÍ<Í<„N®BlockStatementÍ<Í<I‘Q¯ReturnStatementÍ<#Í<>W®CallExpressionÍ<*Í<=S°MemberExpressionÍ<*Í<7MªIdentifierÍ<*Í<,¢fsMªIdentifierÍ<-Í<7ªaccessSyncÂÂ‘MªIdentifierÍ<8Í<<¤pathÂb«CatchClauseÍ<SÍ<„MªIdentifierÍ<ZÍ<[¡eN®BlockStatementÍ<]Í<„‘Q¯ReturnStatementÍ<lÍ<yT§LiteralÍ<sÍ<xÂ¥falseÀO°MethodDefinitionÍ<‘Í>ÃÂMªIdentifierÍ<˜Í<¡©writeFile¦methodP²FunctionExpressionÍ<¡Í>ÀÂÂÂ’MªIdentifierÍ<¢Í<¦¤pathMªIdentifierÍ<¨Í<¬¤dataN®BlockStatementÍ<®Í>“U«IfStatementÍ<¹Í=W®CallExpressionÍ<½Í<äS°MemberExpressionÍ<½Í<ŞMªIdentifierÍ<½Í<Ó¶DesktopShortcutManagerMªIdentifierÍ<ÔÍ<ŞªfileExistsÂÂ‘MªIdentifierÍ<ßÍ<ã¤pathÂN®BlockStatementÍ<æÍ=‘]³ExpressionStatementÍ<õÍ=	W®CallExpressionÍ<õÍ=S°MemberExpressionÍ<õÍ=MªIdentifierÍ<õÍ<÷¢fsMªIdentifierÍ<øÍ=ªunlinkSyncÂÂ‘MªIdentifierÍ=Í=¤pathÂÀY³VariableDeclarationÍ=Í=~‘Z²VariableDeclaratorÍ=$Í=}MªIdentifierÍ=$Í=(¤fileW®CallExpressionÍ=+Í=}S°MemberExpressionÍ=+Í=6MªIdentifierÍ=+Í=-¢fsMªIdentifierÍ=.Í=6¨openSyncÂÂ’MªIdentifierÍ=7Í=;¤pathR°BinaryExpressionÍ==Í=|R°BinaryExpressionÍ==Í=hS°MemberExpressionÍ==Í=SS°MemberExpressionÍ==Í=HMªIdentifierÍ==Í=?¢fsMªIdentifierÍ=@Í=H¨OpenModeÂÂMªIdentifierÍ=IÍ=SªREAD_WRITEÂÂ¡|S°MemberExpressionÍ=VÍ=hS°MemberExpressionÍ=VÍ=aMªIdentifierÍ=VÍ=X¢fsMªIdentifierÍ=YÍ=a¨OpenModeÂÂMªIdentifierÍ=bÍ=h¦CREATEÂÂ¡|S°MemberExpressionÍ=kÍ=|S°MemberExpressionÍ=kÍ=vMªIdentifierÍ=kÍ=m¢fsMªIdentifierÍ=nÍ=v¨OpenModeÂÂMªIdentifierÍ=wÍ=|¥TRUNCÂÂÂ¥constX¬TryStatementÍ=ˆÍ>N®BlockStatementÍ=ŒÍ=Â‘]³ExpressionStatementÍ=›Í=·W®CallExpressionÍ=›Í=¶S°MemberExpressionÍ=›Í=§MªIdentifierÍ=›Í=¢fsMªIdentifierÍ=Í=§©writeSyncÂÂ’S°MemberExpressionÍ=¨Í=¯MªIdentifierÍ=¨Í=¬¤fileMªIdentifierÍ=­Í=¯¢fdÂÂMªIdentifierÍ=±Í=µ¤dataÂÀN®BlockStatementÍ=ÔÍ>‘]³ExpressionStatementÍ=ãÍ=öW®CallExpressionÍ=ãÍ=õS°MemberExpressionÍ=ãÍ=ïMªIdentifierÍ=ãÍ=å¢fsMªIdentifierÍ=æÍ=ï©closeSyncÂÂ‘MªIdentifierÍ=ğÍ=ô¤fileÂO°MethodDefinitionÍ>EÍ@úÃÂMªIdentifierÍ>LÍ>U©readCache¦methodP²FunctionExpressionÍ>UÍ@úÀÂÂÂ‘MªIdentifierÍ>VÍ>Y£ctxN®BlockStatementÍ>[Í@ú‘X¬TryStatementÍ>fÍ@óN®BlockStatementÍ>jÍ@q—Y³VariableDeclarationÍ>yÍ>×‘Z²VariableDeclaratorÍ>Í>ÖMªIdentifierÍ>Í>„¥prefsW®CallExpressionÍ>‡Í>ÖS°MemberExpressionÍ>‡Í>¥MªIdentifierÍ>‡Í>’«preferencesMªIdentifierÍ>“Í>¥²getPreferencesSyncÂÂ’MªIdentifierÍ>¦Í>©£ctx`°ObjectExpressionÍ>«Í>Õ‘a¨PropertyÍ>­Í>ÓÂÂÂMªIdentifierÍ>­Í>±¤nameS°MemberExpressionÍ>³Í>ÓMªIdentifierÍ>³Í>É¶DesktopShortcutManagerMªIdentifierÍ>ÊÍ>Ó©PREF_NAMEÂÂ¤initÂ¥constY³VariableDeclarationÍ>åÍ?+‘Z²VariableDeclaratorÍ>ëÍ?*MªIdentifierÍ>ëÍ>ñ¦storedW®CallExpressionÍ>ôÍ?*S°MemberExpressionÍ>ôÍ?MªIdentifierÍ>ôÍ>ù¥prefsMªIdentifierÍ>úÍ?§getSyncÂÂ’S°MemberExpressionÍ?Í?#MªIdentifierÍ?Í?¶DesktopShortcutManagerMªIdentifierÍ?Í?#ªPINNED_KEYÂÂT§LiteralÍ?%Í?)¢[]¤'[]'Â¥constU«IfStatementÍ?9Í?‹R±LogicalExpressionÍ?=Í?]R°BinaryExpressionÍ?=Í?JMªIdentifierÍ?=Í?C¦stored£===T§LiteralÍ?HÍ?J ¢''¢||R°BinaryExpressionÍ?NÍ?]MªIdentifierÍ?NÍ?T¦stored£===T§LiteralÍ?YÍ?]¢[]¤'[]'N®BlockStatementÍ?_Í?‹‘Q¯ReturnStatementÍ?rÍ?|[¯ArrayExpressionÍ?yÍ?{ÀY³VariableDeclarationÍ?™Í?»‘Z²VariableDeclaratorÍ?ŸÍ?ºMªIdentifierÍ?ŸÍ?¥¦parsedW®CallExpressionÍ?¨Í?ºS°MemberExpressionÍ?¨Í?²MªIdentifierÍ?¨Í?¬¤JSONMªIdentifierÍ?­Í?²¥parseÂÂ‘MªIdentifierÍ?³Í?¹¦storedÂ¥constY³VariableDeclarationÍ?ÉÍ?Û‘Z²VariableDeclaratorÍ?ÏÍ?ÚMªIdentifierÍ?ÏÍ?Õ¦result[¯ArrayExpressionÍ?ØÍ?Ú¥const\¬ForStatementÍ?éÍ@JY³VariableDeclarationÍ?îÍ?÷‘Z²VariableDeclaratorÍ?òÍ?÷MªIdentifierÍ?òÍ?ó¡iT§LiteralÍ?öÍ?÷ ¡0£letR°BinaryExpressionÍ?ùÍ@
+MªIdentifierÍ?ùÍ?ú¡i¡<S°MemberExpressionÍ?ıÍ@
+MªIdentifierÍ?ıÍ@¦parsedMªIdentifierÍ@Í@
+¦lengthÂÂV°UpdateExpressionÍ@Í@¢++ÂMªIdentifierÍ@Í@¡iN®BlockStatementÍ@Í@J‘]³ExpressionStatementÍ@$Í@;W®CallExpressionÍ@$Í@:S°MemberExpressionÍ@$Í@/MªIdentifierÍ@$Í@*¦resultMªIdentifierÍ@+Í@/¤pushÂÂ‘S°MemberExpressionÍ@0Í@9MªIdentifierÍ@0Í@6¦parsedMªIdentifierÍ@7Í@8¡iÃÂÂQ¯ReturnStatementÍ@XÍ@fMªIdentifierÍ@_Í@e¦resultb«CatchClauseÍ@{Í@óMªIdentifierÍ@‚Í@ƒ¡eN®BlockStatementÍ@…Í@ó’]³ExpressionStatementÍ@”Í@ĞW®CallExpressionÍ@”Í@ÏS°MemberExpressionÍ@”Í@¡MªIdentifierÍ@”Í@›§consoleMªIdentifierÍ@œÍ@¡¥errorÂÂ’T§LiteralÍ@¢Í@»·read pinned cache error¹'read pinned cache error'W®CallExpressionÍ@½Í@ÎS°MemberExpressionÍ@½Í@ËMªIdentifierÍ@½Í@Á¤JSONMªIdentifierÍ@ÂÍ@Ë©stringifyÂÂ‘MªIdentifierÍ@ÌÍ@Í¡eÂÂQ¯ReturnStatementÍ@ŞÍ@è[¯ArrayExpressionÍ@åÍ@çÀO°MethodDefinitionÍA ÍB‹ÃÂMªIdentifierÍAÍAªwriteCache¦methodP²FunctionExpressionÍAÍB‹ÀÂÂÂ’MªIdentifierÍAÍA£ctxMªIdentifierÍAÍA¤listN®BlockStatementÍAÍB‹‘X¬TryStatementÍA(ÍB„N®BlockStatementÍA,ÍB“Y³VariableDeclarationÍA;ÍA™‘Z²VariableDeclaratorÍAAÍA˜MªIdentifierÍAAÍAF¥prefsW®CallExpressionÍAIÍA˜S°MemberExpressionÍAIÍAgMªIdentifierÍAIÍAT«preferencesMªIdentifierÍAUÍAg²getPreferencesSyncÂÂ’MªIdentifierÍAhÍAk£ctx`°ObjectExpressionÍAmÍA—‘a¨PropertyÍAoÍA•ÂÂÂMªIdentifierÍAoÍAs¤nameS°MemberExpressionÍAuÍA•MªIdentifierÍAuÍA‹¶DesktopShortcutManagerMªIdentifierÍAŒÍA•©PREF_NAMEÂÂ¤initÂ¥const]³ExpressionStatementÍA§ÍAîW®CallExpressionÍA§ÍAíS°MemberExpressionÍA§ÍA´MªIdentifierÍA§ÍA¬¥prefsMªIdentifierÍA­ÍA´§putSyncÂÂ’S°MemberExpressionÍAµÍAÖMªIdentifierÍAµÍAË¶DesktopShortcutManagerMªIdentifierÍAÌÍAÖªPINNED_KEYÂÂW®CallExpressionÍAØÍAìS°MemberExpressionÍAØÍAæMªIdentifierÍAØÍAÜ¤JSONMªIdentifierÍAİÍAæ©stringifyÂÂ‘MªIdentifierÍAçÍAë¤listÂÂ]³ExpressionStatementÍAüÍBW®CallExpressionÍAüÍBS°MemberExpressionÍAüÍBMªIdentifierÍAüÍB¥prefsMªIdentifierÍBÍB©flushSyncÂÂÂb«CatchClauseÍB#ÍB„MªIdentifierÍB*ÍB+¡eN®BlockStatementÍB-ÍB„‘]³ExpressionStatementÍB<ÍByW®CallExpressionÍB<ÍBxS°MemberExpressionÍB<ÍBIMªIdentifierÍB<ÍBC§consoleMªIdentifierÍBDÍBI¥errorÂÂ’T§LiteralÍBJÍBd¸write pinned cache errorº'write pinned cache error'W®CallExpressionÍBfÍBwS°MemberExpressionÍBfÍBtMªIdentifierÍBfÍBj¤JSONMªIdentifierÍBkÍBt©stringifyÂÂ‘MªIdentifierÍBuÍBv¡eÂÂÀÀ•Ôrg•¤type¥start£endªspecifiers¦source±ImportDeclaration *‘Ôrh”¤type¥start£end¥local¶ImportDefaultSpecifierMªIdentifierªdeviceInfoT§Literal)°@ohos.deviceInfo²"@ohos.deviceInfo"g±ImportDeclaration,Ì|‘h¶ImportDefaultSpecifier3ÌEMªIdentifier3ÌE²productViewManagerT§LiteralÌKÌ{Ù.@hms.core.appgalleryservice.productViewManagerÙ0"@hms.core.appgalleryservice.productViewManager"g±ImportDeclarationÌ~Ì©‘h¶ImportDefaultSpecifierÌ…ÌŠMªIdentifierÌ…ÌŠ¥imageT§LiteralÌÌ¨¶@ohos.multimedia.image¸"@ohos.multimedia.image"g±ImportDeclarationÌ«ÌÊ‘h¶ImportDefaultSpecifierÌ²Ì´MªIdentifierÌ²Ì´¢fsT§LiteralÌºÌÉ­@ohos.file.fs¯"@ohos.file.fs"g±ImportDeclarationÌÌÌı‘h¶ImportDefaultSpecifierÌÓÌŞMªIdentifierÌÓÌŞ«preferencesT§LiteralÌäÌü¶@ohos.data.preferences¸"@ohos.data.preferences"

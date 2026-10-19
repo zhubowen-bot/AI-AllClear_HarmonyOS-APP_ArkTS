@@ -20577,3 +20577,1716 @@ at C:\Users\a1519\Documents\AItransformer_arkts_version\aitransformer_arkts\entr
 [2026-07-16T23:23:23.355] [DEBUG] debug-file - worker[14] exits with exit code 1.
 [2026-07-16T23:23:23.358] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
 [2026-07-16T23:23:23.359] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:36:55.382] [DEBUG] debug-file - session manager: set active socket. socketId=KcLAYWCypGqoqwG5AAAV
+[2026-10-19T14:36:55.389] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:36:55.392] [DEBUG] debug-file - Workers' log level updated to INFO
+[2026-10-19T14:36:55.394] [DEBUG] debug-file - Hvigor init with startParameters:{
+  hvigorfileTypeCheck: false,
+  parallelExecution: true,
+  incrementalExecution: true,
+  printStackTrace: false,
+  daemon: true,
+  analyze: 0,
+  logLevel: Level { level: 20000, levelStr: 'INFO', colour: 'green' },
+  optimizationStrategy: 'memory',
+  hotCompile: undefined,
+  hotReloadBuild: undefined,
+  customizedParam: undefined
+}
+[2026-10-19T14:36:55.395] [DEBUG] debug-file - Since current hvigor version 6.24.4 differs from last hvigor version 
+      6.24.3, delete file-cache.json and task-cache.json.
+[2026-10-19T14:36:55.399] [DEBUG] debug-file - Cache service initialization finished in 6 ms 
+[2026-10-19T14:36:55.400] [DEBUG] debug-file - hvigorfile, resolving C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:36:55.411] [DEBUG] debug-file - hvigorfile, require result:  { default: { plugins: [] } }
+[2026-10-19T14:36:55.411] [DEBUG] debug-file - hvigorfile, binding system plugins null
+[2026-10-19T14:36:55.411] [DEBUG] debug-file - Starting plugin build process
+[2026-10-19T14:36:55.412] [DEBUG] debug-file - App plugin prepare start...
+[2026-10-19T14:36:55.412] [DEBUG] debug-file - App plugin prepare end...
+[2026-10-19T14:36:55.412] [DEBUG] debug-file - App plugin creating...
+[2026-10-19T14:36:55.423] [DEBUG] debug-file - App plugin register hook start...
+[2026-10-19T14:36:55.423] [DEBUG] debug-file - App plugin register hook end...
+[2026-10-19T14:36:55.423] [DEBUG] debug-file - Plugin build process completed
+[2026-10-19T14:36:55.423] [DEBUG] debug-file - Start initialize project's product build option map with build mode release.
+[2026-10-19T14:36:55.423] [DEBUG] debug-file - Picking option from product 'default' with build mode 'release'.
+[2026-10-19T14:36:55.423] [DEBUG] debug-file - Product 'default' build option initialized
+[2026-10-19T14:36:55.424] [DEBUG] debug-file - End initialize project's product build option map with build mode 'release'.
+[2026-10-19T14:36:55.424] [DEBUG] debug-file - Obtain build option for product 'default'in this build.
+[2026-10-19T14:36:55.425] [DEBUG] debug-file - C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\remote_hsp\remoteHspCache.json not exists.
+[2026-10-19T14:36:55.428] [DEBUG] debug-file - Start recording SDK configuration permission data.
+[2026-10-19T14:36:55.447] [DEBUG] debug-file - Sdk init in 22 ms 
+[2026-10-19T14:36:55.453] [DEBUG] debug-file - Project task initialization takes 6 ms 
+[2026-10-19T14:36:55.453] [DEBUG] debug-file - hvigorfile, begin to bind custom plugins...
+[2026-10-19T14:36:55.453] [DEBUG] debug-file - hvigorfile, no custom plugins were found in C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:36:55.453] [DEBUG] debug-file - hvigorfile, resolve finished C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:36:55.454] [DEBUG] debug-file - hvigorfile, resolving C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:36:55.455] [DEBUG] debug-file - hvigorfile, require result:  { default: { plugins: [] } }
+[2026-10-19T14:36:55.456] [DEBUG] debug-file - hvigorfile, binding system plugins null
+[2026-10-19T14:36:55.456] [DEBUG] debug-file - Starting plugin build process
+[2026-10-19T14:36:55.456] [DEBUG] debug-file - Hap plugin creating...
+[2026-10-19T14:36:55.457] [DEBUG] debug-file - failed to load cangjie to dynamically generate schemas: Error: Cannot find module '@ohos/cangjie-build-support/index'
+Require stack:
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\hooks\cangjie-register.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\strategy\stage-init-strategy.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\builder\abstract-plugin-builder.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\builder\app-plugin-builder.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\factory\plugin-factory.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\index.js
+- C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\internal\lifecycle\configuration.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\boot\index.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\daemon\cluster\worker-process-lifecycle.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\daemon\process\daemon-process-boot-script.js
+[2026-10-19T14:36:55.464] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=debug
+[2026-10-19T14:36:55.464] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:36:55.464] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:36:55.464] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=release
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=release
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:36:55.465] [DEBUG] debug-file - Obtain build option for module 'entry' target 'default'in this build.
+[2026-10-19T14:36:55.467] [DEBUG] debug-file - Module entry task initialization takes 1 ms 
+[2026-10-19T14:36:55.467] [DEBUG] debug-file - Hap plugin register hook start...
+[2026-10-19T14:36:55.468] [DEBUG] debug-file - Hap plugin register hook end...
+[2026-10-19T14:36:55.468] [DEBUG] debug-file - Plugin build process completed
+[2026-10-19T14:36:55.468] [DEBUG] debug-file - hvigorfile, begin to bind custom plugins...
+[2026-10-19T14:36:55.468] [DEBUG] debug-file - hvigorfile, no custom plugins were found in C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:36:55.468] [DEBUG] debug-file - hvigorfile, resolve finished C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:36:55.515] [DEBUG] debug-file - hvigorfile, resolve hvigorfile dependencies in 47 ms 
+[2026-10-19T14:36:55.515] [DEBUG] debug-file - project has submodules:entry
+[2026-10-19T14:36:55.516] [DEBUG] debug-file - start to load updatedOhPackageInfo to the disk
+[2026-10-19T14:36:55.518] [DEBUG] debug-file - load to the disk finished
+[2026-10-19T14:36:55.518] [DEBUG] debug-file - Start to initialize dependency information.
+[2026-10-19T14:36:55.519] [DEBUG] debug-file - Module AITransformer_HarmonyOS_ArkTS Collected Dependency: 
+[2026-10-19T14:36:55.519] [DEBUG] debug-file - Module AITransformer_HarmonyOS_ArkTS's total dependency: 0
+[2026-10-19T14:36:55.520] [DEBUG] debug-file - Start to initialize dependency information.
+[2026-10-19T14:36:55.520] [DEBUG] debug-file - Module entry Collected Dependency: 
+[2026-10-19T14:36:55.520] [DEBUG] debug-file - Module entry's total dependency: 0
+[2026-10-19T14:36:55.523] [DEBUG] debug-file - Configuration phase cost:124 ms 
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - Configuration task cost before running: 132 ms 
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - Executing task :entry:clean
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - clean: Start terminating worker pool.
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - Current worker pool is stopped or closed.
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - Clear worker 4.
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - Worker 4 has been cleared.
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - Current idle worker size: 0.
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - Current busy worker size: 0.
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - Current worker pool is terminated.
+[2026-10-19T14:36:55.524] [DEBUG] debug-file - clean: Terminating worker pool finished.
+[2026-10-19T14:36:55.663] [DEBUG] debug-file - entry : clean cost memory 2.3907852172851562
+[2026-10-19T14:36:55.663] [DEBUG] debug-file - runTaskFromQueue task cost before running: 271 ms 
+[2026-10-19T14:36:55.663] [INFO] debug-file - Finished :entry:clean... after 140 ms 
+[2026-10-19T14:36:55.663] [DEBUG] debug-file - Executing task ::clean
+[2026-10-19T14:36:55.663] [DEBUG] debug-file - clean: Worker pool is inactive.
+[2026-10-19T14:36:55.663] [DEBUG] debug-file - AITransformer_HarmonyOS_ArkTS : clean cost memory 0.02564239501953125
+[2026-10-19T14:36:55.663] [DEBUG] debug-file - runTaskFromQueue task cost before running: 272 ms 
+[2026-10-19T14:36:55.663] [INFO] debug-file - Finished ::clean... after 1 ms 
+[2026-10-19T14:36:55.663] [DEBUG] debug-file - Executing task :entry:init
+[2026-10-19T14:36:55.664] [DEBUG] debug-file - entry : init cost memory 0.01926422119140625
+[2026-10-19T14:36:55.664] [DEBUG] debug-file - runTaskFromQueue task cost before running: 272 ms 
+[2026-10-19T14:36:55.664] [INFO] debug-file - Finished :entry:init... after 1 ms 
+[2026-10-19T14:36:55.664] [DEBUG] debug-file - Executing task ::init
+[2026-10-19T14:36:55.664] [DEBUG] debug-file - AITransformer_HarmonyOS_ArkTS : init cost memory 0.0123138427734375
+[2026-10-19T14:36:55.664] [DEBUG] debug-file - runTaskFromQueue task cost before running: 272 ms 
+[2026-10-19T14:36:55.664] [INFO] debug-file - Finished ::init... after 1 ms 
+[2026-10-19T14:36:55.675] [DEBUG] debug-file - Obtain build option for module 'entry' target 'default'in this build.
+[2026-10-19T14:36:55.678] [DEBUG] debug-file - worker[4] exits with exit code 1.
+[2026-10-19T14:36:55.678] [DEBUG] debug-file - Since there is no instance or instance is terminated, create a new worker pool.
+[2026-10-19T14:36:55.678] [DEBUG] debug-file - Worker pool is initialized with config:  {
+  minPoolNum: 2,
+  maxPoolNum: undefined,
+  maxCoreSize: undefined,
+  cacheCapacity: undefined,
+  cacheTtl: undefined
+}
+[2026-10-19T14:36:55.678] [DEBUG] debug-file - Create  resident worker with id: 0.
+[2026-10-19T14:36:55.679] [DEBUG] debug-file - Create  resident worker with id: 1.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - Cleanup worker 0.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - Worker 0 has been cleaned up.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - Current idle worker size: 1.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - Current resident worker size: 2.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - Cleanup worker 1.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - Worker 1 has been cleaned up.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - Current idle worker size: 0.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - Current resident worker size: 2.
+[2026-10-19T14:36:55.680] [DEBUG] debug-file - hvigor build process will be closed.
+[2026-10-19T14:36:55.682] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-10-19T14:36:55.683] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-10-19T14:36:55.731] [DEBUG] debug-file - worker[0] exits with exit code 0.
+[2026-10-19T14:36:55.731] [DEBUG] debug-file - worker[1] exits with exit code 0.
+[2026-10-19T14:36:55.732] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:36:55.732] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:00.093] [DEBUG] debug-file - session manager: set active socket. socketId=Vn4Fr9vSoBdqS6_4AAAX
+[2026-10-19T14:37:00.104] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:00.108] [DEBUG] debug-file - Workers' log level updated to INFO
+[2026-10-19T14:37:00.113] [DEBUG] debug-file - Hvigor init with startParameters:{
+  hvigorfileTypeCheck: false,
+  parallelExecution: true,
+  incrementalExecution: true,
+  printStackTrace: false,
+  daemon: true,
+  analyze: 0,
+  logLevel: Level { level: 20000, levelStr: 'INFO', colour: 'green' },
+  optimizationStrategy: 'memory',
+  hotCompile: undefined,
+  hotReloadBuild: undefined,
+  customizedParam: undefined
+}
+[2026-10-19T14:37:00.116] [DEBUG] debug-file - Cache service initialization finished in 4 ms 
+[2026-10-19T14:37:00.118] [DEBUG] debug-file - hvigorfile, resolving C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:00.124] [DEBUG] debug-file - hvigorfile, require result:  { default: { plugins: [] } }
+[2026-10-19T14:37:00.124] [DEBUG] debug-file - hvigorfile, binding system plugins null
+[2026-10-19T14:37:00.125] [DEBUG] debug-file - Starting plugin build process
+[2026-10-19T14:37:00.125] [DEBUG] debug-file - App plugin prepare start...
+[2026-10-19T14:37:00.125] [DEBUG] debug-file - App plugin prepare end...
+[2026-10-19T14:37:00.125] [DEBUG] debug-file - App plugin creating...
+[2026-10-19T14:37:00.355] [DEBUG] debug-file - App plugin register hook start...
+[2026-10-19T14:37:00.355] [DEBUG] debug-file - App plugin register hook end...
+[2026-10-19T14:37:00.355] [DEBUG] debug-file - Plugin build process completed
+[2026-10-19T14:37:00.356] [DEBUG] debug-file - Start initialize project's product build option map with build mode release.
+[2026-10-19T14:37:00.356] [DEBUG] debug-file - Picking option from product 'default' with build mode 'release'.
+[2026-10-19T14:37:00.356] [DEBUG] debug-file - Product 'default' build option initialized
+[2026-10-19T14:37:00.356] [DEBUG] debug-file - End initialize project's product build option map with build mode 'release'.
+[2026-10-19T14:37:00.357] [DEBUG] debug-file - Obtain build option for product 'default'in this build.
+[2026-10-19T14:37:00.358] [DEBUG] debug-file - C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\remote_hsp\remoteHspCache.json not exists.
+[2026-10-19T14:37:00.361] [DEBUG] debug-file - Start recording SDK configuration permission data.
+[2026-10-19T14:37:00.407] [DEBUG] debug-file - Sdk init in 49 ms 
+[2026-10-19T14:37:00.425] [DEBUG] debug-file - Project task initialization takes 18 ms 
+[2026-10-19T14:37:00.426] [DEBUG] debug-file - hvigorfile, begin to bind custom plugins...
+[2026-10-19T14:37:00.426] [DEBUG] debug-file - hvigorfile, no custom plugins were found in C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:00.426] [DEBUG] debug-file - hvigorfile, resolve finished C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:00.427] [DEBUG] debug-file - hvigorfile, resolving C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:00.431] [DEBUG] debug-file - hvigorfile, require result:  { default: { plugins: [] } }
+[2026-10-19T14:37:00.431] [DEBUG] debug-file - hvigorfile, binding system plugins null
+[2026-10-19T14:37:00.431] [DEBUG] debug-file - Starting plugin build process
+[2026-10-19T14:37:00.431] [DEBUG] debug-file - Hap plugin creating...
+[2026-10-19T14:37:00.433] [DEBUG] debug-file - failed to load cangjie to dynamically generate schemas: Error: Cannot find module '@ohos/cangjie-build-support/index'
+Require stack:
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\hooks\cangjie-register.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\strategy\stage-init-strategy.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\builder\abstract-plugin-builder.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\builder\app-plugin-builder.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\factory\plugin-factory.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\index.js
+- C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\internal\lifecycle\configuration.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\boot\index.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\daemon\cluster\worker-process-lifecycle.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\daemon\process\daemon-process-boot-script.js
+[2026-10-19T14:37:00.444] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=debug
+[2026-10-19T14:37:00.444] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:00.444] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:00.444] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:00.444] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=release
+[2026-10-19T14:37:00.444] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:00.445] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:00.445] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:00.445] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=release
+[2026-10-19T14:37:00.445] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:00.445] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:00.445] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:00.445] [DEBUG] debug-file - Obtain build option for module 'entry' target 'default'in this build.
+[2026-10-19T14:37:00.448] [DEBUG] debug-file - Module entry task initialization takes 2 ms 
+[2026-10-19T14:37:00.448] [DEBUG] debug-file - Hap plugin register hook start...
+[2026-10-19T14:37:00.448] [DEBUG] debug-file - Hap plugin register hook end...
+[2026-10-19T14:37:00.448] [DEBUG] debug-file - Plugin build process completed
+[2026-10-19T14:37:00.448] [DEBUG] debug-file - hvigorfile, begin to bind custom plugins...
+[2026-10-19T14:37:00.448] [DEBUG] debug-file - hvigorfile, no custom plugins were found in C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:00.448] [DEBUG] debug-file - hvigorfile, resolve finished C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:00.529] [DEBUG] debug-file - hvigorfile, resolve hvigorfile dependencies in 81 ms 
+[2026-10-19T14:37:00.530] [DEBUG] debug-file - project has submodules:entry
+[2026-10-19T14:37:00.531] [DEBUG] debug-file - start to load updatedOhPackageInfo to the disk
+[2026-10-19T14:37:00.536] [DEBUG] debug-file - load to the disk finished
+[2026-10-19T14:37:00.536] [DEBUG] debug-file - Start to initialize dependency information.
+[2026-10-19T14:37:00.537] [DEBUG] debug-file - Module AITransformer_HarmonyOS_ArkTS Collected Dependency: 
+[2026-10-19T14:37:00.538] [DEBUG] debug-file - Module AITransformer_HarmonyOS_ArkTS's total dependency: 0
+[2026-10-19T14:37:00.538] [DEBUG] debug-file - Start to initialize dependency information.
+[2026-10-19T14:37:00.540] [DEBUG] debug-file - Module entry Collected Dependency: 
+[2026-10-19T14:37:00.541] [DEBUG] debug-file - Module entry's total dependency: 0
+[2026-10-19T14:37:00.544] [DEBUG] debug-file - Configuration phase cost:428 ms 
+[2026-10-19T14:37:00.549] [DEBUG] debug-file - Configuration task cost before running: 442 ms 
+[2026-10-19T14:37:00.555] [DEBUG] debug-file - Executing task :entry:default@PreBuild
+[2026-10-19T14:37:00.560] [DEBUG] debug-file - Task 'entry:default@PreBuild' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.768] [DEBUG] debug-file - current product is not Atomic service.
+[2026-10-19T14:37:00.769] [DEBUG] debug-file - Use tool [win32: JAVA_HOME, CLASSPATH]
+ [
+  { JAVA_HOME: 'C:\\Program Files\\Huawei\\DevEco Studio\\jbr' },
+  { CLASSPATH: undefined }
+]
+[2026-10-19T14:37:00.769] [DEBUG] debug-file - Use tool [win32: NODE_HOME]
+ [
+  {
+    NODE_HOME: 'C:\\Program Files\\Huawei\\DevEco Studio\\tools\\node'
+  }
+]
+[2026-10-19T14:37:00.771] [DEBUG] debug-file - entry : default@PreBuild cost memory 10.184089660644531
+[2026-10-19T14:37:00.771] [DEBUG] debug-file - runTaskFromQueue task cost before running: 664 ms 
+[2026-10-19T14:37:00.775] [INFO] debug-file - Finished :entry:default@PreBuild... after 217 ms 
+[2026-10-19T14:37:00.776] [DEBUG] debug-file - Executing task :entry:default@CreateModuleInfo
+[2026-10-19T14:37:00.777] [DEBUG] debug-file - Task 'entry:default@CreateModuleInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.777] [DEBUG] debug-file - entry : default@CreateModuleInfo cost memory 0.04034423828125
+[2026-10-19T14:37:00.777] [DEBUG] debug-file - runTaskFromQueue task cost before running: 669 ms 
+[2026-10-19T14:37:00.777] [INFO] debug-file - Finished :entry:default@CreateModuleInfo... after 2 ms 
+[2026-10-19T14:37:00.782] [DEBUG] debug-file - Executing task :entry:default@GenerateMetadata
+[2026-10-19T14:37:00.783] [DEBUG] debug-file - Task 'entry:default@GenerateMetadata' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.788] [DEBUG] debug-file - entry : default@GenerateMetadata cost memory 0.06955718994140625
+[2026-10-19T14:37:00.788] [DEBUG] debug-file - runTaskFromQueue task cost before running: 680 ms 
+[2026-10-19T14:37:00.788] [INFO] debug-file - Finished :entry:default@GenerateMetadata... after 6 ms 
+[2026-10-19T14:37:00.790] [DEBUG] debug-file - Executing task :entry:default@ConfigureCmake
+[2026-10-19T14:37:00.790] [DEBUG] debug-file - entry : default@ConfigureCmake cost memory 0.013946533203125
+[2026-10-19T14:37:00.791] [DEBUG] debug-file - runTaskFromQueue task cost before running: 683 ms 
+[2026-10-19T14:37:00.791] [INFO] debug-file - Finished :entry:default@ConfigureCmake... after 1 ms 
+[2026-10-19T14:37:00.792] [DEBUG] debug-file - Executing task :entry:default@MergeProfile
+[2026-10-19T14:37:00.793] [DEBUG] debug-file - Task 'entry:default@MergeProfile' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.794] [DEBUG] debug-file - Change app api release type with 'Release'
+[2026-10-19T14:37:00.794] [DEBUG] debug-file - Change app compile API version with '6.1.1.125'
+[2026-10-19T14:37:00.794] [DEBUG] debug-file - Change app target API version with '60100023'
+[2026-10-19T14:37:00.794] [DEBUG] debug-file - Change app minimum API version with '60100023'
+[2026-10-19T14:37:00.795] [DEBUG] debug-file - Use cli appEnvironment
+[2026-10-19T14:37:00.797] [DEBUG] debug-file - entry : default@MergeProfile cost memory 0.15814208984375
+[2026-10-19T14:37:00.797] [DEBUG] debug-file - runTaskFromQueue task cost before running: 689 ms 
+[2026-10-19T14:37:00.798] [INFO] debug-file - Finished :entry:default@MergeProfile... after 5 ms 
+[2026-10-19T14:37:00.799] [DEBUG] debug-file - Executing task :entry:default@CreateBuildProfile
+[2026-10-19T14:37:00.801] [DEBUG] debug-file - Task 'entry:default@CreateBuildProfile' cost while wrapping incremental declarations: 2 ms 
+[2026-10-19T14:37:00.804] [DEBUG] debug-file - entry : default@CreateBuildProfile cost memory 0.30706787109375
+[2026-10-19T14:37:00.804] [DEBUG] debug-file - runTaskFromQueue task cost before running: 696 ms 
+[2026-10-19T14:37:00.804] [INFO] debug-file - Finished :entry:default@CreateBuildProfile... after 5 ms 
+[2026-10-19T14:37:00.806] [DEBUG] debug-file - Executing task :entry:default@PreCheckSyscap
+[2026-10-19T14:37:00.807] [DEBUG] debug-file - entry : default@PreCheckSyscap cost memory 0.01416778564453125
+[2026-10-19T14:37:00.807] [DEBUG] debug-file - runTaskFromQueue task cost before running: 699 ms 
+[2026-10-19T14:37:00.807] [INFO] debug-file - Finished :entry:default@PreCheckSyscap... after 1 ms 
+[2026-10-19T14:37:00.810] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgContextInfo
+[2026-10-19T14:37:00.820] [DEBUG] debug-file - Task 'entry:default@GeneratePkgContextInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.821] [DEBUG] debug-file - entry : default@GeneratePkgContextInfo cost memory 0.2377166748046875
+[2026-10-19T14:37:00.821] [DEBUG] debug-file - runTaskFromQueue task cost before running: 713 ms 
+[2026-10-19T14:37:00.821] [INFO] debug-file - Finished :entry:default@GeneratePkgContextInfo... after 12 ms 
+[2026-10-19T14:37:00.823] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgSdkInfo
+[2026-10-19T14:37:00.826] [DEBUG] debug-file - Task 'entry:default@GeneratePkgSdkInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.828] [DEBUG] debug-file - entry : default@GeneratePkgSdkInfo cost memory 0.11566925048828125
+[2026-10-19T14:37:00.828] [DEBUG] debug-file - runTaskFromQueue task cost before running: 720 ms 
+[2026-10-19T14:37:00.828] [INFO] debug-file - Finished :entry:default@GeneratePkgSdkInfo... after 6 ms 
+[2026-10-19T14:37:00.833] [DEBUG] debug-file - Executing task :entry:default@ProcessIntegratedHsp
+[2026-10-19T14:37:00.834] [DEBUG] debug-file - entry : default@ProcessIntegratedHsp cost memory 0.02942657470703125
+[2026-10-19T14:37:00.834] [DEBUG] debug-file - runTaskFromQueue task cost before running: 726 ms 
+[2026-10-19T14:37:00.834] [INFO] debug-file - Finished :entry:default@ProcessIntegratedHsp... after 2 ms 
+[2026-10-19T14:37:00.836] [DEBUG] debug-file - Executing task :entry:default@BuildNativeWithCmake
+[2026-10-19T14:37:00.837] [DEBUG] debug-file - entry : default@BuildNativeWithCmake cost memory 0.01544952392578125
+[2026-10-19T14:37:00.837] [DEBUG] debug-file - runTaskFromQueue task cost before running: 729 ms 
+[2026-10-19T14:37:00.837] [INFO] debug-file - Finished :entry:default@BuildNativeWithCmake... after 2 ms 
+[2026-10-19T14:37:00.839] [DEBUG] debug-file - Executing task :entry:default@MakePackInfo
+[2026-10-19T14:37:00.841] [DEBUG] debug-file - Module Pack Info:  {
+  summary: {
+    app: { bundleName: 'c***p', bundleType: 'app', version: [Object] },
+    modules: [ [Object] ]
+  },
+  packages: [
+    {
+      deviceType: [Array],
+      moduleType: 'entry',
+      deliveryWithInstall: true,
+      name: 'entry-default'
+    }
+  ]
+}
+[2026-10-19T14:37:00.844] [DEBUG] debug-file - entry : default@MakePackInfo cost memory 0.107452392578125
+[2026-10-19T14:37:00.844] [DEBUG] debug-file - runTaskFromQueue task cost before running: 736 ms 
+[2026-10-19T14:37:00.845] [INFO] debug-file - Finished :entry:default@MakePackInfo... after 6 ms 
+[2026-10-19T14:37:00.847] [DEBUG] debug-file - Executing task :entry:default@SyscapTransform
+[2026-10-19T14:37:00.848] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\syscap.json' from 'sysCapJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:00.849] [DEBUG] debug-file - Task 'entry:default@SyscapTransform' cost while wrapping incremental declarations: 2 ms 
+[2026-10-19T14:37:00.850] [DEBUG] debug-file - entry : default@SyscapTransform cost memory 0.05584716796875
+[2026-10-19T14:37:00.850] [DEBUG] debug-file - runTaskFromQueue task cost before running: 742 ms 
+[2026-10-19T14:37:00.850] [INFO] debug-file - Finished :entry:default@SyscapTransform... after 3 ms 
+[2026-10-19T14:37:00.853] [DEBUG] debug-file - Executing task :entry:default@ProcessProfile
+[2026-10-19T14:37:00.855] [DEBUG] debug-file - Task 'entry:default@ProcessProfile' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.858] [DEBUG] debug-file - [
+  'C:\\Program Files\\Huawei\\DevEco Studio\\tools\\node\\node.exe',
+  'C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\ets\\build-tools\\ets-loader\\bin\\ark\\ts2abc.js',
+  '--target-api-version',
+  '23'
+]
+[2026-10-19T14:37:00.948] [DEBUG] debug-file - 13.0.1.0
+[2026-10-19T14:37:00.952] [DEBUG] debug-file - No need to add fake ui ability because of not in preview process.
+[2026-10-19T14:37:00.954] [DEBUG] debug-file - entry : default@ProcessProfile cost memory 0.34342193603515625
+[2026-10-19T14:37:00.954] [DEBUG] debug-file - runTaskFromQueue task cost before running: 846 ms 
+[2026-10-19T14:37:00.954] [INFO] debug-file - Finished :entry:default@ProcessProfile... after 101 ms 
+[2026-10-19T14:37:00.956] [DEBUG] debug-file - Executing task :entry:default@ProcessRouterMap
+[2026-10-19T14:37:00.962] [DEBUG] debug-file - entry : default@ProcessRouterMap cost memory 0.0917205810546875
+[2026-10-19T14:37:00.962] [DEBUG] debug-file - runTaskFromQueue task cost before running: 854 ms 
+[2026-10-19T14:37:00.962] [INFO] debug-file - Finished :entry:default@ProcessRouterMap... after 6 ms 
+[2026-10-19T14:37:00.964] [DEBUG] debug-file - Executing task :entry:default@ProcessShareConfig
+[2026-10-19T14:37:00.968] [DEBUG] debug-file - entry : default@ProcessShareConfig cost memory 0.07134246826171875
+[2026-10-19T14:37:00.968] [DEBUG] debug-file - runTaskFromQueue task cost before running: 860 ms 
+[2026-10-19T14:37:00.968] [INFO] debug-file - Finished :entry:default@ProcessShareConfig... after 4 ms 
+[2026-10-19T14:37:00.970] [DEBUG] debug-file - Executing task :entry:default@ProcessStartupConfig
+[2026-10-19T14:37:00.971] [DEBUG] debug-file - Task 'entry:default@ProcessStartupConfig' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.972] [DEBUG] debug-file - entry : default@ProcessStartupConfig cost memory 0.0643768310546875
+[2026-10-19T14:37:00.972] [DEBUG] debug-file - runTaskFromQueue task cost before running: 864 ms 
+[2026-10-19T14:37:00.973] [INFO] debug-file - Finished :entry:default@ProcessStartupConfig... after 2 ms 
+[2026-10-19T14:37:00.974] [DEBUG] debug-file - Executing task :entry:default@BuildNativeWithNinja
+[2026-10-19T14:37:00.976] [DEBUG] debug-file - entry : default@BuildNativeWithNinja cost memory 0.0282135009765625
+[2026-10-19T14:37:00.976] [DEBUG] debug-file - runTaskFromQueue task cost before running: 869 ms 
+[2026-10-19T14:37:00.977] [INFO] debug-file - Finished :entry:default@BuildNativeWithNinja... after 3 ms 
+[2026-10-19T14:37:00.979] [DEBUG] debug-file - restool module names: entry; moduleName=entry, taskName=default@ProcessResource
+[2026-10-19T14:37:00.983] [DEBUG] debug-file - Executing task :entry:default@ProcessResource
+[2026-10-19T14:37:00.983] [DEBUG] debug-file - Task 'entry:default@ProcessResource' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:00.986] [DEBUG] debug-file - entry : default@ProcessResource cost memory 0.13620758056640625
+[2026-10-19T14:37:00.988] [DEBUG] debug-file - runTaskFromQueue task cost before running: 880 ms 
+[2026-10-19T14:37:00.989] [INFO] debug-file - Finished :entry:default@ProcessResource... after 6 ms 
+[2026-10-19T14:37:00.993] [DEBUG] debug-file - Executing task :entry:default@GenerateLoaderJson
+[2026-10-19T14:37:00.994] [DEBUG] debug-file - Task 'entry:default@GenerateLoaderJson' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:01.011] [DEBUG] debug-file - entry : default@GenerateLoaderJson cost memory 0.5337677001953125
+[2026-10-19T14:37:01.012] [DEBUG] debug-file - runTaskFromQueue task cost before running: 904 ms 
+[2026-10-19T14:37:01.016] [INFO] debug-file - Finished :entry:default@GenerateLoaderJson... after 19 ms 
+[2026-10-19T14:37:01.018] [DEBUG] debug-file - Executing task :entry:default@ProcessLibs
+[2026-10-19T14:37:01.025] [DEBUG] debug-file - Worker dispatch failed, running processLibs on main thread.
+[2026-10-19T14:37:01.026] [DEBUG] debug-file - entry : default@ProcessLibs cost memory 0.28887939453125
+[2026-10-19T14:37:01.026] [DEBUG] debug-file - runTaskFromQueue task cost before running: 918 ms 
+[2026-10-19T14:37:01.027] [INFO] debug-file - Finished :entry:default@ProcessLibs... after 8 ms 
+[2026-10-19T14:37:01.028] [DEBUG] debug-file - restool module names: entry; moduleName=entry, taskName=default@CompileResource
+[2026-10-19T14:37:01.029] [DEBUG] debug-file - Executing task :entry:default@CompileResource
+[2026-10-19T14:37:01.093] [DEBUG] debug-file - Use tool [C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\restool.exe]
+ [
+  'C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\restool.exe',
+  '-l',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\res\\default\\resConfig.json'
+]
+[2026-10-19T14:37:01.094] [DEBUG] debug-file - current process  memoryUsage: {
+  rss: 250290176,
+  heapTotal: 182927360,
+  heapUsed: 132080912,
+  external: 4014662,
+  arrayBuffers: 581320
+} os memoryUsage :16.18399429321289
+[2026-10-19T14:37:01.121] [DEBUG] debug-file - Info: Pack: normal pack mode
+
+[2026-10-19T14:37:01.174] [DEBUG] debug-file - Info: hardware concurrency count is : 16
+Info: thread count is : 16
+
+[2026-10-19T14:37:01.175] [DEBUG] debug-file - Info: thread pool is started
+
+[2026-10-19T14:37:01.176] [DEBUG] debug-file - Info: GenericCompiler::CompileFiles
+
+[2026-10-19T14:37:01.183] [DEBUG] debug-file - Info: GenericCompiler::CompileFiles
+
+[2026-10-19T14:37:01.192] [DEBUG] debug-file - Info: GenericCompiler::CompileFiles
+
+[2026-10-19T14:37:01.203] [DEBUG] debug-file - 10-19 14:37:01.203 12324 12136 E C01400/ImageTranscoderUtils: DecodeToRGBA IN
+10-19 14:37:01.203 12324 12136 E C01400/ImageTranscoderUtils: ImageFilter IN C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\resources\base\media\app_background.png
+
+[2026-10-19T14:37:01.237] [DEBUG] debug-file - 10-19 14:37:01.237 12324 12136 E C01400/ImageTranscoderUtils: DecodeToRGBA IN
+10-19 14:37:01.237 12324 12136 E C01400/ImageTranscoderUtils: ImageFilter IN C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\resources\base\media\app_foreground.png
+
+[2026-10-19T14:37:01.267] [DEBUG] debug-file - Info: can't scale media json file.
+
+[2026-10-19T14:37:01.269] [DEBUG] debug-file - 10-19 14:37:01.269 12324 12136 E C01400/ImageTranscoderUtils: DecodeToRGBA IN
+10-19 14:37:01.269 12324 12136 E C01400/ImageTranscoderUtils: ImageFilter IN C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\resources\base\media\aitransformer_background.png
+
+[2026-10-19T14:37:01.300] [DEBUG] debug-file - 10-19 14:37:01.301 12324 12136 E C01400/ImageTranscoderUtils: DecodeToRGBA IN
+10-19 14:37:01.301 12324 12136 E C01400/ImageTranscoderUtils: ImageFilter IN C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\resources\base\media\aitransformer_foreground.png
+
+[2026-10-19T14:37:01.331] [DEBUG] debug-file - Info: can't scale media json file.
+
+[2026-10-19T14:37:01.332] [DEBUG] debug-file - Warning: The width or height of the png file referenced by the icon exceeds the limit (41 pixels)
+at C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\resources\base\media\app_background.png
+Warning: The width or height of the png file referenced by the icon exceeds the limit (41 pixels)
+at C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\resources\base\media\app_foreground.png
+Warning: C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\resources\base\media\app_layered_image.json is not png format
+Warning: The width or height of the png file referenced by the icon exceeds the limit (41 pixels)
+at C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\resources\base\media\aitransformer_background.png
+Warning: The width or height of the png file referenced by the icon exceeds the limit (41 pixels)
+at C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\resources\base\media\aitransformer_foreground.png
+Warning: C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\resources\base\media\layered_image.json is not png format
+Warning: The width or height of the png file referenced by the startWindowIcon exceeds the limit (144 pixels)
+at C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\resources\base\media\aitransformer_foreground.png
+
+[2026-10-19T14:37:01.332] [DEBUG] debug-file - Info: restool resources compile success.
+
+[2026-10-19T14:37:01.333] [DEBUG] debug-file - Info: thread pool is stopped
+
+[2026-10-19T14:37:01.402] [DEBUG] debug-file - entry : default@CompileResource cost memory -28.352828979492188
+[2026-10-19T14:37:01.402] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 294 ms 
+[2026-10-19T14:37:01.404] [INFO] debug-file - Finished :entry:default@CompileResource... after 373 ms 
+[2026-10-19T14:37:01.407] [DEBUG] debug-file - Executing task :entry:default@DoNativeStrip
+[2026-10-19T14:37:01.407] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\binxo\default' from 'doBinxoNativeLibs' is not exists, just ignore.
+[2026-10-19T14:37:01.408] [DEBUG] debug-file - Task 'entry:default@DoNativeStrip' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:01.410] [DEBUG] debug-file - entry : default@DoNativeStrip cost memory 0.07524871826171875
+[2026-10-19T14:37:01.410] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 303 ms 
+[2026-10-19T14:37:01.411] [INFO] debug-file - Finished :entry:default@DoNativeStrip... after 4 ms 
+[2026-10-19T14:37:01.413] [DEBUG] debug-file - Executing task :entry:default@CompileArkTS
+[2026-10-19T14:37:01.417] [DEBUG] debug-file - obfuscationOptions: {"selfConfig":{"ruleOptions":{"enable":false,"rules":["C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\obfuscation-rules.txt"]},"consumerRules":[]},"sdkApis":[],"obfuscationCacheDir":"C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule\\release\\obfuscation","exportRulePath":"C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\obfuscation\\default\\obfuscation.txt","dependencies":{"libraries":[],"hspLibraries":[],"hars":[],"hsps":[]}}
+[2026-10-19T14:37:01.418] [DEBUG] debug-file - Task 'entry:default@CompileArkTS' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:01.424] [DEBUG] debug-file - Clean the arkts cache due to obfuscation config changes.
+[2026-10-19T14:37:01.437] [DEBUG] debug-file - build config:
+[2026-10-19T14:37:01.438] [DEBUG] debug-file - {
+  moduleType: 'entry',
+  perf: 0,
+  targetName: '.default',
+  packageManagerType: 'ohpm',
+  localPropertiesPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\local.properties',
+  isPreview: false,
+  isOhosTest: false,
+  isLocalTest: false,
+  buildMode: 'Release',
+  hotReloadBuild: undefined,
+  watchMode: 'false',
+  aceProfilePath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\res\\default\\resources\\base\\profile',
+  etsLoaderPath: 'C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\ets\\build-tools\\ets-loader',
+  modulePath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry',
+  testFrameworkPar: {
+    testMode: undefined,
+    coveragePathFilter: undefined,
+    coverageMode: undefined
+  },
+  needCoverageInsert: false,
+  debugLine: false,
+  projectTopDir: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS',
+  compileSdkVersion: 24,
+  compatibleSdkVersion: 23,
+  originCompatibleSdkVersion: '6.1.0(23)',
+  compatibleSdkVersionStage: undefined,
+  bundleName: 'c***p',
+  etsLoaderVersion: '6.1.1.125',
+  etsLoaderReleaseType: 'Release',
+  aotCompileMode: 'type',
+  apPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\modules.ap',
+  entryModuleName: 'entry',
+  entryModuleVersion: '1.0.0',
+  entryPackageName: 'entry',
+  allModuleNameHash: '82782d5fcdd4575ac10aaca65253d416f5f6bc9b73789b7cca8e2badd7f45a46',
+  externalApiPaths: [
+    'C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\hms\\ets'
+  ],
+  compilerTypes: [],
+  isCrossplatform: false,
+  hvigorPluginFile: undefined,
+  compilePluginPath: undefined,
+  buildGeneratedProfilePath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\generated\\profile\\default',
+  bundleType: 'app',
+  arkTSVersion: undefined,
+  apiVersion: 24,
+  needCompleteSourcesMap: false,
+  isFaMode: false,
+  buildDir: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build',
+  deviceTypes: [ 'phone', 'tablet' ],
+  pkgContextInfo: undefined,
+  ohPackagePathMap: {},
+  dependencyAliasMap: {},
+  permission: {
+    requestPermissions: [ [Object], [Object], [Object] ],
+    definePermissions: undefined
+  },
+  useGetCurrentBundleName: false,
+  projectArkOption: { obfuscation: { ruleOptions: [Object], consumerRules: [] } },
+  sourceMapDir: undefined,
+  branchElimination: false,
+  transformLib: undefined,
+  tsImportSendable: false,
+  resolveConflictMode: true,
+  depName2RootPath: {},
+  depName2DepInfo: {},
+  depName2OhExports: {},
+  rootPathSet: [
+    'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS'
+  ],
+  useNativeResolver: true,
+  shouldEmitJs: true,
+  useTscResolve: false,
+  singleFileEmit: false,
+  userProjectConfig: {
+    autoLazyImport: false,
+    allowEmptyBundleName: false,
+    reExportCheckMode: 'noCheck',
+    executionMode: 'memory',
+    usePathPlaceholder: false,
+    writeRollupCache: true,
+    isExpandImportEnabled: false,
+    expandImportExclude: '',
+    lazyImportExclude: '',
+    lazyImportInclude: '',
+    ignoreCrossplatformCheck: false,
+    isHarDeduplicateEnabled: false,
+    skipOhModulesLint: false,
+    enableStrictCheckOHModule: false,
+    disableSendableCheckRules: [],
+    useDeclarationFileSignature: false,
+    customizedOptions: undefined,
+    integratedHsp: false,
+    isPreloadSoEnabled: false
+  },
+  executionMode: 'memory',
+  arkCompileCachePath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule',
+  autoLazyFilter: undefined,
+  isHarDeduplicateEnabled: false,
+  intermediateHarDuplicateDirPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\har_duplicate\\default',
+  autoLazyImport: false,
+  allowEmptyBundleName: false,
+  reExportCheckMode: 'noCheck',
+  usePathPlaceholder: false,
+  writeRollupCache: true,
+  isExpandImportEnabled: false,
+  expandImportExclude: '',
+  lazyImportExclude: '',
+  lazyImportInclude: '',
+  ignoreCrossplatformCheck: false,
+  skipOhModulesLint: false,
+  enableStrictCheckOHModule: false,
+  disableSendableCheckRules: [],
+  useDeclarationFileSignature: false,
+  customizedOptions: undefined,
+  integratedHsp: false,
+  isPreloadSoEnabled: false,
+  strictMode: undefined,
+  useNormalizedOHMUrl: false,
+  caseSensitiveCheck: false,
+  strictCheckerOnly: false,
+  aceModuleJsonPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\res\\default\\ark_module.json',
+  appResource: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\res\\default\\ResourceTable.txt',
+  rawFileResource: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\res\\default\\resources\\rawfile',
+  resourceTableHash: 'f3e86fb87c3de8f7dd05c4cad2a90ae6bcd511496e92a5854ac8aab3813182cf',
+  runtimeOS: 'HarmonyOS',
+  sdkInfo: 'false:24:6.1.1.125:Release',
+  aceModuleRoot: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\src\\main\\ets',
+  compileMode: 'esmodule',
+  aceSuperVisualPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\src\\main\\supervisual',
+  aceBuildJson: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\loader\\default\\loader.json',
+  cachePath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule\\release',
+  aceModuleBuild: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\loader_out\\default\\ets',
+  supportChunks: true,
+  declaredFilesPath: undefined,
+  shouldCollectDirectImportees: false,
+  isByteCodeHarOptimize: false,
+  expandImportPath: undefined,
+  resourceTableTs: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\generated\\r\\default\\ResourceTable.ts',
+  moduleMetaInfoFiles: [
+    {
+      filePath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\generated\\r\\default\\ResourceTable.ts',
+      ohmurl: 'com.aitransformer.bowenapp/entry/build/generated/r/ResourceTable'
+    }
+  ],
+  pkgNameToPkgBriefInfo: {
+    entry: {
+      pkgRoot: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry',
+      originalSourceRoots: undefined,
+      sourceRoots: [Array],
+      pkgName: 'entry'
+    }
+  },
+  projectModel: {
+    'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\src\\main': {
+      moduleName: 'entry',
+      modulePkgPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry',
+      belongProjectPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS'
+    },
+    'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry': {
+      moduleName: 'entry',
+      modulePkgPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry',
+      belongProjectPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS'
+    },
+    'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS': {
+      moduleName: 'AITransformer_HarmonyOS_ArkTS',
+      modulePkgPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS',
+      belongProjectPath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS'
+    }
+  },
+  pkgJsonFileHash: 'dfc820c0ba4a3dbabb619c261017db91458096e53b3936041f852d7cd531b630',
+  allModulePaths: [
+    'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry'
+  ],
+  routerMap: {},
+  obfuscationOptions: {
+    selfConfig: { ruleOptions: [Object], consumerRules: [] },
+    sdkApis: [],
+    obfuscationCacheDir: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule\\release\\obfuscation',
+    exportRulePath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\obfuscation\\default\\obfuscation.txt',
+    dependencies: { libraries: [], hspLibraries: [], hars: [], hsps: [] }
+  },
+  byteCodeHarToDependencyKeys: undefined,
+  compileBlockPkg: [],
+  mockParams: {
+    decorator: '@MockSetup',
+    packageName: '@ohos/hamock',
+    etsSourceRootPath: 'src/main/ets',
+    mockConfigPath: undefined,
+    mockConfigKey2ModuleInfo: {},
+    source2ModuleIdMap: {}
+  },
+  copyCodeResourceEnable: false,
+  copyCodeResourceExcludes: [],
+  copyCodeResourceIncludes: undefined,
+  uiTransformOptimization: false,
+  sdkPath: 'C:/Program Files/Huawei/DevEco Studio/sdk',
+  needPreloadSoFileSet: {},
+  preloadSoFilePath: 'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\preload\\default\\preload.json',
+  useSourceHash: false,
+  localModuleParamMap: {},
+  otherPaths: {
+    'entry/*': [
+      '..\\*',
+      '..\\..\\..\\build\\default\\generated\\profile\\default\\*'
+    ]
+  },
+  collectImportersConfig: undefined
+}
+[2026-10-19T14:37:01.438] [DEBUG] debug-file - Compile arkts with external api path: C:\Program Files\Huawei\DevEco Studio\sdk\default\hms\ets
+[2026-10-19T14:37:01.442] [DEBUG] debug-file - default@CompileArkTS work[12] is submitted.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - default@CompileArkTS work[12] is pushed to ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[15] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[14] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[13] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[12] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[11] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[10] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[9] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[8] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[7] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[6] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - A work dispatched to worker[5] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.443] [DEBUG] debug-file - Create  resident worker with id: 4.
+[2026-10-19T14:37:01.445] [DEBUG] debug-file - default@CompileArkTS work[12] has been dispatched to worker[4].
+[2026-10-19T14:37:01.445] [DEBUG] debug-file - default@CompileArkTS work[12] is dispatched.
+[2026-10-19T14:37:01.445] [DEBUG] debug-file - entry : default@CompileArkTS cost memory 1.6373977661132812
+[2026-10-19T14:37:01.447] [DEBUG] debug-file - Executing task :entry:default@BuildJS
+[2026-10-19T14:37:01.447] [DEBUG] debug-file - Task 'entry:default@BuildJS' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:01.451] [DEBUG] debug-file - entry : default@BuildJS cost memory 0.15036773681640625
+[2026-10-19T14:37:01.451] [DEBUG] debug-file - runTaskFromQueue task cost before running: 1 s 343 ms 
+[2026-10-19T14:37:01.451] [INFO] debug-file - Finished :entry:default@BuildJS... after 4 ms 
+[2026-10-19T14:37:01.452] [DEBUG] debug-file - Executing task :entry:default@CacheNativeLibs
+[2026-10-19T14:37:01.453] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\binxo\default' from 'cacheBinxoNativeLibs' is not exists, just ignore.
+[2026-10-19T14:37:01.453] [DEBUG] debug-file - Task 'entry:default@CacheNativeLibs' cost while wrapping incremental declarations: 2 ms 
+[2026-10-19T14:37:01.454] [DEBUG] debug-file - default@CacheNativeLibs work[13] is submitted.
+[2026-10-19T14:37:01.454] [DEBUG] debug-file - default@CacheNativeLibs work[13] is pushed to ready queue.
+[2026-10-19T14:37:01.454] [DEBUG] debug-file - A work dispatched to worker[15] failed because unable to get work from ready queue.
+[2026-10-19T14:37:01.454] [DEBUG] debug-file - Create  resident worker with id: 14.
+[2026-10-19T14:37:01.455] [DEBUG] debug-file - default@CacheNativeLibs work[13] has been dispatched to worker[14].
+[2026-10-19T14:37:01.455] [DEBUG] debug-file - default@CacheNativeLibs work[13] is dispatched.
+[2026-10-19T14:37:01.455] [DEBUG] debug-file - entry : default@CacheNativeLibs cost memory 0.1716461181640625
+[2026-10-19T14:37:02.710] [DEBUG] debug-file - worker[14] has one work done.
+[2026-10-19T14:37:02.710] [DEBUG] debug-file - default@CacheNativeLibs work[13] done.
+[2026-10-19T14:37:02.711] [DEBUG] debug-file - A work dispatched to worker[14] failed because unable to get work from ready queue.
+[2026-10-19T14:37:02.711] [INFO] debug-file - Finished :entry:default@CacheNativeLibs... after 15 ms 
+[2026-10-19T14:37:13.124] [WARN] debug-file - [33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/entryability/EntryAbility.ets:12:44
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/entryability/EntryAbility.ets:13:33
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/entryability/EntryAbility.ets:14:33
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/entryability/EntryAbility.ets:15:32
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/entryability/EntryAbility.ets:16:30
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/entryability/EntryAbility.ets:17:35
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/entryability/EntryAbility.ets:18:31
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:306:31
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:315:11
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:318:39
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:318:59
+ 'getMediaContent' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:336:59
+ 'getMediaContent' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:386:39
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:398:24
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:450:7
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:452:27
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:454:7
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/DesktopShortcutManager.ets:456:7
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:130:40
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:186:44
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:187:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:188:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:195:44
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:196:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:197:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:217:44
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:218:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:219:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:381:16
+ 'pushUrl' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ToolsPage.ets:885:8
+ 'onScroll' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/ConvertPage.ets:22:40
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:98:44
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:99:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:100:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:107:44
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:108:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:109:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:121:44
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:122:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:123:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:404:22
+ 'pushUrl' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SettingsPage.ets:431:22
+ 'pushUrl' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/common/UpdateDialog.ets:159:42
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/Index.ets:43:40
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/Index.ets:83:12
+ 'pushUrl' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/Index.ets:98:40
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:49:49
+ 'getParams' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:74:66
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:76:29
+ 'px2vp' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:87:35
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:93:46
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:122:35
+ 'getContext' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:273:12
+ 'back' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:277:9
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:278:7
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:279:24
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:280:27
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:285:9
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:286:7
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:287:24
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:288:27
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:293:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/WebPage.ets:304:5
+ Function may throw exceptions. Special handling is required.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/AboutPage.ets:55:14
+ 'pushUrl' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/AboutPage.ets:68:12
+ 'back' has been deprecated.
+[39m[39m
+[33mWARN: [33m[33mArkTS:WARN File: C:/Users/a1519/Documents/GitHub/AITransformer_HarmonyOS_ArkTS/entry/src/main/ets/pages/SupportPage.ets:31:12
+ 'back' has been deprecated.
+[39m[39m
+
+[2026-10-19T14:37:13.125] [DEBUG] debug-file - Ark compile task finished.finished time is 36508554970200
+[2026-10-19T14:37:13.125] [DEBUG] debug-file - worker[4] has one work done.
+[2026-10-19T14:37:13.127] [DEBUG] debug-file - default@CompileArkTS work[12] done.
+[2026-10-19T14:37:13.127] [DEBUG] debug-file - A work dispatched to worker[4] failed because unable to get work from ready queue.
+[2026-10-19T14:37:13.129] [INFO] debug-file - Finished :entry:default@CompileArkTS... after 8 s 891 ms 
+[2026-10-19T14:37:13.130] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgModuleJson
+[2026-10-19T14:37:13.130] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\preload\default\preload.json' from 'preloadSoJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:13.130] [DEBUG] debug-file - Error occurs while handling @Input 'shouldDeduplicateHar': The "data" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received undefined
+[2026-10-19T14:37:13.130] [DEBUG] debug-file - Task 'entry:default@GeneratePkgModuleJson' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:13.133] [DEBUG] debug-file - entry : default@GeneratePkgModuleJson cost memory 0.16356658935546875
+[2026-10-19T14:37:13.133] [DEBUG] debug-file - runTaskFromQueue task cost before running: 13 s 25 ms 
+[2026-10-19T14:37:13.134] [INFO] debug-file - Finished :entry:default@GeneratePkgModuleJson... after 4 ms 
+[2026-10-19T14:37:13.135] [DEBUG] debug-file - Executing task :entry:default@ProcessCompiledResources
+[2026-10-19T14:37:13.135] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\preload\default\preload.json' from 'preloadSoJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:13.135] [DEBUG] debug-file - Task 'entry:default@ProcessCompiledResources' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:13.136] [DEBUG] debug-file - entry : default@ProcessCompiledResources cost memory 0.06066131591796875
+[2026-10-19T14:37:13.136] [DEBUG] debug-file - runTaskFromQueue task cost before running: 13 s 28 ms 
+[2026-10-19T14:37:13.136] [INFO] debug-file - Finished :entry:default@ProcessCompiledResources... after 1 ms 
+[2026-10-19T14:37:13.139] [DEBUG] debug-file - Executing task :entry:default@PackageHap
+[2026-10-19T14:37:13.141] [WARN] debug-file - If obfuscation is needed, enable obfuscation settings in this build process; failing to do so may prevent future obfuscation. 
+               Properly configure obfuscation rules to avoid runtime issues.
+[2026-10-19T14:37:13.146] [DEBUG] debug-file - Use tool [C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\lib\app_packing_tool.jar]
+ [
+  'java',
+  '-Dfile.encoding=GBK',
+  '-jar',
+  'C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\lib\\app_packing_tool.jar',
+  '--mode',
+  'hap',
+  '--force',
+  'true',
+  '--lib-path',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\stripped_native_libs\\default',
+  '--json-path',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\package\\default\\module.json',
+  '--resources-path',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\res\\default\\resources',
+  '--index-path',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\res\\default\\resources.index',
+  '--pack-info-path',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\outputs\\default\\pack.info',
+  '--out-path',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\outputs\\default\\entry-default-unsigned.hap',
+  '--ets-path',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\loader_out\\default\\ets',
+  '--pkg-sdk-info-path',
+  'C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\loader\\default\\pkgSdkInfo.json'
+]
+[2026-10-19T14:37:13.147] [DEBUG] debug-file - default@PackageHap work[14] is submitted.
+[2026-10-19T14:37:13.147] [DEBUG] debug-file - default@PackageHap work[14] is pushed to ready queue.
+[2026-10-19T14:37:13.147] [DEBUG] debug-file - A work dispatched to worker[15] failed because unable to get work from ready queue.
+[2026-10-19T14:37:13.147] [DEBUG] debug-file - default@PackageHap work[14] has been dispatched to worker[14].
+[2026-10-19T14:37:13.147] [DEBUG] debug-file - default@PackageHap work[14] is dispatched.
+[2026-10-19T14:37:13.152] [DEBUG] debug-file - entry : default@PackageHap cost memory 0.5186614990234375
+[2026-10-19T14:37:13.295] [DEBUG] debug-file - current process  memoryUsage: {
+  rss: 679223296,
+  heapTotal: 52985856,
+  heapUsed: 46832408,
+  external: 2348489,
+  arrayBuffers: 41194
+} os memoryUsage :16.661178588867188
+[2026-10-19T14:37:13.629] [DEBUG] debug-file - worker[14] has one work done.
+[2026-10-19T14:37:13.630] [DEBUG] debug-file - default@PackageHap work[14] done.
+[2026-10-19T14:37:13.630] [DEBUG] debug-file - A work dispatched to worker[14] failed because unable to get work from ready queue.
+[2026-10-19T14:37:13.631] [INFO] debug-file - Finished :entry:default@PackageHap... after 352 ms 
+[2026-10-19T14:37:13.632] [DEBUG] debug-file - Executing task :entry:default@PackingCheck
+[2026-10-19T14:37:13.638] [DEBUG] debug-file - entry : default@PackingCheck cost memory 0.614990234375
+[2026-10-19T14:37:13.638] [DEBUG] debug-file - runTaskFromQueue task cost before running: 13 s 531 ms 
+[2026-10-19T14:37:13.638] [INFO] debug-file - Finished :entry:default@PackingCheck... after 6 ms 
+[2026-10-19T14:37:13.640] [DEBUG] debug-file - Executing task :entry:default@SignHap
+[2026-10-19T14:37:13.685] [DEBUG] debug-file - java daemon socket received message:{"code":0,"message":"verify profile success"}
+[2026-10-19T14:37:13.693] [DEBUG] debug-file - java daemon socket close code:1000 reason:close by user
+[2026-10-19T14:37:13.795] [DEBUG] debug-file - java daemon socket received message:{"code":0,"message":"sign app success"}
+[2026-10-19T14:37:13.795] [DEBUG] debug-file - entry : default@SignHap cost memory 0.5548782348632812
+[2026-10-19T14:37:13.796] [DEBUG] debug-file - runTaskFromQueue task cost before running: 13 s 688 ms 
+[2026-10-19T14:37:13.796] [INFO] debug-file - Finished :entry:default@SignHap... after 156 ms 
+[2026-10-19T14:37:13.797] [DEBUG] debug-file - Executing task :entry:default@CollectDebugSymbol
+[2026-10-19T14:37:13.800] [DEBUG] debug-file - nameCache.json for module entry does not exists
+[2026-10-19T14:37:13.801] [DEBUG] debug-file - There are no cpp libraries for module entry
+[2026-10-19T14:37:13.801] [DEBUG] debug-file - entry : default@CollectDebugSymbol cost memory 0.1822662353515625
+[2026-10-19T14:37:13.801] [DEBUG] debug-file - runTaskFromQueue task cost before running: 13 s 693 ms 
+[2026-10-19T14:37:13.802] [INFO] debug-file - Finished :entry:default@CollectDebugSymbol... after 4 ms 
+[2026-10-19T14:37:13.802] [DEBUG] debug-file - Executing task :entry:assembleHap
+[2026-10-19T14:37:13.802] [DEBUG] debug-file - entry : assembleHap cost memory 0.0121002197265625
+[2026-10-19T14:37:13.802] [DEBUG] debug-file - runTaskFromQueue task cost before running: 13 s 695 ms 
+[2026-10-19T14:37:13.803] [INFO] debug-file - Finished :entry:assembleHap... after 1 ms 
+[2026-10-19T14:37:13.815] [INFO] debug-file - BUILD SUCCESSFUL in 13 s 707 ms 
+[2026-10-19T14:37:13.817] [DEBUG] debug-file - Update task entry:default@PreBuild input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\app.json5 cache by regenerate.
+[2026-10-19T14:37:13.817] [DEBUG] debug-file - Update task entry:default@PreBuild input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\module.json5 cache by regenerate.
+[2026-10-19T14:37:13.817] [DEBUG] debug-file - Update task entry:default@PreBuild input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build-profile.json5 cache by regenerate.
+[2026-10-19T14:37:13.817] [DEBUG] debug-file - Update task entry:default@PreBuild input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build-profile.json5 cache by regenerate.
+[2026-10-19T14:37:13.818] [DEBUG] debug-file - Update task entry:default@PreBuild input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\resources\base\profile\main_pages.json cache by regenerate.
+[2026-10-19T14:37:13.818] [DEBUG] debug-file - Update task entry:default@PreBuild input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigor\hvigor-config.json5 cache by regenerate.
+[2026-10-19T14:37:13.818] [DEBUG] debug-file - Update task entry:default@PreBuild input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\oh-package.json5 cache by regenerate.
+[2026-10-19T14:37:13.818] [DEBUG] debug-file - Update task entry:default@PreBuild input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\oh-package.json5 cache by regenerate.
+[2026-10-19T14:37:13.819] [DEBUG] debug-file - Incremental task entry:default@PreBuild post-execution cost:3 ms .
+[2026-10-19T14:37:13.819] [DEBUG] debug-file - Update task entry:default@CreateModuleInfo output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\profile\default\ModuleInfo.ts cache.
+[2026-10-19T14:37:13.819] [DEBUG] debug-file - Incremental task entry:default@CreateModuleInfo post-execution cost:1 ms .
+[2026-10-19T14:37:13.819] [DEBUG] debug-file - Update task entry:default@GenerateMetadata input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\module.json5 cache by regenerate.
+[2026-10-19T14:37:13.819] [DEBUG] debug-file - Update task entry:default@GenerateMetadata output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\hap_metadata\default\output_metadata.json cache.
+[2026-10-19T14:37:13.820] [DEBUG] debug-file - Incremental task entry:default@GenerateMetadata post-execution cost:1 ms .
+[2026-10-19T14:37:13.820] [DEBUG] debug-file - Update task entry:default@MergeProfile input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\app.json5 cache by regenerate.
+[2026-10-19T14:37:13.820] [DEBUG] debug-file - Update task entry:default@MergeProfile input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build-profile.json5 cache by regenerate.
+[2026-10-19T14:37:13.820] [DEBUG] debug-file - Update task entry:default@MergeProfile input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\module.json5 cache by regenerate.
+[2026-10-19T14:37:13.820] [DEBUG] debug-file - Update task entry:default@MergeProfile output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\merge_profile\default\module.json cache.
+[2026-10-19T14:37:13.820] [DEBUG] debug-file - Incremental task entry:default@MergeProfile post-execution cost:1 ms .
+[2026-10-19T14:37:13.821] [DEBUG] debug-file - Update task entry:default@CreateBuildProfile input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\app.json5 cache by regenerate.
+[2026-10-19T14:37:13.821] [DEBUG] debug-file - Update task entry:default@CreateBuildProfile input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build-profile.json5 cache by regenerate.
+[2026-10-19T14:37:13.821] [DEBUG] debug-file - Update task entry:default@CreateBuildProfile output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\profile\default\BuildProfile.ets cache.
+[2026-10-19T14:37:13.821] [DEBUG] debug-file - Incremental task entry:default@CreateBuildProfile post-execution cost:1 ms .
+[2026-10-19T14:37:13.821] [DEBUG] debug-file - Update task entry:default@GeneratePkgContextInfo output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default\pkgContextInfo.json cache.
+[2026-10-19T14:37:13.821] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgContextInfo post-execution cost:1 ms .
+[2026-10-19T14:37:13.822] [DEBUG] debug-file - Update task entry:default@GeneratePkgSdkInfo output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default\pkgSdkInfo.json cache.
+[2026-10-19T14:37:13.822] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgSdkInfo post-execution cost:1 ms .
+[2026-10-19T14:37:13.822] [DEBUG] debug-file - Update task entry:default@ProcessIntegratedHsp output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\integrated_hsp\integratedHspCache.json cache.
+[2026-10-19T14:37:13.822] [DEBUG] debug-file - Incremental task entry:default@ProcessIntegratedHsp post-execution cost:1 ms .
+[2026-10-19T14:37:13.822] [DEBUG] debug-file - Update task entry:default@MakePackInfo input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\app.json5 cache by regenerate.
+[2026-10-19T14:37:13.822] [DEBUG] debug-file - Update task entry:default@MakePackInfo input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\module.json5 cache by regenerate.
+[2026-10-19T14:37:13.823] [DEBUG] debug-file - Update task entry:default@MakePackInfo input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build-profile.json5 cache by regenerate.
+[2026-10-19T14:37:13.823] [DEBUG] debug-file - Update task entry:default@MakePackInfo output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\outputs\default\pack.info cache.
+[2026-10-19T14:37:13.823] [DEBUG] debug-file - Incremental task entry:default@MakePackInfo post-execution cost:1 ms .
+[2026-10-19T14:37:13.823] [DEBUG] debug-file - Update task entry:default@SyscapTransform input file:C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\syscap_tool.exe cache by regenerate.
+[2026-10-19T14:37:13.823] [DEBUG] debug-file - Update task entry:default@SyscapTransform input file:C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\ets\api\device-define cache by regenerate.
+[2026-10-19T14:37:13.824] [DEBUG] debug-file - Update task entry:default@SyscapTransform output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\syscap\default\rpcid.sc cache.
+[2026-10-19T14:37:13.825] [DEBUG] debug-file - Incremental task entry:default@SyscapTransform post-execution cost:2 ms .
+[2026-10-19T14:37:13.825] [DEBUG] debug-file - Update task entry:default@ProcessProfile input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\merge_profile\default\module.json cache by regenerate.
+[2026-10-19T14:37:13.825] [DEBUG] debug-file - Update task entry:default@ProcessProfile output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\process_profile\default\module.json cache.
+[2026-10-19T14:37:13.825] [DEBUG] debug-file - Incremental task entry:default@ProcessProfile post-execution cost:1 ms .
+[2026-10-19T14:37:13.826] [DEBUG] debug-file - Update task entry:default@ProcessRouterMap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\oh-package.json5 cache by regenerate.
+[2026-10-19T14:37:13.826] [DEBUG] debug-file - Update task entry:default@ProcessRouterMap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\oh-package.json5 cache by regenerate.
+[2026-10-19T14:37:13.826] [DEBUG] debug-file - Update task entry:default@ProcessRouterMap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\module.json5 cache by regenerate.
+[2026-10-19T14:37:13.826] [DEBUG] debug-file - Update task entry:default@ProcessRouterMap output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\router_map\default\temp-router-map.json cache.
+[2026-10-19T14:37:13.826] [DEBUG] debug-file - Update task entry:default@ProcessRouterMap output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\router_map\default\loader-router-map.json cache.
+[2026-10-19T14:37:13.827] [DEBUG] debug-file - Incremental task entry:default@ProcessRouterMap post-execution cost:2 ms .
+[2026-10-19T14:37:13.827] [DEBUG] debug-file - Update task entry:default@ProcessShareConfig input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\oh-package.json5 cache by regenerate.
+[2026-10-19T14:37:13.827] [DEBUG] debug-file - Update task entry:default@ProcessShareConfig input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\oh-package.json5 cache by regenerate.
+[2026-10-19T14:37:13.827] [DEBUG] debug-file - Update task entry:default@ProcessShareConfig input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\module.json5 cache by regenerate.
+[2026-10-19T14:37:13.827] [DEBUG] debug-file - Update task entry:default@ProcessShareConfig output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\share_config\default\temp-share-config.json cache.
+[2026-10-19T14:37:13.828] [DEBUG] debug-file - Incremental task entry:default@ProcessShareConfig post-execution cost:1 ms .
+[2026-10-19T14:37:13.828] [DEBUG] debug-file - Update task entry:default@ProcessStartupConfig output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\startup\default\startup_config.json cache.
+[2026-10-19T14:37:13.828] [DEBUG] debug-file - Incremental task entry:default@ProcessStartupConfig post-execution cost:1 ms .
+[2026-10-19T14:37:13.828] [DEBUG] debug-file - Update task entry:default@ProcessResource output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\resConfig.json cache.
+[2026-10-19T14:37:13.828] [DEBUG] debug-file - Update task entry:default@ProcessResource output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\opt-compression.json cache.
+[2026-10-19T14:37:13.829] [DEBUG] debug-file - Incremental task entry:default@ProcessResource post-execution cost:1 ms .
+[2026-10-19T14:37:13.830] [DEBUG] debug-file - Update task entry:default@GenerateLoaderJson input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\router_map\default\temp-router-map.json cache by regenerate.
+[2026-10-19T14:37:13.830] [DEBUG] debug-file - Update task entry:default@GenerateLoaderJson output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default\loader.json cache.
+[2026-10-19T14:37:13.831] [DEBUG] debug-file - Incremental task entry:default@GenerateLoaderJson post-execution cost:2 ms .
+[2026-10-19T14:37:13.831] [DEBUG] debug-file - Update task entry:default@ProcessLibs input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build-profile.json5 cache by regenerate.
+[2026-10-19T14:37:13.831] [DEBUG] debug-file - Update task entry:default@ProcessLibs input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build-profile.json5 cache by regenerate.
+[2026-10-19T14:37:13.831] [DEBUG] debug-file - Update task entry:default@ProcessLibs output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\libs\default cache.
+[2026-10-19T14:37:13.831] [DEBUG] debug-file - Incremental task entry:default@ProcessLibs post-execution cost:1 ms .
+[2026-10-19T14:37:13.833] [DEBUG] debug-file - Update task entry:default@CompileResource input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\resources cache by regenerate.
+[2026-10-19T14:37:13.837] [DEBUG] debug-file - Update task entry:default@CompileResource input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\AppScope\resources cache by regenerate.
+[2026-10-19T14:37:13.838] [DEBUG] debug-file - Update task entry:default@CompileResource input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\process_profile\default\module.json cache by regenerate.
+[2026-10-19T14:37:13.838] [DEBUG] debug-file - Update task entry:default@CompileResource input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\resConfig.json cache by regenerate.
+[2026-10-19T14:37:13.839] [DEBUG] debug-file - Update task entry:default@CompileResource output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default cache.
+[2026-10-19T14:37:13.844] [DEBUG] debug-file - Update task entry:default@CompileResource output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\r\default\ResourceTable.h cache.
+[2026-10-19T14:37:13.845] [DEBUG] debug-file - Update task entry:default@CompileResource output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\r\default\ResourceTable.ts cache.
+[2026-10-19T14:37:13.845] [DEBUG] debug-file - Update task entry:default@CompileResource output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\r\default cache.
+[2026-10-19T14:37:13.846] [DEBUG] debug-file - Incremental task entry:default@CompileResource post-execution cost:15 ms .
+[2026-10-19T14:37:13.846] [DEBUG] debug-file - Update task entry:default@DoNativeStrip input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\libs\default cache by regenerate.
+[2026-10-19T14:37:13.846] [DEBUG] debug-file - Update task entry:default@DoNativeStrip output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\stripped_native_libs\default cache.
+[2026-10-19T14:37:13.846] [DEBUG] debug-file - Incremental task entry:default@DoNativeStrip post-execution cost:1 ms .
+[2026-10-19T14:37:13.847] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default cache by regenerate.
+[2026-10-19T14:37:13.848] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\ResourceTable.txt cache by regenerate.
+[2026-10-19T14:37:13.848] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\ark_module.json cache by regenerate.
+[2026-10-19T14:37:13.849] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\resources\base\profile cache by regenerate.
+[2026-10-19T14:37:13.849] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\ets cache by regenerate.
+[2026-10-19T14:37:13.851] [DEBUG] debug-file - Update task entry:default@CompileArkTS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\profile\default\BuildProfile.ets cache by regenerate.
+[2026-10-19T14:37:13.851] [DEBUG] debug-file - Update task entry:default@CompileArkTS output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader_out\default\ets cache.
+[2026-10-19T14:37:13.852] [DEBUG] debug-file - Incremental task entry:default@CompileArkTS post-execution cost:6 ms .
+[2026-10-19T14:37:13.853] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default cache by regenerate.
+[2026-10-19T14:37:13.853] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\ResourceTable.txt cache by regenerate.
+[2026-10-19T14:37:13.853] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\ark_module.json cache by regenerate.
+[2026-10-19T14:37:13.854] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\resources\base\profile cache by regenerate.
+[2026-10-19T14:37:13.854] [DEBUG] debug-file - Update task entry:default@BuildJS output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader_out\default\js cache.
+[2026-10-19T14:37:13.854] [DEBUG] debug-file - Incremental task entry:default@BuildJS post-execution cost:3 ms .
+[2026-10-19T14:37:13.855] [DEBUG] debug-file - Update task entry:default@CacheNativeLibs input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\stripped_native_libs\default cache by regenerate.
+[2026-10-19T14:37:13.855] [DEBUG] debug-file - Update task entry:default@CacheNativeLibs input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\libs\default cache by regenerate.
+[2026-10-19T14:37:13.855] [DEBUG] debug-file - Update task entry:default@CacheNativeLibs output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\patch\default\base_native_libs.json cache.
+[2026-10-19T14:37:13.856] [DEBUG] debug-file - Update task entry:default@CacheNativeLibs output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\patch\default\binxo_native_libs.json cache.
+[2026-10-19T14:37:13.856] [DEBUG] debug-file - Incremental task entry:default@CacheNativeLibs post-execution cost:2 ms .
+[2026-10-19T14:37:13.856] [DEBUG] debug-file - Update task entry:default@GeneratePkgModuleJson input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\module.json cache by regenerate.
+[2026-10-19T14:37:13.856] [DEBUG] debug-file - Update task entry:default@GeneratePkgModuleJson output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\package\default\module.json cache.
+[2026-10-19T14:37:13.857] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgModuleJson post-execution cost:1 ms .
+[2026-10-19T14:37:13.857] [DEBUG] debug-file - Incremental task entry:default@ProcessCompiledResources post-execution cost:1 ms .
+[2026-10-19T14:37:13.857] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\stripped_native_libs\default cache by regenerate.
+[2026-10-19T14:37:13.858] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\module.json cache by regenerate.
+[2026-10-19T14:37:13.858] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\resources cache by regenerate.
+[2026-10-19T14:37:13.861] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\resources.index cache by regenerate.
+[2026-10-19T14:37:13.861] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\outputs\default\pack.info cache by regenerate.
+[2026-10-19T14:37:13.862] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader_out\default\ets cache by regenerate.
+[2026-10-19T14:37:13.862] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default\pkgSdkInfo.json cache by regenerate.
+[2026-10-19T14:37:13.862] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\cache\default\default@CompileArkTS\esmodule\release\sourceMaps.map cache by regenerate.
+[2026-10-19T14:37:13.863] [DEBUG] debug-file - Update task entry:default@PackageHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\profile\default\BuildProfile.ets cache by regenerate.
+[2026-10-19T14:37:13.863] [DEBUG] debug-file - Update task entry:default@PackageHap output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\outputs\default\entry-default-unsigned.hap cache.
+[2026-10-19T14:37:13.863] [DEBUG] debug-file - Update task entry:default@PackageHap output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\source_map\default\sourceMaps.map cache.
+[2026-10-19T14:37:13.863] [DEBUG] debug-file - Update task entry:default@PackageHap output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\outputs\default\mapping\sourceMaps.map cache.
+[2026-10-19T14:37:13.864] [DEBUG] debug-file - Incremental task entry:default@PackageHap post-execution cost:7 ms .
+[2026-10-19T14:37:13.864] [DEBUG] debug-file - Update task entry:default@SignHap input file:C:\Users\a1519\.ohos\config\default_AITransformer_HarmonyOS_ArkTS_6i6Gh-oHz_jyWJLxw-Xx5carYyh9UMWHivtXw5cIE3Y=.cer cache by regenerate.
+[2026-10-19T14:37:13.864] [DEBUG] debug-file - Update task entry:default@SignHap input file:C:\Users\a1519\.ohos\config\default_AITransformer_HarmonyOS_ArkTS_6i6Gh-oHz_jyWJLxw-Xx5carYyh9UMWHivtXw5cIE3Y=.p7b cache by regenerate.
+[2026-10-19T14:37:13.865] [DEBUG] debug-file - Update task entry:default@SignHap input file:C:\Users\a1519\.ohos\config\default_AITransformer_HarmonyOS_ArkTS_6i6Gh-oHz_jyWJLxw-Xx5carYyh9UMWHivtXw5cIE3Y=.p12 cache by regenerate.
+[2026-10-19T14:37:13.865] [DEBUG] debug-file - Update task entry:default@SignHap input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\outputs\default\entry-default-unsigned.hap cache by regenerate.
+[2026-10-19T14:37:13.865] [DEBUG] debug-file - Update task entry:default@SignHap output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\outputs\default\entry-default-signed.hap cache.
+[2026-10-19T14:37:13.865] [DEBUG] debug-file - Incremental task entry:default@SignHap post-execution cost:2 ms .
+[2026-10-19T14:37:13.866] [DEBUG] debug-file - Update task entry:default@CollectDebugSymbol input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\cache\default\default@CompileArkTS\esmodule\release\sourceMaps.map cache by regenerate.
+[2026-10-19T14:37:13.866] [DEBUG] debug-file - Update task entry:default@CollectDebugSymbol input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\libs\default cache by regenerate.
+[2026-10-19T14:37:13.866] [DEBUG] debug-file - Update task entry:default@CollectDebugSymbol output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\outputs\default\symbol cache.
+[2026-10-19T14:37:13.867] [DEBUG] debug-file - Incremental task entry:default@CollectDebugSymbol post-execution cost:2 ms .
+[2026-10-19T14:37:13.897] [DEBUG] debug-file - Cleanup worker 14.
+[2026-10-19T14:37:13.898] [DEBUG] debug-file - Worker 14 has been cleaned up.
+[2026-10-19T14:37:13.898] [DEBUG] debug-file - Current idle worker size: 1.
+[2026-10-19T14:37:13.898] [DEBUG] debug-file - Current resident worker size: 2.
+[2026-10-19T14:37:13.898] [DEBUG] debug-file - hvigor build process will be closed.
+[2026-10-19T14:37:13.898] [DEBUG] debug-file - java daemon socket close code:1000 reason:close by user
+[2026-10-19T14:37:13.905] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-10-19T14:37:13.905] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-10-19T14:37:13.905] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:13.905] [DEBUG] debug-file - worker[14] exits with exit code 1.
+[2026-10-19T14:37:13.906] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:23.999] [DEBUG] debug-file - session manager: set active socket. socketId=UVrlkqmowaxF9dw0AAAZ
+[2026-10-19T14:37:24.005] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:24.007] [DEBUG] debug-file - Workers' log level updated to INFO
+[2026-10-19T14:37:24.009] [DEBUG] debug-file - Hvigor init with startParameters:{
+  hvigorfileTypeCheck: false,
+  parallelExecution: true,
+  incrementalExecution: true,
+  printStackTrace: false,
+  daemon: true,
+  analyze: 0,
+  logLevel: Level { level: 20000, levelStr: 'INFO', colour: 'green' },
+  optimizationStrategy: 'memory',
+  hotCompile: undefined,
+  hotReloadBuild: undefined,
+  customizedParam: undefined
+}
+[2026-10-19T14:37:24.015] [DEBUG] debug-file - Cache service initialization finished in 7 ms 
+[2026-10-19T14:37:24.016] [DEBUG] debug-file - hvigorfile, resolving C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:24.021] [DEBUG] debug-file - hvigorfile, require result:  { default: { plugins: [] } }
+[2026-10-19T14:37:24.021] [DEBUG] debug-file - hvigorfile, binding system plugins null
+[2026-10-19T14:37:24.022] [DEBUG] debug-file - Starting plugin build process
+[2026-10-19T14:37:24.022] [DEBUG] debug-file - App plugin prepare start...
+[2026-10-19T14:37:24.022] [DEBUG] debug-file - App plugin prepare end...
+[2026-10-19T14:37:24.022] [DEBUG] debug-file - App plugin creating...
+[2026-10-19T14:37:24.026] [DEBUG] debug-file - App plugin register hook start...
+[2026-10-19T14:37:24.026] [DEBUG] debug-file - App plugin register hook end...
+[2026-10-19T14:37:24.026] [DEBUG] debug-file - Plugin build process completed
+[2026-10-19T14:37:24.027] [DEBUG] debug-file - Start initialize project's product build option map with build mode release.
+[2026-10-19T14:37:24.027] [DEBUG] debug-file - Picking option from product 'default' with build mode 'release'.
+[2026-10-19T14:37:24.027] [DEBUG] debug-file - Product 'default' build option initialized
+[2026-10-19T14:37:24.027] [DEBUG] debug-file - End initialize project's product build option map with build mode 'release'.
+[2026-10-19T14:37:24.027] [DEBUG] debug-file - Obtain build option for product 'default'in this build.
+[2026-10-19T14:37:24.028] [DEBUG] debug-file - C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\remote_hsp\remoteHspCache.json not exists.
+[2026-10-19T14:37:24.029] [DEBUG] debug-file - Start recording SDK configuration permission data.
+[2026-10-19T14:37:24.048] [DEBUG] debug-file - Sdk init in 20 ms 
+[2026-10-19T14:37:24.052] [DEBUG] debug-file - Project task initialization takes 4 ms 
+[2026-10-19T14:37:24.052] [DEBUG] debug-file - hvigorfile, begin to bind custom plugins...
+[2026-10-19T14:37:24.052] [DEBUG] debug-file - hvigorfile, no custom plugins were found in C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:24.052] [DEBUG] debug-file - hvigorfile, resolve finished C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:24.052] [DEBUG] debug-file - hvigorfile, resolving C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:24.054] [DEBUG] debug-file - hvigorfile, require result:  { default: { plugins: [] } }
+[2026-10-19T14:37:24.054] [DEBUG] debug-file - hvigorfile, binding system plugins null
+[2026-10-19T14:37:24.054] [DEBUG] debug-file - Starting plugin build process
+[2026-10-19T14:37:24.054] [DEBUG] debug-file - Hap plugin creating...
+[2026-10-19T14:37:24.055] [DEBUG] debug-file - failed to load cangjie to dynamically generate schemas: Error: Cannot find module '@ohos/cangjie-build-support/index'
+Require stack:
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\hooks\cangjie-register.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\strategy\stage-init-strategy.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\builder\abstract-plugin-builder.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\builder\app-plugin-builder.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\factory\plugin-factory.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\index.js
+- C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\internal\lifecycle\configuration.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\boot\index.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\daemon\cluster\worker-process-lifecycle.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\daemon\process\daemon-process-boot-script.js
+[2026-10-19T14:37:24.056] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=debug
+[2026-10-19T14:37:24.056] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:24.056] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:24.056] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:24.056] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=release
+[2026-10-19T14:37:24.056] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:24.057] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:24.057] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:24.057] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=release
+[2026-10-19T14:37:24.057] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:24.057] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:24.057] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:24.057] [DEBUG] debug-file - Obtain build option for module 'entry' target 'default'in this build.
+[2026-10-19T14:37:24.058] [DEBUG] debug-file - Module entry task initialization takes 1 ms 
+[2026-10-19T14:37:24.059] [DEBUG] debug-file - Hap plugin register hook start...
+[2026-10-19T14:37:24.059] [DEBUG] debug-file - Hap plugin register hook end...
+[2026-10-19T14:37:24.059] [DEBUG] debug-file - Plugin build process completed
+[2026-10-19T14:37:24.059] [DEBUG] debug-file - hvigorfile, begin to bind custom plugins...
+[2026-10-19T14:37:24.059] [DEBUG] debug-file - hvigorfile, no custom plugins were found in C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:24.059] [DEBUG] debug-file - hvigorfile, resolve finished C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:24.104] [DEBUG] debug-file - hvigorfile, resolve hvigorfile dependencies in 46 ms 
+[2026-10-19T14:37:24.104] [DEBUG] debug-file - project has submodules:entry
+[2026-10-19T14:37:24.105] [DEBUG] debug-file - start to load updatedOhPackageInfo to the disk
+[2026-10-19T14:37:24.107] [DEBUG] debug-file - load to the disk finished
+[2026-10-19T14:37:24.108] [DEBUG] debug-file - Start to initialize dependency information.
+[2026-10-19T14:37:24.108] [DEBUG] debug-file - Module AITransformer_HarmonyOS_ArkTS Collected Dependency: 
+[2026-10-19T14:37:24.108] [DEBUG] debug-file - Module AITransformer_HarmonyOS_ArkTS's total dependency: 0
+[2026-10-19T14:37:24.109] [DEBUG] debug-file - Start to initialize dependency information.
+[2026-10-19T14:37:24.110] [DEBUG] debug-file - Module entry Collected Dependency: 
+[2026-10-19T14:37:24.110] [DEBUG] debug-file - Module entry's total dependency: 0
+[2026-10-19T14:37:24.113] [DEBUG] debug-file - Configuration phase cost:98 ms 
+[2026-10-19T14:37:24.113] [DEBUG] debug-file - Configuration task cost before running: 107 ms 
+[2026-10-19T14:37:24.116] [DEBUG] debug-file - Executing task :entry:default@PreBuild
+[2026-10-19T14:37:24.117] [DEBUG] debug-file - Task 'entry:default@PreBuild' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.121] [DEBUG] debug-file - Incremental task entry:default@PreBuild pre-execution cost: 3 ms .
+[2026-10-19T14:37:24.121] [DEBUG] debug-file - entry : default@PreBuild cost memory 0.5914993286132812
+[2026-10-19T14:37:24.122] [INFO] debug-file - UP-TO-DATE :entry:default@PreBuild...  
+[2026-10-19T14:37:24.122] [DEBUG] debug-file - Executing task :entry:default@CreateModuleInfo
+[2026-10-19T14:37:24.122] [DEBUG] debug-file - Task 'entry:default@CreateModuleInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.123] [DEBUG] debug-file - entry : default@CreateModuleInfo cost memory 0.03995513916015625
+[2026-10-19T14:37:24.123] [DEBUG] debug-file - runTaskFromQueue task cost before running: 116 ms 
+[2026-10-19T14:37:24.123] [INFO] debug-file - Finished :entry:default@CreateModuleInfo... after 1 ms 
+[2026-10-19T14:37:24.125] [DEBUG] debug-file - Executing task :entry:default@GenerateMetadata
+[2026-10-19T14:37:24.125] [DEBUG] debug-file - Task 'entry:default@GenerateMetadata' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.126] [DEBUG] debug-file - Incremental task entry:default@GenerateMetadata pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.126] [DEBUG] debug-file - entry : default@GenerateMetadata cost memory 0.08702850341796875
+[2026-10-19T14:37:24.126] [INFO] debug-file - UP-TO-DATE :entry:default@GenerateMetadata...  
+[2026-10-19T14:37:24.126] [DEBUG] debug-file - Executing task :entry:default@ConfigureCmake
+[2026-10-19T14:37:24.126] [DEBUG] debug-file - entry : default@ConfigureCmake cost memory 0.0139007568359375
+[2026-10-19T14:37:24.127] [DEBUG] debug-file - runTaskFromQueue task cost before running: 120 ms 
+[2026-10-19T14:37:24.127] [INFO] debug-file - Finished :entry:default@ConfigureCmake... after 1 ms 
+[2026-10-19T14:37:24.127] [DEBUG] debug-file - Executing task :entry:default@MergeProfile
+[2026-10-19T14:37:24.127] [DEBUG] debug-file - Task 'entry:default@MergeProfile' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.128] [DEBUG] debug-file - Incremental task entry:default@MergeProfile pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.129] [DEBUG] debug-file - entry : default@MergeProfile cost memory 0.12935638427734375
+[2026-10-19T14:37:24.129] [INFO] debug-file - UP-TO-DATE :entry:default@MergeProfile...  
+[2026-10-19T14:37:24.129] [DEBUG] debug-file - Executing task :entry:default@CreateBuildProfile
+[2026-10-19T14:37:24.130] [DEBUG] debug-file - Task 'entry:default@CreateBuildProfile' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.130] [DEBUG] debug-file - Incremental task entry:default@CreateBuildProfile pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.130] [DEBUG] debug-file - entry : default@CreateBuildProfile cost memory 0.10528564453125
+[2026-10-19T14:37:24.130] [INFO] debug-file - UP-TO-DATE :entry:default@CreateBuildProfile...  
+[2026-10-19T14:37:24.131] [DEBUG] debug-file - Executing task :entry:default@PreCheckSyscap
+[2026-10-19T14:37:24.131] [DEBUG] debug-file - entry : default@PreCheckSyscap cost memory 0.01412200927734375
+[2026-10-19T14:37:24.132] [DEBUG] debug-file - runTaskFromQueue task cost before running: 125 ms 
+[2026-10-19T14:37:24.132] [INFO] debug-file - Finished :entry:default@PreCheckSyscap... after 1 ms 
+[2026-10-19T14:37:24.133] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgContextInfo
+[2026-10-19T14:37:24.135] [DEBUG] debug-file - Task 'entry:default@GeneratePkgContextInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.135] [DEBUG] debug-file - entry : default@GeneratePkgContextInfo cost memory 0.2421722412109375
+[2026-10-19T14:37:24.135] [DEBUG] debug-file - runTaskFromQueue task cost before running: 129 ms 
+[2026-10-19T14:37:24.135] [INFO] debug-file - Finished :entry:default@GeneratePkgContextInfo... after 3 ms 
+[2026-10-19T14:37:24.136] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgSdkInfo
+[2026-10-19T14:37:24.137] [DEBUG] debug-file - Task 'entry:default@GeneratePkgSdkInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.137] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgSdkInfo pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.137] [DEBUG] debug-file - entry : default@GeneratePkgSdkInfo cost memory 0.13391876220703125
+[2026-10-19T14:37:24.138] [INFO] debug-file - UP-TO-DATE :entry:default@GeneratePkgSdkInfo...  
+[2026-10-19T14:37:24.139] [DEBUG] debug-file - Executing task :entry:default@ProcessIntegratedHsp
+[2026-10-19T14:37:24.140] [DEBUG] debug-file - entry:default@ProcessIntegratedHsp is not up-to-date, since the output file 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\integrated_hsp\integratedHspCache.json' does not exist.
+[2026-10-19T14:37:24.140] [DEBUG] debug-file - Incremental task entry:default@ProcessIntegratedHsp pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.140] [DEBUG] debug-file - entry : default@ProcessIntegratedHsp cost memory 0.05865478515625
+[2026-10-19T14:37:24.140] [DEBUG] debug-file - runTaskFromQueue task cost before running: 133 ms 
+[2026-10-19T14:37:24.140] [INFO] debug-file - Finished :entry:default@ProcessIntegratedHsp... after 1 ms 
+[2026-10-19T14:37:24.142] [DEBUG] debug-file - Executing task :entry:default@BuildNativeWithCmake
+[2026-10-19T14:37:24.143] [DEBUG] debug-file - entry : default@BuildNativeWithCmake cost memory 0.0139007568359375
+[2026-10-19T14:37:24.143] [DEBUG] debug-file - runTaskFromQueue task cost before running: 136 ms 
+[2026-10-19T14:37:24.143] [INFO] debug-file - Finished :entry:default@BuildNativeWithCmake... after 1 ms 
+[2026-10-19T14:37:24.143] [DEBUG] debug-file - Executing task :entry:default@MakePackInfo
+[2026-10-19T14:37:24.144] [DEBUG] debug-file - Incremental task entry:default@MakePackInfo pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.144] [DEBUG] debug-file - entry : default@MakePackInfo cost memory 0.1131439208984375
+[2026-10-19T14:37:24.144] [INFO] debug-file - UP-TO-DATE :entry:default@MakePackInfo...  
+[2026-10-19T14:37:24.145] [DEBUG] debug-file - Executing task :entry:default@SyscapTransform
+[2026-10-19T14:37:24.145] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\syscap.json' from 'sysCapJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:24.145] [DEBUG] debug-file - Task 'entry:default@SyscapTransform' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.146] [DEBUG] debug-file - entry:default@SyscapTransform is not up-to-date, since the output file 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\syscap\default\rpcid.sc' does not exist.
+[2026-10-19T14:37:24.146] [DEBUG] debug-file - Incremental task entry:default@SyscapTransform pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.146] [DEBUG] debug-file - entry : default@SyscapTransform cost memory 0.1416473388671875
+[2026-10-19T14:37:24.146] [DEBUG] debug-file - runTaskFromQueue task cost before running: 140 ms 
+[2026-10-19T14:37:24.146] [INFO] debug-file - Finished :entry:default@SyscapTransform... after 2 ms 
+[2026-10-19T14:37:24.147] [DEBUG] debug-file - Executing task :entry:default@ProcessProfile
+[2026-10-19T14:37:24.148] [DEBUG] debug-file - Task 'entry:default@ProcessProfile' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.149] [DEBUG] debug-file - Incremental task entry:default@ProcessProfile pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.149] [DEBUG] debug-file - entry : default@ProcessProfile cost memory 0.13794708251953125
+[2026-10-19T14:37:24.149] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessProfile...  
+[2026-10-19T14:37:24.150] [DEBUG] debug-file - Executing task :entry:default@ProcessRouterMap
+[2026-10-19T14:37:24.151] [DEBUG] debug-file - Incremental task entry:default@ProcessRouterMap pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.151] [DEBUG] debug-file - entry : default@ProcessRouterMap cost memory 0.141571044921875
+[2026-10-19T14:37:24.151] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessRouterMap...  
+[2026-10-19T14:37:24.152] [DEBUG] debug-file - Executing task :entry:default@ProcessShareConfig
+[2026-10-19T14:37:24.153] [DEBUG] debug-file - Incremental task entry:default@ProcessShareConfig pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.153] [DEBUG] debug-file - entry : default@ProcessShareConfig cost memory 0.1165924072265625
+[2026-10-19T14:37:24.153] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessShareConfig...  
+[2026-10-19T14:37:24.154] [DEBUG] debug-file - Executing task :entry:default@ProcessStartupConfig
+[2026-10-19T14:37:24.154] [DEBUG] debug-file - Task 'entry:default@ProcessStartupConfig' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.154] [DEBUG] debug-file - entry:default@ProcessStartupConfig is not up-to-date, since the output file 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\startup\default\startup_config.json' does not exist.
+[2026-10-19T14:37:24.155] [DEBUG] debug-file - Incremental task entry:default@ProcessStartupConfig pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.155] [DEBUG] debug-file - entry : default@ProcessStartupConfig cost memory 0.10333251953125
+[2026-10-19T14:37:24.155] [DEBUG] debug-file - runTaskFromQueue task cost before running: 148 ms 
+[2026-10-19T14:37:24.155] [INFO] debug-file - Finished :entry:default@ProcessStartupConfig... after 1 ms 
+[2026-10-19T14:37:24.156] [DEBUG] debug-file - Executing task :entry:default@BuildNativeWithNinja
+[2026-10-19T14:37:24.156] [DEBUG] debug-file - entry : default@BuildNativeWithNinja cost memory 0.02176666259765625
+[2026-10-19T14:37:24.156] [DEBUG] debug-file - runTaskFromQueue task cost before running: 149 ms 
+[2026-10-19T14:37:24.156] [INFO] debug-file - Finished :entry:default@BuildNativeWithNinja... after 1 ms 
+[2026-10-19T14:37:24.157] [DEBUG] debug-file - restool module names: entry; moduleName=entry, taskName=default@ProcessResource
+[2026-10-19T14:37:24.158] [DEBUG] debug-file - Executing task :entry:default@ProcessResource
+[2026-10-19T14:37:24.158] [DEBUG] debug-file - Task 'entry:default@ProcessResource' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.159] [DEBUG] debug-file - Incremental task entry:default@ProcessResource pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.159] [DEBUG] debug-file - entry : default@ProcessResource cost memory 0.149658203125
+[2026-10-19T14:37:24.160] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessResource...  
+[2026-10-19T14:37:24.161] [DEBUG] debug-file - Executing task :entry:default@GenerateLoaderJson
+[2026-10-19T14:37:24.162] [DEBUG] debug-file - Task 'entry:default@GenerateLoaderJson' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.168] [DEBUG] debug-file - Incremental task entry:default@GenerateLoaderJson pre-execution cost: 5 ms .
+[2026-10-19T14:37:24.168] [DEBUG] debug-file - entry : default@GenerateLoaderJson cost memory 0.48622894287109375
+[2026-10-19T14:37:24.171] [INFO] debug-file - UP-TO-DATE :entry:default@GenerateLoaderJson...  
+[2026-10-19T14:37:24.171] [DEBUG] debug-file - Executing task :entry:default@ProcessLibs
+[2026-10-19T14:37:24.173] [DEBUG] debug-file - Incremental task entry:default@ProcessLibs pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.173] [DEBUG] debug-file - entry : default@ProcessLibs cost memory 0.10933685302734375
+[2026-10-19T14:37:24.173] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessLibs...  
+[2026-10-19T14:37:24.174] [DEBUG] debug-file - restool module names: entry; moduleName=entry, taskName=default@CompileResource
+[2026-10-19T14:37:24.175] [DEBUG] debug-file - Executing task :entry:default@CompileResource
+[2026-10-19T14:37:24.186] [DEBUG] debug-file - Incremental task entry:default@CompileResource pre-execution cost: 10 ms .
+[2026-10-19T14:37:24.187] [DEBUG] debug-file - entry : default@CompileResource cost memory 1.0479888916015625
+[2026-10-19T14:37:24.189] [INFO] debug-file - UP-TO-DATE :entry:default@CompileResource...  
+[2026-10-19T14:37:24.189] [DEBUG] debug-file - Executing task :entry:default@DoNativeStrip
+[2026-10-19T14:37:24.190] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\binxo\default' from 'doBinxoNativeLibs' is not exists, just ignore.
+[2026-10-19T14:37:24.190] [DEBUG] debug-file - Task 'entry:default@DoNativeStrip' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.190] [DEBUG] debug-file - Incremental task entry:default@DoNativeStrip pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.190] [DEBUG] debug-file - entry : default@DoNativeStrip cost memory 0.09528350830078125
+[2026-10-19T14:37:24.191] [INFO] debug-file - UP-TO-DATE :entry:default@DoNativeStrip...  
+[2026-10-19T14:37:24.191] [DEBUG] debug-file - Executing task :entry:default@CompileArkTS
+[2026-10-19T14:37:24.231] [DEBUG] debug-file - obfuscationOptions: {"selfConfig":{"ruleOptions":{"enable":false,"rules":["C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\obfuscation-rules.txt"]},"consumerRules":[]},"sdkApis":[],"obfuscationCacheDir":"C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule\\release\\obfuscation","exportRulePath":"C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\obfuscation\\default\\obfuscation.txt","dependencies":{"libraries":[],"hspLibraries":[],"hars":[],"hsps":[]}}
+[2026-10-19T14:37:24.231] [DEBUG] debug-file - Task 'entry:default@CompileArkTS' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.237] [DEBUG] debug-file - Incremental task entry:default@CompileArkTS pre-execution cost: 5 ms .
+[2026-10-19T14:37:24.238] [DEBUG] debug-file - entry : default@CompileArkTS cost memory -7.350242614746094
+[2026-10-19T14:37:24.238] [INFO] debug-file - UP-TO-DATE :entry:default@CompileArkTS...  
+[2026-10-19T14:37:24.239] [DEBUG] debug-file - Executing task :entry:default@BuildJS
+[2026-10-19T14:37:24.239] [DEBUG] debug-file - Task 'entry:default@BuildJS' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.241] [DEBUG] debug-file - entry : default@BuildJS cost memory 0.15187835693359375
+[2026-10-19T14:37:24.241] [DEBUG] debug-file - runTaskFromQueue task cost before running: 235 ms 
+[2026-10-19T14:37:24.241] [INFO] debug-file - Finished :entry:default@BuildJS... after 2 ms 
+[2026-10-19T14:37:24.242] [DEBUG] debug-file - Executing task :entry:default@CacheNativeLibs
+[2026-10-19T14:37:24.242] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\binxo\default' from 'cacheBinxoNativeLibs' is not exists, just ignore.
+[2026-10-19T14:37:24.242] [DEBUG] debug-file - Task 'entry:default@CacheNativeLibs' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.243] [DEBUG] debug-file - Incremental task entry:default@CacheNativeLibs pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.243] [DEBUG] debug-file - entry : default@CacheNativeLibs cost memory 0.1237030029296875
+[2026-10-19T14:37:24.243] [INFO] debug-file - UP-TO-DATE :entry:default@CacheNativeLibs...  
+[2026-10-19T14:37:24.244] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgModuleJson
+[2026-10-19T14:37:24.244] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\preload\default\preload.json' from 'preloadSoJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:24.244] [DEBUG] debug-file - Error occurs while handling @Input 'shouldDeduplicateHar': The "data" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received undefined
+[2026-10-19T14:37:24.244] [DEBUG] debug-file - Task 'entry:default@GeneratePkgModuleJson' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.245] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgModuleJson pre-execution cost: 1 ms .
+[2026-10-19T14:37:24.245] [DEBUG] debug-file - entry : default@GeneratePkgModuleJson cost memory 0.1053924560546875
+[2026-10-19T14:37:24.245] [INFO] debug-file - UP-TO-DATE :entry:default@GeneratePkgModuleJson...  
+[2026-10-19T14:37:24.245] [DEBUG] debug-file - Executing task :entry:default@ProcessCompiledResources
+[2026-10-19T14:37:24.246] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\preload\default\preload.json' from 'preloadSoJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:24.246] [DEBUG] debug-file - Task 'entry:default@ProcessCompiledResources' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:24.246] [DEBUG] debug-file - entry : default@ProcessCompiledResources cost memory 0.0607452392578125
+[2026-10-19T14:37:24.246] [DEBUG] debug-file - runTaskFromQueue task cost before running: 239 ms 
+[2026-10-19T14:37:24.246] [INFO] debug-file - Finished :entry:default@ProcessCompiledResources... after 1 ms 
+[2026-10-19T14:37:24.247] [DEBUG] debug-file - Executing task :entry:default@PackageHap
+[2026-10-19T14:37:24.249] [WARN] debug-file - If obfuscation is needed, enable obfuscation settings in this build process; failing to do so may prevent future obfuscation. 
+               Properly configure obfuscation rules to avoid runtime issues.
+[2026-10-19T14:37:24.254] [DEBUG] debug-file - Incremental task entry:default@PackageHap pre-execution cost: 5 ms .
+[2026-10-19T14:37:24.254] [DEBUG] debug-file - entry : default@PackageHap cost memory 0.7465667724609375
+[2026-10-19T14:37:24.255] [INFO] debug-file - UP-TO-DATE :entry:default@PackageHap...  
+[2026-10-19T14:37:24.256] [DEBUG] debug-file - Executing task :entry:default@PackingCheck
+[2026-10-19T14:37:24.259] [DEBUG] debug-file - entry : default@PackingCheck cost memory 0.47478485107421875
+[2026-10-19T14:37:24.259] [DEBUG] debug-file - runTaskFromQueue task cost before running: 253 ms 
+[2026-10-19T14:37:24.259] [INFO] debug-file - Finished :entry:default@PackingCheck... after 4 ms 
+[2026-10-19T14:37:24.260] [DEBUG] debug-file - Executing task :entry:default@SignHap
+[2026-10-19T14:37:24.262] [DEBUG] debug-file - Incremental task entry:default@SignHap pre-execution cost: 2 ms .
+[2026-10-19T14:37:24.262] [DEBUG] debug-file - entry : default@SignHap cost memory 0.1224212646484375
+[2026-10-19T14:37:24.262] [INFO] debug-file - UP-TO-DATE :entry:default@SignHap...  
+[2026-10-19T14:37:24.263] [DEBUG] debug-file - Executing task :entry:default@CollectDebugSymbol
+[2026-10-19T14:37:24.264] [DEBUG] debug-file - Incremental task entry:default@CollectDebugSymbol pre-execution cost: 2 ms .
+[2026-10-19T14:37:24.264] [DEBUG] debug-file - entry : default@CollectDebugSymbol cost memory 0.22809600830078125
+[2026-10-19T14:37:24.264] [INFO] debug-file - UP-TO-DATE :entry:default@CollectDebugSymbol...  
+[2026-10-19T14:37:24.265] [DEBUG] debug-file - Executing task :entry:assembleHap
+[2026-10-19T14:37:24.265] [DEBUG] debug-file - entry : assembleHap cost memory 0.0121002197265625
+[2026-10-19T14:37:24.265] [DEBUG] debug-file - runTaskFromQueue task cost before running: 258 ms 
+[2026-10-19T14:37:24.265] [INFO] debug-file - Finished :entry:assembleHap... after 1 ms 
+[2026-10-19T14:37:24.275] [INFO] debug-file - BUILD SUCCESSFUL in 268 ms 
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@PreBuild is up-to-date.
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - Update task entry:default@CreateModuleInfo output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\profile\default\ModuleInfo.ts cache.
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - Incremental task entry:default@CreateModuleInfo post-execution cost:1 ms .
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GenerateMetadata is up-to-date.
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@MergeProfile is up-to-date.
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CreateBuildProfile is up-to-date.
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - Update task entry:default@GeneratePkgContextInfo output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default\pkgContextInfo.json cache.
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgContextInfo post-execution cost:1 ms .
+[2026-10-19T14:37:24.275] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GeneratePkgSdkInfo is up-to-date.
+[2026-10-19T14:37:24.276] [DEBUG] debug-file - Update task entry:default@ProcessIntegratedHsp output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\integrated_hsp\integratedHspCache.json cache.
+[2026-10-19T14:37:24.276] [DEBUG] debug-file - Incremental task entry:default@ProcessIntegratedHsp post-execution cost:1 ms .
+[2026-10-19T14:37:24.276] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@MakePackInfo is up-to-date.
+[2026-10-19T14:37:24.276] [DEBUG] debug-file - Update task entry:default@SyscapTransform input file:C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\syscap_tool.exe cache by regenerate.
+[2026-10-19T14:37:24.276] [DEBUG] debug-file - Update task entry:default@SyscapTransform input file:C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\ets\api\device-define cache by regenerate.
+[2026-10-19T14:37:24.276] [DEBUG] debug-file - Update task entry:default@SyscapTransform output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\syscap\default\rpcid.sc cache.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - Incremental task entry:default@SyscapTransform post-execution cost:1 ms .
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessProfile is up-to-date.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessRouterMap is up-to-date.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessShareConfig is up-to-date.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - Update task entry:default@ProcessStartupConfig output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\startup\default\startup_config.json cache.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - Incremental task entry:default@ProcessStartupConfig post-execution cost:1 ms .
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessResource is up-to-date.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GenerateLoaderJson is up-to-date.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessLibs is up-to-date.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CompileResource is up-to-date.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@DoNativeStrip is up-to-date.
+[2026-10-19T14:37:24.277] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CompileArkTS is up-to-date.
+[2026-10-19T14:37:24.278] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default cache by regenerate.
+[2026-10-19T14:37:24.278] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\ResourceTable.txt cache by regenerate.
+[2026-10-19T14:37:24.278] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\ark_module.json cache by regenerate.
+[2026-10-19T14:37:24.278] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\resources\base\profile cache by regenerate.
+[2026-10-19T14:37:24.279] [DEBUG] debug-file - Update task entry:default@BuildJS output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader_out\default\js cache.
+[2026-10-19T14:37:24.279] [DEBUG] debug-file - Incremental task entry:default@BuildJS post-execution cost:2 ms .
+[2026-10-19T14:37:24.279] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CacheNativeLibs is up-to-date.
+[2026-10-19T14:37:24.279] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GeneratePkgModuleJson is up-to-date.
+[2026-10-19T14:37:24.279] [DEBUG] debug-file - Incremental task entry:default@ProcessCompiledResources post-execution cost:1 ms .
+[2026-10-19T14:37:24.279] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@PackageHap is up-to-date.
+[2026-10-19T14:37:24.279] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@SignHap is up-to-date.
+[2026-10-19T14:37:24.279] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CollectDebugSymbol is up-to-date.
+[2026-10-19T14:37:24.300] [DEBUG] debug-file - hvigor build process will be closed.
+[2026-10-19T14:37:24.306] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-10-19T14:37:24.306] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-10-19T14:37:24.305] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:24.306] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:51.632] [DEBUG] debug-file - session manager: set active socket. socketId=eNxadBRFvWdVdIuKAAAb
+[2026-10-19T14:37:51.638] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:51.640] [DEBUG] debug-file - Workers' log level updated to INFO
+[2026-10-19T14:37:51.642] [DEBUG] debug-file - Hvigor init with startParameters:{
+  hvigorfileTypeCheck: false,
+  parallelExecution: true,
+  incrementalExecution: true,
+  printStackTrace: false,
+  daemon: true,
+  analyze: 0,
+  logLevel: Level { level: 20000, levelStr: 'INFO', colour: 'green' },
+  optimizationStrategy: 'memory',
+  hotCompile: undefined,
+  hotReloadBuild: undefined,
+  customizedParam: undefined
+}
+[2026-10-19T14:37:51.647] [DEBUG] debug-file - Cache service initialization finished in 5 ms 
+[2026-10-19T14:37:51.648] [DEBUG] debug-file - hvigorfile, resolving C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:51.651] [DEBUG] debug-file - hvigorfile, require result:  { default: { plugins: [] } }
+[2026-10-19T14:37:51.652] [DEBUG] debug-file - hvigorfile, binding system plugins null
+[2026-10-19T14:37:51.652] [DEBUG] debug-file - Starting plugin build process
+[2026-10-19T14:37:51.652] [DEBUG] debug-file - App plugin prepare start...
+[2026-10-19T14:37:51.652] [DEBUG] debug-file - App plugin prepare end...
+[2026-10-19T14:37:51.652] [DEBUG] debug-file - App plugin creating...
+[2026-10-19T14:37:51.655] [DEBUG] debug-file - App plugin register hook start...
+[2026-10-19T14:37:51.655] [DEBUG] debug-file - App plugin register hook end...
+[2026-10-19T14:37:51.655] [DEBUG] debug-file - Plugin build process completed
+[2026-10-19T14:37:51.655] [DEBUG] debug-file - Start initialize project's product build option map with build mode release.
+[2026-10-19T14:37:51.655] [DEBUG] debug-file - Picking option from product 'default' with build mode 'release'.
+[2026-10-19T14:37:51.655] [DEBUG] debug-file - Product 'default' build option initialized
+[2026-10-19T14:37:51.655] [DEBUG] debug-file - End initialize project's product build option map with build mode 'release'.
+[2026-10-19T14:37:51.656] [DEBUG] debug-file - Obtain build option for product 'default'in this build.
+[2026-10-19T14:37:51.656] [DEBUG] debug-file - C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\remote_hsp\remoteHspCache.json not exists.
+[2026-10-19T14:37:51.658] [DEBUG] debug-file - Start recording SDK configuration permission data.
+[2026-10-19T14:37:51.677] [DEBUG] debug-file - Sdk init in 21 ms 
+[2026-10-19T14:37:51.681] [DEBUG] debug-file - Project task initialization takes 4 ms 
+[2026-10-19T14:37:51.681] [DEBUG] debug-file - hvigorfile, begin to bind custom plugins...
+[2026-10-19T14:37:51.681] [DEBUG] debug-file - hvigorfile, no custom plugins were found in C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:51.681] [DEBUG] debug-file - hvigorfile, resolve finished C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+[2026-10-19T14:37:51.682] [DEBUG] debug-file - hvigorfile, resolving C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:51.684] [DEBUG] debug-file - hvigorfile, require result:  { default: { plugins: [] } }
+[2026-10-19T14:37:51.684] [DEBUG] debug-file - hvigorfile, binding system plugins null
+[2026-10-19T14:37:51.685] [DEBUG] debug-file - Starting plugin build process
+[2026-10-19T14:37:51.685] [DEBUG] debug-file - Hap plugin creating...
+[2026-10-19T14:37:51.686] [DEBUG] debug-file - failed to load cangjie to dynamically generate schemas: Error: Cannot find module '@ohos/cangjie-build-support/index'
+Require stack:
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\hooks\cangjie-register.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\strategy\stage-init-strategy.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\builder\abstract-plugin-builder.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\builder\app-plugin-builder.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\src\plugin\factory\plugin-factory.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor-ohos-plugin\index.js
+- C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\hvigorfile.ts
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\internal\lifecycle\configuration.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\boot\index.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\daemon\cluster\worker-process-lifecycle.js
+- C:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\src\base\daemon\process\daemon-process-boot-script.js
+[2026-10-19T14:37:51.687] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=debug
+[2026-10-19T14:37:51.687] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:51.687] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:51.687] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:51.687] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=release
+[2026-10-19T14:37:51.687] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:51.688] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:51.688] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:51.688] [DEBUG] debug-file - Start initialize module-target build option map, moduleName=entry, buildMode=release
+[2026-10-19T14:37:51.688] [DEBUG] debug-file - Target 'default' config initialized
+[2026-10-19T14:37:51.688] [DEBUG] debug-file - Module 'entry' target 'default' build option initialized
+[2026-10-19T14:37:51.688] [DEBUG] debug-file - End initialize module-target build option map, moduleName=entry
+[2026-10-19T14:37:51.688] [DEBUG] debug-file - Obtain build option for module 'entry' target 'default'in this build.
+[2026-10-19T14:37:51.690] [DEBUG] debug-file - Module entry task initialization takes 1 ms 
+[2026-10-19T14:37:51.690] [DEBUG] debug-file - Hap plugin register hook start...
+[2026-10-19T14:37:51.690] [DEBUG] debug-file - Hap plugin register hook end...
+[2026-10-19T14:37:51.690] [DEBUG] debug-file - Plugin build process completed
+[2026-10-19T14:37:51.690] [DEBUG] debug-file - hvigorfile, begin to bind custom plugins...
+[2026-10-19T14:37:51.690] [DEBUG] debug-file - hvigorfile, no custom plugins were found in C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:51.690] [DEBUG] debug-file - hvigorfile, resolve finished C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\hvigorfile.ts
+[2026-10-19T14:37:51.737] [DEBUG] debug-file - hvigorfile, resolve hvigorfile dependencies in 47 ms 
+[2026-10-19T14:37:51.737] [DEBUG] debug-file - project has submodules:entry
+[2026-10-19T14:37:51.738] [DEBUG] debug-file - start to load updatedOhPackageInfo to the disk
+[2026-10-19T14:37:51.740] [DEBUG] debug-file - load to the disk finished
+[2026-10-19T14:37:51.740] [DEBUG] debug-file - Start to initialize dependency information.
+[2026-10-19T14:37:51.741] [DEBUG] debug-file - Module AITransformer_HarmonyOS_ArkTS Collected Dependency: 
+[2026-10-19T14:37:51.741] [DEBUG] debug-file - Module AITransformer_HarmonyOS_ArkTS's total dependency: 0
+[2026-10-19T14:37:51.741] [DEBUG] debug-file - Start to initialize dependency information.
+[2026-10-19T14:37:51.742] [DEBUG] debug-file - Module entry Collected Dependency: 
+[2026-10-19T14:37:51.742] [DEBUG] debug-file - Module entry's total dependency: 0
+[2026-10-19T14:37:51.744] [DEBUG] debug-file - Configuration phase cost:97 ms 
+[2026-10-19T14:37:51.745] [DEBUG] debug-file - Configuration task cost before running: 105 ms 
+[2026-10-19T14:37:51.747] [DEBUG] debug-file - Executing task :entry:default@PreBuild
+[2026-10-19T14:37:51.749] [DEBUG] debug-file - Task 'entry:default@PreBuild' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.755] [DEBUG] debug-file - Incremental task entry:default@PreBuild pre-execution cost: 5 ms .
+[2026-10-19T14:37:51.755] [DEBUG] debug-file - entry : default@PreBuild cost memory -3.6195297241210938
+[2026-10-19T14:37:51.756] [INFO] debug-file - UP-TO-DATE :entry:default@PreBuild...  
+[2026-10-19T14:37:51.757] [DEBUG] debug-file - Executing task :entry:default@CreateModuleInfo
+[2026-10-19T14:37:51.757] [DEBUG] debug-file - Task 'entry:default@CreateModuleInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.757] [DEBUG] debug-file - entry : default@CreateModuleInfo cost memory 0.03984832763671875
+[2026-10-19T14:37:51.757] [DEBUG] debug-file - runTaskFromQueue task cost before running: 117 ms 
+[2026-10-19T14:37:51.757] [INFO] debug-file - Finished :entry:default@CreateModuleInfo... after 1 ms 
+[2026-10-19T14:37:51.759] [DEBUG] debug-file - Executing task :entry:default@GenerateMetadata
+[2026-10-19T14:37:51.759] [DEBUG] debug-file - Task 'entry:default@GenerateMetadata' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.759] [DEBUG] debug-file - Incremental task entry:default@GenerateMetadata pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.759] [DEBUG] debug-file - entry : default@GenerateMetadata cost memory 0.08699798583984375
+[2026-10-19T14:37:51.760] [INFO] debug-file - UP-TO-DATE :entry:default@GenerateMetadata...  
+[2026-10-19T14:37:51.760] [DEBUG] debug-file - Executing task :entry:default@ConfigureCmake
+[2026-10-19T14:37:51.760] [DEBUG] debug-file - entry : default@ConfigureCmake cost memory 0.0139007568359375
+[2026-10-19T14:37:51.760] [DEBUG] debug-file - runTaskFromQueue task cost before running: 120 ms 
+[2026-10-19T14:37:51.760] [INFO] debug-file - Finished :entry:default@ConfigureCmake... after 1 ms 
+[2026-10-19T14:37:51.761] [DEBUG] debug-file - Executing task :entry:default@MergeProfile
+[2026-10-19T14:37:51.761] [DEBUG] debug-file - Task 'entry:default@MergeProfile' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.762] [DEBUG] debug-file - Incremental task entry:default@MergeProfile pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.762] [DEBUG] debug-file - entry : default@MergeProfile cost memory 0.12961578369140625
+[2026-10-19T14:37:51.762] [INFO] debug-file - UP-TO-DATE :entry:default@MergeProfile...  
+[2026-10-19T14:37:51.763] [DEBUG] debug-file - Executing task :entry:default@CreateBuildProfile
+[2026-10-19T14:37:51.763] [DEBUG] debug-file - Task 'entry:default@CreateBuildProfile' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.764] [DEBUG] debug-file - Incremental task entry:default@CreateBuildProfile pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.764] [DEBUG] debug-file - entry : default@CreateBuildProfile cost memory 0.10540008544921875
+[2026-10-19T14:37:51.764] [INFO] debug-file - UP-TO-DATE :entry:default@CreateBuildProfile...  
+[2026-10-19T14:37:51.765] [DEBUG] debug-file - Executing task :entry:default@PreCheckSyscap
+[2026-10-19T14:37:51.765] [DEBUG] debug-file - entry : default@PreCheckSyscap cost memory 0.01412200927734375
+[2026-10-19T14:37:51.765] [DEBUG] debug-file - runTaskFromQueue task cost before running: 126 ms 
+[2026-10-19T14:37:51.765] [INFO] debug-file - Finished :entry:default@PreCheckSyscap... after 1 ms 
+[2026-10-19T14:37:51.766] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgContextInfo
+[2026-10-19T14:37:51.768] [DEBUG] debug-file - Task 'entry:default@GeneratePkgContextInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.768] [DEBUG] debug-file - entry : default@GeneratePkgContextInfo cost memory 0.18016815185546875
+[2026-10-19T14:37:51.768] [DEBUG] debug-file - runTaskFromQueue task cost before running: 129 ms 
+[2026-10-19T14:37:51.769] [INFO] debug-file - Finished :entry:default@GeneratePkgContextInfo... after 3 ms 
+[2026-10-19T14:37:51.769] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgSdkInfo
+[2026-10-19T14:37:51.770] [DEBUG] debug-file - Task 'entry:default@GeneratePkgSdkInfo' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.771] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgSdkInfo pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.771] [DEBUG] debug-file - entry : default@GeneratePkgSdkInfo cost memory 0.13414764404296875
+[2026-10-19T14:37:51.771] [INFO] debug-file - UP-TO-DATE :entry:default@GeneratePkgSdkInfo...  
+[2026-10-19T14:37:51.773] [DEBUG] debug-file - Executing task :entry:default@ProcessIntegratedHsp
+[2026-10-19T14:37:51.774] [DEBUG] debug-file - entry:default@ProcessIntegratedHsp is not up-to-date, since the output file 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\integrated_hsp\integratedHspCache.json' does not exist.
+[2026-10-19T14:37:51.774] [DEBUG] debug-file - Incremental task entry:default@ProcessIntegratedHsp pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.774] [DEBUG] debug-file - entry : default@ProcessIntegratedHsp cost memory 0.0585174560546875
+[2026-10-19T14:37:51.774] [DEBUG] debug-file - runTaskFromQueue task cost before running: 134 ms 
+[2026-10-19T14:37:51.774] [INFO] debug-file - Finished :entry:default@ProcessIntegratedHsp... after 1 ms 
+[2026-10-19T14:37:51.775] [DEBUG] debug-file - Executing task :entry:default@BuildNativeWithCmake
+[2026-10-19T14:37:51.775] [DEBUG] debug-file - entry : default@BuildNativeWithCmake cost memory 0.01385498046875
+[2026-10-19T14:37:51.775] [DEBUG] debug-file - runTaskFromQueue task cost before running: 136 ms 
+[2026-10-19T14:37:51.775] [INFO] debug-file - Finished :entry:default@BuildNativeWithCmake... after 1 ms 
+[2026-10-19T14:37:51.776] [DEBUG] debug-file - Executing task :entry:default@MakePackInfo
+[2026-10-19T14:37:51.778] [DEBUG] debug-file - Incremental task entry:default@MakePackInfo pre-execution cost: 2 ms .
+[2026-10-19T14:37:51.778] [DEBUG] debug-file - entry : default@MakePackInfo cost memory 0.11583709716796875
+[2026-10-19T14:37:51.778] [INFO] debug-file - UP-TO-DATE :entry:default@MakePackInfo...  
+[2026-10-19T14:37:51.779] [DEBUG] debug-file - Executing task :entry:default@SyscapTransform
+[2026-10-19T14:37:51.779] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\src\main\syscap.json' from 'sysCapJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:51.779] [DEBUG] debug-file - Task 'entry:default@SyscapTransform' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.781] [DEBUG] debug-file - entry:default@SyscapTransform is not up-to-date, since the output file 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\syscap\default\rpcid.sc' does not exist.
+[2026-10-19T14:37:51.781] [DEBUG] debug-file - Incremental task entry:default@SyscapTransform pre-execution cost: 2 ms .
+[2026-10-19T14:37:51.781] [DEBUG] debug-file - entry : default@SyscapTransform cost memory 0.1443328857421875
+[2026-10-19T14:37:51.781] [DEBUG] debug-file - runTaskFromQueue task cost before running: 142 ms 
+[2026-10-19T14:37:51.782] [INFO] debug-file - Finished :entry:default@SyscapTransform... after 3 ms 
+[2026-10-19T14:37:51.783] [DEBUG] debug-file - Executing task :entry:default@ProcessProfile
+[2026-10-19T14:37:51.784] [DEBUG] debug-file - Task 'entry:default@ProcessProfile' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.785] [DEBUG] debug-file - Incremental task entry:default@ProcessProfile pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.785] [DEBUG] debug-file - entry : default@ProcessProfile cost memory 0.137908935546875
+[2026-10-19T14:37:51.785] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessProfile...  
+[2026-10-19T14:37:51.786] [DEBUG] debug-file - Executing task :entry:default@ProcessRouterMap
+[2026-10-19T14:37:51.787] [DEBUG] debug-file - Incremental task entry:default@ProcessRouterMap pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.787] [DEBUG] debug-file - entry : default@ProcessRouterMap cost memory 0.1412200927734375
+[2026-10-19T14:37:51.787] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessRouterMap...  
+[2026-10-19T14:37:51.788] [DEBUG] debug-file - Executing task :entry:default@ProcessShareConfig
+[2026-10-19T14:37:51.789] [DEBUG] debug-file - Incremental task entry:default@ProcessShareConfig pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.789] [DEBUG] debug-file - entry : default@ProcessShareConfig cost memory 0.1165008544921875
+[2026-10-19T14:37:51.789] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessShareConfig...  
+[2026-10-19T14:37:51.790] [DEBUG] debug-file - Executing task :entry:default@ProcessStartupConfig
+[2026-10-19T14:37:51.790] [DEBUG] debug-file - Task 'entry:default@ProcessStartupConfig' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.790] [DEBUG] debug-file - entry:default@ProcessStartupConfig is not up-to-date, since the output file 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\startup\default\startup_config.json' does not exist.
+[2026-10-19T14:37:51.790] [DEBUG] debug-file - Incremental task entry:default@ProcessStartupConfig pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.790] [DEBUG] debug-file - entry : default@ProcessStartupConfig cost memory 0.0996246337890625
+[2026-10-19T14:37:51.790] [DEBUG] debug-file - runTaskFromQueue task cost before running: 151 ms 
+[2026-10-19T14:37:51.791] [INFO] debug-file - Finished :entry:default@ProcessStartupConfig... after 1 ms 
+[2026-10-19T14:37:51.791] [DEBUG] debug-file - Executing task :entry:default@BuildNativeWithNinja
+[2026-10-19T14:37:51.791] [DEBUG] debug-file - entry : default@BuildNativeWithNinja cost memory 0.0217132568359375
+[2026-10-19T14:37:51.791] [DEBUG] debug-file - runTaskFromQueue task cost before running: 152 ms 
+[2026-10-19T14:37:51.792] [INFO] debug-file - Finished :entry:default@BuildNativeWithNinja... after 1 ms 
+[2026-10-19T14:37:51.792] [DEBUG] debug-file - restool module names: entry; moduleName=entry, taskName=default@ProcessResource
+[2026-10-19T14:37:51.793] [DEBUG] debug-file - Executing task :entry:default@ProcessResource
+[2026-10-19T14:37:51.793] [DEBUG] debug-file - Task 'entry:default@ProcessResource' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.794] [DEBUG] debug-file - Incremental task entry:default@ProcessResource pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.794] [DEBUG] debug-file - entry : default@ProcessResource cost memory 0.149749755859375
+[2026-10-19T14:37:51.795] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessResource...  
+[2026-10-19T14:37:51.796] [DEBUG] debug-file - Executing task :entry:default@GenerateLoaderJson
+[2026-10-19T14:37:51.796] [DEBUG] debug-file - Task 'entry:default@GenerateLoaderJson' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.803] [DEBUG] debug-file - Incremental task entry:default@GenerateLoaderJson pre-execution cost: 4 ms .
+[2026-10-19T14:37:51.803] [DEBUG] debug-file - entry : default@GenerateLoaderJson cost memory 0.480926513671875
+[2026-10-19T14:37:51.806] [INFO] debug-file - UP-TO-DATE :entry:default@GenerateLoaderJson...  
+[2026-10-19T14:37:51.806] [DEBUG] debug-file - Executing task :entry:default@ProcessLibs
+[2026-10-19T14:37:51.808] [DEBUG] debug-file - Incremental task entry:default@ProcessLibs pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.808] [DEBUG] debug-file - entry : default@ProcessLibs cost memory 0.10919952392578125
+[2026-10-19T14:37:51.808] [INFO] debug-file - UP-TO-DATE :entry:default@ProcessLibs...  
+[2026-10-19T14:37:51.809] [DEBUG] debug-file - restool module names: entry; moduleName=entry, taskName=default@CompileResource
+[2026-10-19T14:37:51.809] [DEBUG] debug-file - Executing task :entry:default@CompileResource
+[2026-10-19T14:37:51.823] [DEBUG] debug-file - Incremental task entry:default@CompileResource pre-execution cost: 12 ms .
+[2026-10-19T14:37:51.824] [DEBUG] debug-file - entry : default@CompileResource cost memory -3.989532470703125
+[2026-10-19T14:37:51.825] [INFO] debug-file - UP-TO-DATE :entry:default@CompileResource...  
+[2026-10-19T14:37:51.826] [DEBUG] debug-file - Executing task :entry:default@DoNativeStrip
+[2026-10-19T14:37:51.826] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\binxo\default' from 'doBinxoNativeLibs' is not exists, just ignore.
+[2026-10-19T14:37:51.827] [DEBUG] debug-file - Task 'entry:default@DoNativeStrip' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.827] [DEBUG] debug-file - Incremental task entry:default@DoNativeStrip pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.827] [DEBUG] debug-file - entry : default@DoNativeStrip cost memory 0.094512939453125
+[2026-10-19T14:37:51.827] [INFO] debug-file - UP-TO-DATE :entry:default@DoNativeStrip...  
+[2026-10-19T14:37:51.828] [DEBUG] debug-file - Executing task :entry:default@CompileArkTS
+[2026-10-19T14:37:51.863] [DEBUG] debug-file - obfuscationOptions: {"selfConfig":{"ruleOptions":{"enable":false,"rules":["C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\obfuscation-rules.txt"]},"consumerRules":[]},"sdkApis":[],"obfuscationCacheDir":"C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\cache\\default\\default@CompileArkTS\\esmodule\\release\\obfuscation","exportRulePath":"C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\obfuscation\\default\\obfuscation.txt","dependencies":{"libraries":[],"hspLibraries":[],"hars":[],"hsps":[]}}
+[2026-10-19T14:37:51.864] [DEBUG] debug-file - Task 'entry:default@CompileArkTS' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.870] [DEBUG] debug-file - Incremental task entry:default@CompileArkTS pre-execution cost: 6 ms .
+[2026-10-19T14:37:51.870] [DEBUG] debug-file - entry : default@CompileArkTS cost memory -8.576667785644531
+[2026-10-19T14:37:51.871] [INFO] debug-file - UP-TO-DATE :entry:default@CompileArkTS...  
+[2026-10-19T14:37:51.872] [DEBUG] debug-file - Executing task :entry:default@BuildJS
+[2026-10-19T14:37:51.872] [DEBUG] debug-file - Task 'entry:default@BuildJS' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.874] [DEBUG] debug-file - entry : default@BuildJS cost memory 0.15248870849609375
+[2026-10-19T14:37:51.874] [DEBUG] debug-file - runTaskFromQueue task cost before running: 234 ms 
+[2026-10-19T14:37:51.874] [INFO] debug-file - Finished :entry:default@BuildJS... after 3 ms 
+[2026-10-19T14:37:51.875] [DEBUG] debug-file - Executing task :entry:default@CacheNativeLibs
+[2026-10-19T14:37:51.875] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\binxo\default' from 'cacheBinxoNativeLibs' is not exists, just ignore.
+[2026-10-19T14:37:51.875] [DEBUG] debug-file - Task 'entry:default@CacheNativeLibs' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.876] [DEBUG] debug-file - Incremental task entry:default@CacheNativeLibs pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.876] [DEBUG] debug-file - entry : default@CacheNativeLibs cost memory 0.1232452392578125
+[2026-10-19T14:37:51.876] [INFO] debug-file - UP-TO-DATE :entry:default@CacheNativeLibs...  
+[2026-10-19T14:37:51.878] [DEBUG] debug-file - Executing task :entry:default@GeneratePkgModuleJson
+[2026-10-19T14:37:51.878] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\preload\default\preload.json' from 'preloadSoJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:51.878] [DEBUG] debug-file - Error occurs while handling @Input 'shouldDeduplicateHar': The "data" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received undefined
+[2026-10-19T14:37:51.878] [DEBUG] debug-file - Task 'entry:default@GeneratePkgModuleJson' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.879] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgModuleJson pre-execution cost: 1 ms .
+[2026-10-19T14:37:51.879] [DEBUG] debug-file - entry : default@GeneratePkgModuleJson cost memory 0.105621337890625
+[2026-10-19T14:37:51.879] [INFO] debug-file - UP-TO-DATE :entry:default@GeneratePkgModuleJson...  
+[2026-10-19T14:37:51.879] [DEBUG] debug-file - Executing task :entry:default@ProcessCompiledResources
+[2026-10-19T14:37:51.880] [DEBUG] debug-file - File: 'C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\preload\default\preload.json' from 'preloadSoJsonPath' is not exists, just ignore.
+[2026-10-19T14:37:51.880] [DEBUG] debug-file - Task 'entry:default@ProcessCompiledResources' cost while wrapping incremental declarations: 1 ms 
+[2026-10-19T14:37:51.880] [DEBUG] debug-file - entry : default@ProcessCompiledResources cost memory 0.06101226806640625
+[2026-10-19T14:37:51.880] [DEBUG] debug-file - runTaskFromQueue task cost before running: 240 ms 
+[2026-10-19T14:37:51.880] [INFO] debug-file - Finished :entry:default@ProcessCompiledResources... after 1 ms 
+[2026-10-19T14:37:51.881] [DEBUG] debug-file - Executing task :entry:default@PackageHap
+[2026-10-19T14:37:51.882] [WARN] debug-file - If obfuscation is needed, enable obfuscation settings in this build process; failing to do so may prevent future obfuscation. 
+               Properly configure obfuscation rules to avoid runtime issues.
+[2026-10-19T14:37:51.888] [DEBUG] debug-file - Incremental task entry:default@PackageHap pre-execution cost: 5 ms .
+[2026-10-19T14:37:51.888] [DEBUG] debug-file - entry : default@PackageHap cost memory 0.7377548217773438
+[2026-10-19T14:37:51.889] [INFO] debug-file - UP-TO-DATE :entry:default@PackageHap...  
+[2026-10-19T14:37:51.889] [DEBUG] debug-file - Executing task :entry:default@PackingCheck
+[2026-10-19T14:37:51.894] [DEBUG] debug-file - entry : default@PackingCheck cost memory 0.49721527099609375
+[2026-10-19T14:37:51.894] [DEBUG] debug-file - runTaskFromQueue task cost before running: 254 ms 
+[2026-10-19T14:37:51.894] [INFO] debug-file - Finished :entry:default@PackingCheck... after 5 ms 
+[2026-10-19T14:37:51.895] [DEBUG] debug-file - Executing task :entry:default@SignHap
+[2026-10-19T14:37:51.896] [DEBUG] debug-file - Incremental task entry:default@SignHap pre-execution cost: 2 ms .
+[2026-10-19T14:37:51.896] [DEBUG] debug-file - entry : default@SignHap cost memory 0.1191253662109375
+[2026-10-19T14:37:51.897] [INFO] debug-file - UP-TO-DATE :entry:default@SignHap...  
+[2026-10-19T14:37:51.897] [DEBUG] debug-file - Executing task :entry:default@CollectDebugSymbol
+[2026-10-19T14:37:51.899] [DEBUG] debug-file - Incremental task entry:default@CollectDebugSymbol pre-execution cost: 2 ms .
+[2026-10-19T14:37:51.899] [DEBUG] debug-file - entry : default@CollectDebugSymbol cost memory 0.21912384033203125
+[2026-10-19T14:37:51.899] [INFO] debug-file - UP-TO-DATE :entry:default@CollectDebugSymbol...  
+[2026-10-19T14:37:51.899] [DEBUG] debug-file - Executing task :entry:assembleHap
+[2026-10-19T14:37:51.899] [DEBUG] debug-file - entry : assembleHap cost memory 0.012054443359375
+[2026-10-19T14:37:51.899] [DEBUG] debug-file - runTaskFromQueue task cost before running: 260 ms 
+[2026-10-19T14:37:51.899] [INFO] debug-file - Finished :entry:assembleHap... after 1 ms 
+[2026-10-19T14:37:51.910] [INFO] debug-file - BUILD SUCCESSFUL in 270 ms 
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@PreBuild is up-to-date.
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - Update task entry:default@CreateModuleInfo output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\generated\profile\default\ModuleInfo.ts cache.
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - Incremental task entry:default@CreateModuleInfo post-execution cost:1 ms .
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GenerateMetadata is up-to-date.
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@MergeProfile is up-to-date.
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CreateBuildProfile is up-to-date.
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - Update task entry:default@GeneratePkgContextInfo output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default\pkgContextInfo.json cache.
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - Incremental task entry:default@GeneratePkgContextInfo post-execution cost:1 ms .
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GeneratePkgSdkInfo is up-to-date.
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - Update task entry:default@ProcessIntegratedHsp output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\build\cache\default\integrated_hsp\integratedHspCache.json cache.
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - Incremental task entry:default@ProcessIntegratedHsp post-execution cost:1 ms .
+[2026-10-19T14:37:51.911] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@MakePackInfo is up-to-date.
+[2026-10-19T14:37:51.912] [DEBUG] debug-file - Update task entry:default@SyscapTransform input file:C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\syscap_tool.exe cache by regenerate.
+[2026-10-19T14:37:51.912] [DEBUG] debug-file - Update task entry:default@SyscapTransform input file:C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\ets\api\device-define cache by regenerate.
+[2026-10-19T14:37:51.913] [DEBUG] debug-file - Update task entry:default@SyscapTransform output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\syscap\default\rpcid.sc cache.
+[2026-10-19T14:37:51.913] [DEBUG] debug-file - Incremental task entry:default@SyscapTransform post-execution cost:2 ms .
+[2026-10-19T14:37:51.913] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessProfile is up-to-date.
+[2026-10-19T14:37:51.913] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessRouterMap is up-to-date.
+[2026-10-19T14:37:51.913] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessShareConfig is up-to-date.
+[2026-10-19T14:37:51.913] [DEBUG] debug-file - Update task entry:default@ProcessStartupConfig output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\startup\default\startup_config.json cache.
+[2026-10-19T14:37:51.913] [DEBUG] debug-file - Incremental task entry:default@ProcessStartupConfig post-execution cost:1 ms .
+[2026-10-19T14:37:51.913] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessResource is up-to-date.
+[2026-10-19T14:37:51.914] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GenerateLoaderJson is up-to-date.
+[2026-10-19T14:37:51.914] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@ProcessLibs is up-to-date.
+[2026-10-19T14:37:51.914] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CompileResource is up-to-date.
+[2026-10-19T14:37:51.914] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@DoNativeStrip is up-to-date.
+[2026-10-19T14:37:51.914] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CompileArkTS is up-to-date.
+[2026-10-19T14:37:51.914] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader\default cache by regenerate.
+[2026-10-19T14:37:51.915] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\ResourceTable.txt cache by regenerate.
+[2026-10-19T14:37:51.915] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\ark_module.json cache by regenerate.
+[2026-10-19T14:37:51.915] [DEBUG] debug-file - Update task entry:default@BuildJS input file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\res\default\resources\base\profile cache by regenerate.
+[2026-10-19T14:37:51.915] [DEBUG] debug-file - Update task entry:default@BuildJS output file:C:\Users\a1519\Documents\GitHub\AITransformer_HarmonyOS_ArkTS\entry\build\default\intermediates\loader_out\default\js cache.
+[2026-10-19T14:37:51.916] [DEBUG] debug-file - Incremental task entry:default@BuildJS post-execution cost:3 ms .
+[2026-10-19T14:37:51.916] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CacheNativeLibs is up-to-date.
+[2026-10-19T14:37:51.916] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@GeneratePkgModuleJson is up-to-date.
+[2026-10-19T14:37:51.916] [DEBUG] debug-file - Incremental task entry:default@ProcessCompiledResources post-execution cost:1 ms .
+[2026-10-19T14:37:51.916] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@PackageHap is up-to-date.
+[2026-10-19T14:37:51.916] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@SignHap is up-to-date.
+[2026-10-19T14:37:51.916] [DEBUG] debug-file - There is no need to refresh cache, since the incremental task entry:default@CollectDebugSymbol is up-to-date.
+[2026-10-19T14:37:51.936] [DEBUG] debug-file - hvigor build process will be closed.
+[2026-10-19T14:37:51.942] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-10-19T14:37:51.943] [DEBUG] debug-file - session manager: send message to worker process.
+[2026-10-19T14:37:51.942] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.
+[2026-10-19T14:37:51.942] [DEBUG] debug-file - watch worker: worker id should be larger than 0. Nothing will be sent to any worker thread.

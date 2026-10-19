@@ -1,10 +1,10 @@
 {
   "modulePathMap": {
-    "entry": "C:\\Users\\a1519\\Documents\\AItransformer_arkts_version\\aitransformer_arkts\\entry"
+    "entry": "C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry"
   },
   "compileMode": "esmodule",
-  "projectRootPath": "C:\\Users\\a1519\\Documents\\AItransformer_arkts_version\\aitransformer_arkts",
-  "nodeModulesPath": "C:\\Users\\a1519\\Documents\\AItransformer_arkts_version\\aitransformer_arkts\\entry\\build\\default\\intermediates\\loader_out\\default\\node_modules",
+  "projectRootPath": "C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS",
+  "nodeModulesPath": "C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\loader_out\\default\\node_modules",
   "byteCodeHarInfo": {},
   "declarationEntry": [],
   "moduleName": "entry",
@@ -12,7 +12,7 @@
   "harNameOhmMap": {},
   "packageManagerType": "ohpm",
   "compileEntry": [
-    "C:\\Users\\a1519\\Documents\\AItransformer_arkts_version\\aitransformer_arkts\\entry\\build\\default\\generated\\r\\default\\ResourceTable.ts"
+    "C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\generated\\r\\default\\ResourceTable.ts"
   ],
   "otherCompileFiles": [],
   "dynamicImportLibInfo": {},
@@ -20,6 +20,9 @@
   "hspResourcesMap": {},
   "updateVersionInfo": {},
   "customizedHar": false,
-  "anBuildOutPut": "C:\\Users\\a1519\\Documents\\AItransformer_arkts_version\\aitransformer_arkts\\entry\\build\\default\\intermediates\\loader_out\\default\\an\\arm64-v8a",
-  "anBuildMode": "type"
+  "anBuildOutPut": "C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\loader_out\\default\\an\\arm64-v8a",
+  "anBuildMode": "type",
+  "patchConfig": {
+    "changedFileList": "C:\\Users\\a1519\\Documents\\GitHub\\AITransformer_HarmonyOS_ArkTS\\entry\\build\\default\\intermediates\\patch\\default\\changedFileList.json"
+  }
 }

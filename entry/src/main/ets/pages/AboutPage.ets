@@ -14,6 +14,9 @@ struct AboutPage {
   @StorageProp('currentColorMode') currentColorMode: ConfigurationConstant.ColorMode =
     ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
   private updateLogs: string[] = [
+    '桌面快捷方式：编辑模式下点击图标右下角的蓝色「+」，即可把自带的、用户添加的应用添加到桌面，快捷方式使用应用各自的图标与名称',
+    '深色模式高级选项：新增「全局深色（默认）/ 仅应用深色」两档，不想让网页被强制反转成深色时，选择「仅应用深色」即可',
+    '快捷方式直达：从桌面快捷方式启动应用会直接打开对应网页，冷启动与热启动均生效',
     '完全重构：采用ArkTS和C++重写整个应用，代替原有的ArkWeb混合架构方案',
     '原生组件：导航栏、标签栏、图标等全部换用鸿蒙原生组件和设计风格，适配最新沉浸光感效果，我们对美的追求永无止境',
     '性能暴增：相比原有ArkWeb，原生ArkTS与C++的方案节省30%内存占用，性能提升50%',
@@ -126,7 +129,7 @@ struct AboutPage {
               .fontColor($r('app.color.text_primary'))
               .margin({ bottom: 8 })
 
-            Text('Version 11')
+            Text('Version 12')
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.getAccentColor())
@@ -143,9 +146,11 @@ struct AboutPage {
                     .fontSize(13)
                     .fontColor($r('app.color.text_secondary'))
                     .lineHeight(20)
+                    .layoutWeight(1)
                 }
                 .width('100%')
                 .alignItems(VerticalAlign.Top)
+                .padding({ right: 8 })
                 .margin({ bottom: 4 })
               }, (log: string) => log)
             }
@@ -180,9 +185,11 @@ struct AboutPage {
                     .fontSize(13)
                     .fontColor($r('app.color.text_secondary'))
                     .lineHeight(20)
+                    .layoutWeight(1)
                 }
                 .width('100%')
                 .alignItems(VerticalAlign.Top)
+                .padding({ right: 8 })
                 .margin({ bottom: 4 })
               }, (feature: string) => feature)
             }

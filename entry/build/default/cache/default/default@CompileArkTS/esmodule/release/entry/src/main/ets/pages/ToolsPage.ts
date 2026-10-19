@@ -13,6 +13,8 @@ interface ToolsPage_Params {
     scrollOffset?: number;
     toolsOrder?: Record<string, string[]>;
     dragPreviewToolName?: string;
+    pinnedShortcuts?: PinnedShortcut[];
+    pinningToolId?: string;
     appTheme?: string;
     currentColorMode?: ConfigurationConstant.ColorMode;
     categories?: CategoryInfo[];
@@ -31,6 +33,8 @@ import { DEFAULT_AI_TOOLS, DEFAULT_SEARCH_TOOLS } from "@bundle:com.aitransforme
 import type { ToolItem, CustomToolData } from "@bundle:com.aitransformer.bowenapp/entry/ets/model/ToolData";
 import { ThemeHelper } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/ThemeHelper";
 import photoAccessHelper from "@ohos:file.photoAccessHelper";
+import { DesktopShortcutManager } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/DesktopShortcutManager";
+import type { PinnedShortcut, ShortcutResult } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/DesktopShortcutManager";
 interface CategoryInfo {
     key: string;
     name: string;
@@ -52,6 +56,8 @@ class ToolsPage extends ViewPU {
         this.__scrollOffset = new ObservedPropertySimplePU(0, this, "scrollOffset");
         this.__toolsOrder = new ObservedPropertyObjectPU({}, this, "toolsOrder");
         this.__dragPreviewToolName = new ObservedPropertySimplePU('', this, "dragPreviewToolName");
+        this.__pinnedShortcuts = new ObservedPropertyObjectPU([], this, "pinnedShortcuts");
+        this.__pinningToolId = new ObservedPropertySimplePU('', this, "pinningToolId");
         this.__appTheme = this.createStorageLink('appTheme', 'system', "appTheme");
         this.__currentColorMode = this.createStorageLink('currentColorMode', ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT, "currentColorMode");
         this.categories = [
@@ -102,6 +108,12 @@ class ToolsPage extends ViewPU {
         if (params.dragPreviewToolName !== undefined) {
             this.dragPreviewToolName = params.dragPreviewToolName;
         }
+        if (params.pinnedShortcuts !== undefined) {
+            this.pinnedShortcuts = params.pinnedShortcuts;
+        }
+        if (params.pinningToolId !== undefined) {
+            this.pinningToolId = params.pinningToolId;
+        }
         if (params.categories !== undefined) {
             this.categories = params.categories;
         }
@@ -138,6 +150,8 @@ class ToolsPage extends ViewPU {
         this.__scrollOffset.purgeDependencyOnElmtId(rmElmtId);
         this.__toolsOrder.purgeDependencyOnElmtId(rmElmtId);
         this.__dragPreviewToolName.purgeDependencyOnElmtId(rmElmtId);
+        this.__pinnedShortcuts.purgeDependencyOnElmtId(rmElmtId);
+        this.__pinningToolId.purgeDependencyOnElmtId(rmElmtId);
         this.__appTheme.purgeDependencyOnElmtId(rmElmtId);
         this.__currentColorMode.purgeDependencyOnElmtId(rmElmtId);
         this.__selectedIconUri.purgeDependencyOnElmtId(rmElmtId);
@@ -155,6 +169,8 @@ class ToolsPage extends ViewPU {
         this.__scrollOffset.aboutToBeDeleted();
         this.__toolsOrder.aboutToBeDeleted();
         this.__dragPreviewToolName.aboutToBeDeleted();
+        this.__pinnedShortcuts.aboutToBeDeleted();
+        this.__pinningToolId.aboutToBeDeleted();
         this.__appTheme.aboutToBeDeleted();
         this.__currentColorMode.aboutToBeDeleted();
         this.__selectedIconUri.aboutToBeDeleted();
@@ -239,6 +255,20 @@ class ToolsPage extends ViewPU {
     set dragPreviewToolName(newValue: string) {
         this.__dragPreviewToolName.set(newValue);
     }
+    private __pinnedShortcuts: ObservedPropertyObjectPU<PinnedShortcut[]>;
+    get pinnedShortcuts() {
+        return this.__pinnedShortcuts.get();
+    }
+    set pinnedShortcuts(newValue: PinnedShortcut[]) {
+        this.__pinnedShortcuts.set(newValue);
+    }
+    private __pinningToolId: ObservedPropertySimplePU<string>;
+    get pinningToolId() {
+        return this.__pinningToolId.get();
+    }
+    set pinningToolId(newValue: string) {
+        this.__pinningToolId.set(newValue);
+    }
     private __appTheme: ObservedPropertyAbstractPU<string>;
     get appTheme() {
         return this.__appTheme.get();
@@ -277,6 +307,77 @@ class ToolsPage extends ViewPU {
         this.loadHiddenTools();
         this.loadToolsOrder();
         this.updateStatusBarColor();
+        this.refreshPinnedShortcuts();
+    }
+    private getHostContext(): common.UIAbilityContext {
+        return this.getUIContext().getHostContext() as common.UIAbilityContext;
+    }
+    private async refreshPinnedShortcuts(): Promise<void> {
+        try {
+            this.pinnedShortcuts = await DesktopShortcutManager.queryPinned(this.getHostContext());
+        }
+        catch (e) {
+            console.error('refreshPinnedShortcuts error', JSON.stringify(e));
+        }
+    }
+    private showToast(message: string): void {
+        try {
+            this.getUIContext().getPromptAction().showToast({ message: message, duration: 2000 });
+        }
+        catch (e) {
+            console.error('showToast error', JSON.stringify(e));
+        }
+    }
+    isToolPinned(toolId: string): boolean {
+        for (let i = 0; i < this.pinnedShortcuts.length; i++) {
+            if (this.pinnedShortcuts[i].toolId === toolId) {
+                return true;
+            }
+        }
+        return false;
+    }
+    getPinnedShortcut(toolId: string): PinnedShortcut | undefined {
+        for (let i = 0; i < this.pinnedShortcuts.length; i++) {
+            if (this.pinnedShortcuts[i].toolId === toolId) {
+                return this.pinnedShortcuts[i];
+            }
+        }
+        return undefined;
+    }
+    canAddShortcut(): boolean {
+        return this.pinnedShortcuts.length < DesktopShortcutManager.MAX_COUNT;
+    }
+    async onShortcutBadgeClick(tool: ToolItem): Promise<void> {
+        if (this.pinningToolId !== '') {
+            return;
+        }
+        const pinned: PinnedShortcut | undefined = this.getPinnedShortcut(tool.id);
+        if (pinned !== undefined) {
+            // 已加桌 → 点击可移除（由系统弹出删除确认框）
+            this.pinningToolId = tool.id;
+            try {
+                const result: ShortcutResult = await DesktopShortcutManager.remove(this.getHostContext(), pinned.shortcutId);
+                this.showToast(result.message);
+                await this.refreshPinnedShortcuts();
+            }
+            finally {
+                this.pinningToolId = '';
+            }
+            return;
+        }
+        if (!this.canAddShortcut()) {
+            this.showToast('最多只能添加 ' + DesktopShortcutManager.MAX_COUNT + ' 个桌面快捷方式');
+            return;
+        }
+        this.pinningToolId = tool.id;
+        try {
+            const result: ShortcutResult = await DesktopShortcutManager.add(this.getHostContext(), tool);
+            this.showToast(result.message);
+            await this.refreshPinnedShortcuts();
+        }
+        finally {
+            this.pinningToolId = '';
+        }
     }
     private updateStatusBarColor(): void {
         let appTheme: string = AppStorage.get<string>('appTheme') || 'system';
@@ -514,6 +615,9 @@ class ToolsPage extends ViewPU {
     }
     toggleEditMode(): void {
         this.isEditMode = !this.isEditMode;
+        if (this.isEditMode) {
+            this.refreshPinnedShortcuts();
+        }
     }
     openUrl(url: string, name?: string): void {
         if (this.isEditMode) {
@@ -874,6 +978,56 @@ class ToolsPage extends ViewPU {
                                 });
                             }, Text);
                             Text.pop();
+                            this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.create();
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.width(18);
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.height(18);
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.borderRadius(9);
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.backgroundColor(this.isToolPinned(tool.id) ? '#059669' : '#2563EB');
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.shadow({ radius: 2, color: 'rgba(0,0,0,0.25)', offsetY: 1 });
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.position({ x: 44, y: 44 });
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.zIndex(2);
+                                // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                                Stack.onClick(() => {
+                                    this.onShortcutBadgeClick(tool);
+                                });
+                            }, Stack);
+                            this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                If.create();
+                                if (this.pinningToolId === tool.id) {
+                                    this.ifElseBranchUpdateFunction(0, () => {
+                                        this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                            LoadingProgress.create();
+                                            LoadingProgress.width(12);
+                                            LoadingProgress.height(12);
+                                            LoadingProgress.color(Color.White);
+                                        }, LoadingProgress);
+                                    });
+                                }
+                                else {
+                                    this.ifElseBranchUpdateFunction(1, () => {
+                                        this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                            Text.create(this.isToolPinned(tool.id) ? '✓' : '+');
+                                            Text.fontSize(this.isToolPinned(tool.id) ? 11 : 13);
+                                            Text.fontWeight(FontWeight.Bold);
+                                            Text.fontColor(Color.White);
+                                            Text.textAlign(TextAlign.Center);
+                                        }, Text);
+                                        Text.pop();
+                                    });
+                                }
+                            }, If);
+                            If.pop();
+                            // 右下角：蓝色加号 → 添加桌面快捷方式；已添加显示对勾，点击可移除
+                            Stack.pop();
                         });
                     }
                     else {
@@ -935,6 +1089,75 @@ class ToolsPage extends ViewPU {
         // Add card inline
         Column.pop();
         Flex.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            If.create();
+            // Shortcut hint (edit mode only)
+            if (this.isEditMode) {
+                this.ifElseBranchUpdateFunction(0, () => {
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Column.create();
+                        Column.width('88%');
+                        Column.padding({ left: 20, right: 20, top: 12, bottom: 12 });
+                        Column.margin({ bottom: 12 });
+                        Column.backgroundColor({ "id": 16777245, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+                        Column.borderRadius(12);
+                        Column.border({ width: 1, color: { "id": 16777247, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" } });
+                    }, Column);
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Row.create();
+                        Row.width('100%');
+                    }, Row);
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Text.create('+');
+                        Text.fontSize(13);
+                        Text.fontWeight(FontWeight.Bold);
+                        Text.fontColor(Color.White);
+                        Text.width(16);
+                        Text.height(16);
+                        Text.borderRadius(8);
+                        Text.backgroundColor('#2563EB');
+                        Text.textAlign(TextAlign.Center);
+                    }, Text);
+                    Text.pop();
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Text.create('桌面快捷方式');
+                        Text.fontSize(13);
+                        Text.fontWeight(FontWeight.Medium);
+                        Text.fontColor({ "id": 16777255, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+                        Text.margin({ left: 6 });
+                    }, Text);
+                    Text.pop();
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Blank.create();
+                    }, Blank);
+                    Blank.pop();
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Text.create(this.pinnedShortcuts.length.toString() + '/' + DesktopShortcutManager.MAX_COUNT.toString());
+                        Text.fontSize(12);
+                        Text.fontColor(this.canAddShortcut() ? { "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" } : '#DC2626');
+                    }, Text);
+                    Text.pop();
+                    Row.pop();
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Text.create('点击图标右下角的蓝色「+」即可添加到桌面，图标与名称取自应用本身；点击绿色「✓」可移除。受系统限制，单个应用最多添加 ' +
+                            DesktopShortcutManager.MAX_COUNT.toString() + ' 个快捷方式。');
+                        Text.fontSize(11);
+                        Text.fontColor({ "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+                        Text.lineHeight(18);
+                        Text.margin({ top: 6 });
+                        Text.width('100%');
+                    }, Text);
+                    Text.pop();
+                    Column.pop();
+                });
+            }
+            // Edit Button
+            else {
+                this.ifElseBranchUpdateFunction(1, () => {
+                });
+            }
+        }, If);
+        If.pop();
         this.observeComponentCreation2((elmtId, isInitialRender) => {
             // Edit Button
             Button.createWithLabel(this.isEditMode ? '完成' : '编辑');

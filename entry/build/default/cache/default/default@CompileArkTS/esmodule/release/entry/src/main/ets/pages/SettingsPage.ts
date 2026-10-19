@@ -4,7 +4,10 @@ if (!("finalizeConstruction" in ViewPU.prototype)) {
 interface SettingsPage_Params {
     currentTheme?: string;
     currentColorTheme?: string;
+    currentDarkScope?: string;
+    showAdvanced?: boolean;
     themeOptions?: ThemeOption[];
+    darkScopeOptions?: DarkScopeOption[];
     colorThemeOptions?: ColorThemeOption[];
     updateLogs?: string[];
     featureList?: string[];
@@ -13,6 +16,7 @@ import type common from "@ohos:app.ability.common";
 import router from "@ohos:router";
 import preferences from "@ohos:data.preferences";
 import { ThemeHelper } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/ThemeHelper";
+import { Constants } from "@bundle:com.aitransformer.bowenapp/entry/ets/common/Constants";
 interface ThemeOption {
     value: string;
     label: string;
@@ -20,6 +24,11 @@ interface ThemeOption {
 interface ColorThemeOption {
     value: string;
     label: string;
+}
+interface DarkScopeOption {
+    value: string;
+    label: string;
+    description: string;
 }
 class SettingsPage extends ViewPU {
     constructor(parent, params, __localStorage, elmtId = -1, paramsLambda = undefined, extraInfo) {
@@ -29,10 +38,24 @@ class SettingsPage extends ViewPU {
         }
         this.__currentTheme = new ObservedPropertySimplePU('system', this, "currentTheme");
         this.__currentColorTheme = new ObservedPropertySimplePU('blue', this, "currentColorTheme");
+        this.__currentDarkScope = new ObservedPropertySimplePU('global', this, "currentDarkScope");
+        this.__showAdvanced = new ObservedPropertySimplePU(false, this, "showAdvanced");
         this.themeOptions = [
             { value: 'system', label: '跟随系统' },
             { value: 'light', label: '浅色模式' },
             { value: 'dark', label: '深色模式' }
+        ];
+        this.darkScopeOptions = [
+            {
+                value: Constants.DARK_SCOPE_GLOBAL,
+                label: Constants.DARK_SCOPE_NAMES[Constants.DARK_SCOPE_GLOBAL],
+                description: Constants.DARK_SCOPE_DESCRIPTIONS[Constants.DARK_SCOPE_GLOBAL]
+            },
+            {
+                value: Constants.DARK_SCOPE_APP,
+                label: Constants.DARK_SCOPE_NAMES[Constants.DARK_SCOPE_APP],
+                description: Constants.DARK_SCOPE_DESCRIPTIONS[Constants.DARK_SCOPE_APP]
+            }
         ];
         this.colorThemeOptions = [
             { value: 'blue', label: '蓝青' },
@@ -43,9 +66,8 @@ class SettingsPage extends ViewPU {
             { value: 'rose', label: '玫瑰红' }
         ];
         this.updateLogs = [
-            '架构重写：完全重写了应用架构，采用多页面多组件模块化构建',
-            '沉浸光感：集成沉浸式视觉效果',
-            '全新升级：AI工具集升级为应用集样式，新增编辑、排序等功能',
+            '新增桌面快捷方式：编辑模式下点击图标右下角蓝色「+」，即可把任意 AI 应用添加到桌面',
+            '深色模式高级选项：新增「全局深色 / 仅应用深色」两档，可选择是否强制反转网页配色',
             '体验升级：深色模式下界面更通透；新增至八个默认模型',
             '跳转支持：新增拉起浏览器实现应用跳转'
         ];
@@ -64,8 +86,17 @@ class SettingsPage extends ViewPU {
         if (params.currentColorTheme !== undefined) {
             this.currentColorTheme = params.currentColorTheme;
         }
+        if (params.currentDarkScope !== undefined) {
+            this.currentDarkScope = params.currentDarkScope;
+        }
+        if (params.showAdvanced !== undefined) {
+            this.showAdvanced = params.showAdvanced;
+        }
         if (params.themeOptions !== undefined) {
             this.themeOptions = params.themeOptions;
+        }
+        if (params.darkScopeOptions !== undefined) {
+            this.darkScopeOptions = params.darkScopeOptions;
         }
         if (params.colorThemeOptions !== undefined) {
             this.colorThemeOptions = params.colorThemeOptions;
@@ -82,10 +113,14 @@ class SettingsPage extends ViewPU {
     purgeVariableDependenciesOnElmtId(rmElmtId) {
         this.__currentTheme.purgeDependencyOnElmtId(rmElmtId);
         this.__currentColorTheme.purgeDependencyOnElmtId(rmElmtId);
+        this.__currentDarkScope.purgeDependencyOnElmtId(rmElmtId);
+        this.__showAdvanced.purgeDependencyOnElmtId(rmElmtId);
     }
     aboutToBeDeleted() {
         this.__currentTheme.aboutToBeDeleted();
         this.__currentColorTheme.aboutToBeDeleted();
+        this.__currentDarkScope.aboutToBeDeleted();
+        this.__showAdvanced.aboutToBeDeleted();
         SubscriberManager.Get().delete(this.id__());
         this.aboutToBeDeletedInternal();
     }
@@ -103,7 +138,22 @@ class SettingsPage extends ViewPU {
     set currentColorTheme(newValue: string) {
         this.__currentColorTheme.set(newValue);
     }
+    private __currentDarkScope: ObservedPropertySimplePU<string>;
+    get currentDarkScope() {
+        return this.__currentDarkScope.get();
+    }
+    set currentDarkScope(newValue: string) {
+        this.__currentDarkScope.set(newValue);
+    }
+    private __showAdvanced: ObservedPropertySimplePU<boolean>;
+    get showAdvanced() {
+        return this.__showAdvanced.get();
+    }
+    set showAdvanced(newValue: boolean) {
+        this.__showAdvanced.set(newValue);
+    }
     private themeOptions: ThemeOption[];
+    private darkScopeOptions: DarkScopeOption[];
     private colorThemeOptions: ColorThemeOption[];
     private updateLogs: string[];
     private featureList: string[];
@@ -115,6 +165,10 @@ class SettingsPage extends ViewPU {
         let savedColor: string = AppStorage.get<string>('appColorTheme') as string;
         if (savedColor) {
             this.currentColorTheme = savedColor;
+        }
+        let savedScope: string = AppStorage.get<string>('darkScope') as string;
+        if (savedScope) {
+            this.currentDarkScope = savedScope;
         }
         this.updateStatusBarColor();
     }
@@ -138,6 +192,19 @@ class SettingsPage extends ViewPU {
         const ctx: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
         const prefs: preferences.Preferences = preferences.getPreferencesSync(ctx, { name: 'toolData' });
         prefs.putSync('appColorTheme', colorTheme);
+        prefs.flushSync();
+    }
+    /**
+     * 设置深色模式作用范围：
+     * global - 全局深色（默认），网页也会被强制反转为深色
+     * app    - 仅应用深色，网页保持原有配色
+     */
+    setDarkScope(scope: string): void {
+        this.currentDarkScope = scope;
+        AppStorage.set<string>('darkScope', scope);
+        const ctx: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+        const prefs: preferences.Preferences = preferences.getPreferencesSync(ctx, { name: 'toolData' });
+        prefs.putSync('darkScope', scope);
         prefs.flushSync();
     }
     getAccentColor(): string {
@@ -212,7 +279,7 @@ class SettingsPage extends ViewPU {
         }, Text);
         Text.pop();
         this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Text.create('Version 11.0.0');
+            Text.create('Version 12.0.0');
             Text.fontSize(13);
             Text.fontColor({ "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
             Text.margin({ top: 2 });
@@ -287,6 +354,162 @@ class SettingsPage extends ViewPU {
         }, ForEach);
         ForEach.pop();
         Row.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            // ===== 高级选项（折叠栏） =====
+            Divider.create();
+            // ===== 高级选项（折叠栏） =====
+            Divider.color({ "id": 16777247, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+            // ===== 高级选项（折叠栏） =====
+            Divider.margin({ top: 16, bottom: 4 });
+        }, Divider);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Row.create();
+            Row.width('100%');
+            Row.padding({ top: 10, bottom: 10 });
+            Row.onClick(() => {
+                this.showAdvanced = !this.showAdvanced;
+            });
+        }, Row);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Column.create();
+            Column.alignItems(HorizontalAlign.Start);
+            Column.layoutWeight(1);
+        }, Column);
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Text.create('高级选项');
+            Text.fontSize(14);
+            Text.fontWeight(FontWeight.Medium);
+            Text.fontColor({ "id": 16777255, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+        }, Text);
+        Text.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            Text.create('深色模式作用范围：' + Constants.DARK_SCOPE_NAMES[this.currentDarkScope]);
+            Text.fontSize(11);
+            Text.fontColor({ "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+            Text.margin({ top: 2 });
+        }, Text);
+        Text.pop();
+        Column.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            SymbolGlyph.create({ "id": 125832666, "type": 40000, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+            globalThis.Context.animation({ duration: 200, curve: Curve.EaseInOut });
+            SymbolGlyph.fontSize(14);
+            SymbolGlyph.fontColor([{ "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" }]);
+            SymbolGlyph.rotate({ angle: this.showAdvanced ? 180 : 0 });
+            globalThis.Context.animation(null);
+        }, SymbolGlyph);
+        Row.pop();
+        this.observeComponentCreation2((elmtId, isInitialRender) => {
+            If.create();
+            if (this.showAdvanced) {
+                this.ifElseBranchUpdateFunction(0, () => {
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Column.create();
+                        Column.width('100%');
+                        Column.margin({ top: 4 });
+                    }, Column);
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        ForEach.create();
+                        const forEachItemGenFunction = _item => {
+                            const option = _item;
+                            this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                Row.create();
+                                Row.width('100%');
+                                Row.padding(12);
+                                Row.backgroundColor(this.currentDarkScope === option.value ?
+                                    ThemeHelper.getAccentLightColor() : { "id": 16777246, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+                                Row.borderRadius(10);
+                                Row.border({
+                                    width: 1,
+                                    color: this.currentDarkScope === option.value ?
+                                        this.getAccentColor() : { "id": 16777247, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" }
+                                });
+                                Row.margin({ bottom: 8 });
+                                Row.onClick(() => {
+                                    this.setDarkScope(option.value);
+                                });
+                            }, Row);
+                            this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                Column.create();
+                                Column.alignItems(HorizontalAlign.Start);
+                                Column.layoutWeight(1);
+                            }, Column);
+                            this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                Text.create(option.label);
+                                Text.fontSize(14);
+                                Text.fontWeight(this.currentDarkScope === option.value ?
+                                    FontWeight.Medium : FontWeight.Regular);
+                                Text.fontColor(this.currentDarkScope === option.value ?
+                                    this.getAccentColor() : { "id": 16777255, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+                            }, Text);
+                            Text.pop();
+                            this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                Text.create(option.description);
+                                Text.fontSize(11);
+                                Text.fontColor({ "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+                                Text.lineHeight(17);
+                                Text.margin({ top: 3 });
+                                Text.width('100%');
+                            }, Text);
+                            Text.pop();
+                            Column.pop();
+                            this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                If.create();
+                                if (this.currentDarkScope === option.value) {
+                                    this.ifElseBranchUpdateFunction(0, () => {
+                                        this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                            Text.create('✓');
+                                            Text.fontSize(12);
+                                            Text.fontWeight(FontWeight.Bold);
+                                            Text.fontColor(Color.White);
+                                            Text.width(18);
+                                            Text.height(18);
+                                            Text.borderRadius(9);
+                                            Text.backgroundColor(this.getAccentColor());
+                                            Text.textAlign(TextAlign.Center);
+                                            Text.margin({ left: 10 });
+                                        }, Text);
+                                        Text.pop();
+                                    });
+                                }
+                                else {
+                                    this.ifElseBranchUpdateFunction(1, () => {
+                                        this.observeComponentCreation2((elmtId, isInitialRender) => {
+                                            Circle.create();
+                                            Circle.width(18);
+                                            Circle.height(18);
+                                            Circle.fill(Color.Transparent);
+                                            Circle.stroke({ "id": 16777247, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+                                            Circle.strokeWidth(1);
+                                            Circle.margin({ left: 10 });
+                                        }, Circle);
+                                    });
+                                }
+                            }, If);
+                            If.pop();
+                            Row.pop();
+                        };
+                        this.forEachUpdateFunction(elmtId, this.darkScopeOptions, forEachItemGenFunction, (item: DarkScopeOption) => item.value, false, false);
+                    }, ForEach);
+                    ForEach.pop();
+                    this.observeComponentCreation2((elmtId, isInitialRender) => {
+                        Text.create('提示：选择「仅应用深色」后，网页会保留原本的浅色配色，不再被强制反色。');
+                        Text.fontSize(11);
+                        Text.fontColor({ "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
+                        Text.lineHeight(17);
+                        Text.width('100%');
+                        Text.margin({ top: 2 });
+                    }, Text);
+                    Text.pop();
+                    Column.pop();
+                });
+            }
+            else {
+                this.ifElseBranchUpdateFunction(1, () => {
+                });
+            }
+        }, If);
+        If.pop();
         // ===== 深色模式 =====
         Column.pop();
         this.observeComponentCreation2((elmtId, isInitialRender) => {

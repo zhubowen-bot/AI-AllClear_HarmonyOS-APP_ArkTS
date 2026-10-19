@@ -15,12 +15,17 @@ export default class EntryAbility extends UIAbility {
     const toolsOrder: string = prefs.getSync('toolsOrder', '{}') as string;
     const appTheme: string = prefs.getSync('appTheme', 'system') as string;
     const appColorTheme: string = prefs.getSync('appColorTheme', 'blue') as string;
+    const darkScope: string = prefs.getSync('darkScope', 'global') as string;
 
     AppStorage.setOrCreate<string>('customTools', customTools);
     AppStorage.setOrCreate<string>('hiddenTools', hiddenTools);
     AppStorage.setOrCreate<string>('toolsOrder', toolsOrder);
     AppStorage.setOrCreate<string>('appTheme', appTheme);
     AppStorage.setOrCreate<string>('appColorTheme', appColorTheme);
+    AppStorage.setOrCreate<string>('darkScope', darkScope);
+
+    // 从桌面快捷方式启动时，携带目标网页参数
+    this.handleShortcutWant(want);
 
     ThemeHelper.applyTheme(appTheme, ctx);
 
@@ -82,6 +87,35 @@ export default class EntryAbility extends UIAbility {
       AppStorage.setOrCreate<ConfigurationConstant.ColorMode>('currentColorMode', colorMode);
       ThemeHelper.updateStatusBarColor(this.context);
     }
+  }
+
+  /**
+   * 桌面快捷方式通过 want.parameters 携带目标网页，
+   * 冷启动走 onCreate、热启动走 onNewWant。
+   */
+  handleShortcutWant(want: Want): void {
+    if (!want || !want.parameters) {
+      return;
+    }
+    const urlValue: Object | undefined = want.parameters['shortcut_url'];
+    if (urlValue === undefined) {
+      return;
+    }
+    const url: string = String(urlValue);
+    if (url === '') {
+      return;
+    }
+    let title: string = '';
+    const titleValue: Object | undefined = want.parameters['shortcut_title'];
+    if (titleValue !== undefined) {
+      title = String(titleValue);
+    }
+    AppStorage.setOrCreate<string>('pendingShortcutUrl', url);
+    AppStorage.setOrCreate<string>('pendingShortcutTitle', title);
+  }
+
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    this.handleShortcutWant(want);
   }
 
   onDestroy(): void {

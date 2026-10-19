@@ -23,6 +23,9 @@ class AboutPage extends ViewPU {
         this.__appTheme = this.createStorageLink('appTheme', 'system', "appTheme");
         this.__currentColorMode = this.createStorageProp('currentColorMode', ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT, "currentColorMode");
         this.updateLogs = [
+            '桌面快捷方式：编辑模式下点击图标右下角的蓝色「+」，即可把自带的、用户添加的应用添加到桌面，快捷方式使用应用各自的图标与名称',
+            '深色模式高级选项：新增「全局深色（默认）/ 仅应用深色」两档，不想让网页被强制反转成深色时，选择「仅应用深色」即可',
+            '快捷方式直达：从桌面快捷方式启动应用会直接打开对应网页，冷启动与热启动均生效',
             '完全重构：采用ArkTS和C++重写整个应用，代替原有的ArkWeb混合架构方案',
             '原生组件：导航栏、标签栏、图标等全部换用鸿蒙原生组件和设计风格，适配最新沉浸光感效果，我们对美的追求永无止境',
             '性能暴增：相比原有ArkWeb，原生ArkTS与C++的方案节省30%内存占用，性能提升50%',
@@ -225,7 +228,7 @@ class AboutPage extends ViewPU {
         }, Text);
         Text.pop();
         this.observeComponentCreation2((elmtId, isInitialRender) => {
-            Text.create('Version 11');
+            Text.create('Version 12');
             Text.fontSize(13);
             Text.fontWeight(FontWeight.Medium);
             Text.fontColor(this.getAccentColor());
@@ -243,6 +246,7 @@ class AboutPage extends ViewPU {
                     Row.create();
                     Row.width('100%');
                     Row.alignItems(VerticalAlign.Top);
+                    Row.padding({ right: 8 });
                     Row.margin({ bottom: 4 });
                 }, Row);
                 this.observeComponentCreation2((elmtId, isInitialRender) => {
@@ -257,6 +261,7 @@ class AboutPage extends ViewPU {
                     Text.fontSize(13);
                     Text.fontColor({ "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
                     Text.lineHeight(20);
+                    Text.layoutWeight(1);
                 }, Text);
                 Text.pop();
                 Row.pop();
@@ -307,6 +312,7 @@ class AboutPage extends ViewPU {
                     Row.create();
                     Row.width('100%');
                     Row.alignItems(VerticalAlign.Top);
+                    Row.padding({ right: 8 });
                     Row.margin({ bottom: 4 });
                 }, Row);
                 this.observeComponentCreation2((elmtId, isInitialRender) => {
@@ -321,6 +327,7 @@ class AboutPage extends ViewPU {
                     Text.fontSize(13);
                     Text.fontColor({ "id": 16777256, "type": 10001, params: [], "bundleName": "com.aitransformer.bowenapp", "moduleName": "entry" });
                     Text.lineHeight(20);
+                    Text.layoutWeight(1);
                 }, Text);
                 Text.pop();
                 Row.pop();
