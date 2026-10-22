@@ -5,7 +5,7 @@
         "MODULE_NAME": "923fe53966c6cd9343e11af776cd4b05be315ea4b200b02e4d5dfb0f929b73bf",
         "API_TYPE": "stageMode",
         "INCLUDE_IN_BUILD": true,
-        "IS_COMMAND_LINE_ENTRY_MODULE": true,
+        "IS_COMMAND_LINE_ENTRY_MODULE": false,
         "BUILD_OPTION": [
           {
             "path": "debuggable",
@@ -60,6 +60,9 @@
         ],
         "PACKAGE_JSON": [],
         "MODULE_TYPE": "entry",
+        "INCREMENTAL_TASKS": {
+          "COMPILE_ARKTS": true
+        },
         "IS_INCREMENTAL_MODULE": true
       }
     ],
@@ -77,19 +80,44 @@
     "BUILD_ANALYSIS_MODE": "normal",
     "TASK_TIME": {
       "923fe53966c6cd9343e11af776cd4b05be315ea4b200b02e4d5dfb0f929b73bf": {
-        "CreateModuleInfo": 450400,
-        "ConfigureCmake": 195100,
-        "PreCheckSyscap": 248800,
-        "GeneratePkgContextInfo": 2219700,
-        "ProcessIntegratedHsp": 643900,
-        "BuildNativeWithCmake": 322100,
-        "SyscapTransform": 2666700,
-        "ProcessStartupConfig": 742800,
-        "BuildNativeWithNinja": 405100,
-        "BuildJS": 2300300,
-        "ProcessCompiledResources": 501900,
-        "PackingCheck": 4396200,
-        "assembleHap": 152900
+        "init": 297100,
+        "PreBuild": 22946100,
+        "CreateModuleInfo": 813500,
+        "ConfigureCmake": 213800,
+        "MergeProfile": 3644800,
+        "CreateBuildProfile": 1584500,
+        "PreCheckSyscap": 314600,
+        "GeneratePkgContextInfo": 3149900,
+        "ProcessIntegratedHsp": 411500,
+        "BuildNativeWithCmake": 231700,
+        "MakePackInfo": 3080900,
+        "SyscapTransform": 1687000,
+        "ProcessProfile": 82269900,
+        "ProcessStartupConfig": 1373800,
+        "BuildNativeWithNinja": 730700,
+        "ProcessLibs": 6606900,
+        "CompileResource": 344607900,
+        "BuildJS": 2175800,
+        "CompileArkTS": 1017699100,
+        "GeneratePkgModuleJson": 2174100,
+        "ProcessCompiledResources": 633000,
+        "PackageHap": 1427487700,
+        "PackingCheck": 5999200,
+        "SignHap": 194876000,
+        "CollectDebugSymbol": 5220000,
+        "assembleHap": 350300
+      },
+      "APP": {
+        "init": 188200,
+        "PreBuildApp": 355600,
+        "DuplicateDependencyCheck": 826000,
+        "MakeProjectPackInfo": 7465300,
+        "ProcessProjectPrivacyProfile": 8352500,
+        "GeneratePackRes": 1033500,
+        "PackageApp": 424964800,
+        "SignPackagesFromApp": 2398300,
+        "SignApp": 88117400,
+        "assembleApp": 351900
       }
     },
     "CUSTOM_TASK_TIME": {},
@@ -102,7 +130,7 @@
       "ENABLE_CPP_FUNCTION_LEVEL_INCREMENTAL": false
     },
     "CONFIG_PROPERTIES": {},
-    "TOTAL_TIME": 269963200,
-    "BUILD_ID": "202610191437516400"
+    "TOTAL_TIME": 3835212900,
+    "BUILD_ID": "202610191440525880"
   }
 }

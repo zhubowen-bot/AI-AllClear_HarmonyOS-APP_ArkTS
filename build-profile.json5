@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\a1519\\.ohos\\config\\default_AITransformer_HarmonyOS_ArkTS_6i6Gh-oHz_jyWJLxw-Xx5carYyh9UMWHivtXw5cIE3Y=.cer",
-          "keyAlias": "debugKey",
-          "keyPassword": "0000001BFD42AF2AC60D383254D4E85D06B4FC9712836842884FDE04215161D8A0D1B8A543EDA33D58DAD0",
-          "profile": "C:\\Users\\a1519\\.ohos\\config\\default_AITransformer_HarmonyOS_ArkTS_6i6Gh-oHz_jyWJLxw-Xx5carYyh9UMWHivtXw5cIE3Y=.p7b",
+          "storeFile": "C:/Users/a1519/Desktop/AI文本转换/aitransformer.p12",
+          "storePassword": "0000001998F856D0F7BFE89E7904ACA1F5561989292B79DE4D2589334B8CD7F33CCDBF66EC4ABAEF13",
+          "keyAlias": "aitransformer",
+          "keyPassword": "0000001956CCAFC2CAA5CBCE50BECA195C7951CCE6E955FBFE64262596E0AE53FA9F4CD42307F9CB48",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\a1519\\.ohos\\config\\default_AITransformer_HarmonyOS_ArkTS_6i6Gh-oHz_jyWJLxw-Xx5carYyh9UMWHivtXw5cIE3Y=.p12",
-          "storePassword": "0000001B403523E733D023BC20A36AFFAA6E94C8146C7BA2835FF747631EF031CB00867B09F0F3F7EAB5D6"
+          "profile": "C:/Users/a1519/Desktop/AI文本转换/aitransformer2Release.p7b",
+          "certpath": "C:/Users/a1519/Desktop/AI文本转换/aitransformer.cer"
         }
       }
     ],

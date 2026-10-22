@@ -18,6 +18,7 @@
 		"targetPatchAPIVersion":	0,
 		"appEnvironments":	[],
 		"bundleType":	"app",
+		"buildVersion":	"1",
 		"buildMode":	"release",
 		"debug":	false,
 		"iconId":	16777219,
