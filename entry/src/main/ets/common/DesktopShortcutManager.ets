@@ -303,7 +303,7 @@ export class DesktopShortcutManager {
   private static async resolvePixelMap(ctx: common.UIAbilityContext, tool: ToolItem): Promise<image.PixelMap | undefined> {
     if (tool.icon !== '') {
       if (tool.icon.startsWith('file://') || tool.icon.startsWith('content://') || tool.icon.startsWith('/')) {
-        const file: fs.File = fs.openSync(tool.icon, fs.OpenMode.READ_ONLY);
+        const file: fs.File = await fs.open(tool.icon, fs.OpenMode.READ_ONLY);
         try {
           const decoder: image.ImageSource = image.createImageSource(file.fd);
           try {
@@ -312,7 +312,7 @@ export class DesktopShortcutManager {
             decoder.release();
           }
         } finally {
-          fs.closeSync(file);
+          await fs.close(file);
         }
       }
       const media: Uint8Array = await ctx.resourceManager.getMediaContent($r('app.media.' + tool.icon));
