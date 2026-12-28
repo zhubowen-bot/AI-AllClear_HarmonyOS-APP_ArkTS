@@ -97,7 +97,9 @@ struct SettingsPage {
     ThemeHelper.updateStatusBarColor(ctx);
     const prefs: preferences.Preferences = preferences.getPreferencesSync(ctx, { name: 'toolData' });
     prefs.putSync('appTheme', theme);
-    prefs.flushSync();
+    prefs.flush().catch((error: Error) => {
+      console.error('setTheme flush error', JSON.stringify(error));
+    });
   }
 
   setColorTheme(colorTheme: string): void {
